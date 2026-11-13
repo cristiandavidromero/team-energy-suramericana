@@ -143,7 +143,7 @@ async function ProjectDetail({ params }: { params: PageProps<"/proyectos/[slug]"
               className="group flex flex-col gap-1 py-8 sm:pr-8"
             >
               <span className="text-sm text-muted-foreground">Proyecto anterior</span>
-              <span className="font-heading text-lg font-bold group-hover:text-sun-700">{prev.name}</span>
+              <span className="font-heading text-lg font-bold group-hover:text-sun-500">{prev.name}</span>
             </Link>
           ) : (
             <span />
@@ -154,7 +154,7 @@ async function ProjectDetail({ params }: { params: PageProps<"/proyectos/[slug]"
               className="group flex flex-col gap-1 border-t border-border py-8 sm:border-t-0 sm:border-l sm:pl-8 sm:text-right"
             >
               <span className="text-sm text-muted-foreground">Siguiente proyecto</span>
-              <span className="font-heading text-lg font-bold group-hover:text-sun-700">{next.name}</span>
+              <span className="font-heading text-lg font-bold group-hover:text-sun-500">{next.name}</span>
             </Link>
           )}
         </Container>

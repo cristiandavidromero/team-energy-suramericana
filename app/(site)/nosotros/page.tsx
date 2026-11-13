@@ -95,7 +95,7 @@ export default function AboutPage() {
             />
           </div>
           <figure className="lg:col-span-5">
-            <h2 id="equipo" className="text-eyebrow text-sun-700">
+            <h2 id="equipo" className="text-eyebrow text-sun-500">
               El equipo detrás de cada proyecto
             </h2>
             <blockquote className="mt-5 text-headline text-balance">“{aboutPage.teamQuote}”</blockquote>

@@ -12,6 +12,8 @@ import {
 export const hero = {
   kicker: "Ingeniería solar desde Yopal, Casanare",
   title: "Más control sobre la energía de su empresa.",
+  /** El título en líneas, para el revelado línea por línea. */
+  titleLines: ["Más control", "sobre la energía", "de su empresa."],
   lead: "Diseñamos, suministramos, instalamos y ponemos en marcha sistemas solares fotovoltaicos para empresas, fincas e industrias.",
   pillars: ["Ingeniería", "Suministro", "Instalación", "Puesta en marcha"],
 };

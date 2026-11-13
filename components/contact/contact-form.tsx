@@ -40,6 +40,13 @@ export function ContactForm() {
     if (state.status === "success") successRef.current?.focus();
   }, [state]);
 
+  // Prellenado desde la calculadora (?consumo=...).
+  useEffect(() => {
+    const consumo = new URLSearchParams(window.location.search).get("consumo");
+    const input = formRef.current?.querySelector<HTMLInputElement>("#consumo");
+    if (consumo && input && !input.value) input.value = consumo.slice(0, 80);
+  }, []);
+
   if (state.status === "success") {
     return (
       <div

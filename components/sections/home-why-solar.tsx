@@ -8,7 +8,7 @@ export function HomeWhySolar() {
     <Section aria-labelledby="por-que-solar">
       <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-6">
-          <h2 id="por-que-solar" className="text-eyebrow text-sun-700">
+          <h2 id="por-que-solar" className="text-eyebrow text-sun-500">
             {whySolar.title}
           </h2>
           <p className="mt-5 font-heading text-[clamp(1.625rem,1.2rem+1.6vw,2.5rem)] leading-[1.15] font-semibold tracking-[-0.015em] text-balance">
@@ -19,7 +19,7 @@ export function HomeWhySolar() {
 
         <dl className="grid gap-x-10 sm:grid-cols-2 lg:col-span-6 lg:pt-2">
           {whySolar.benefits.map((benefit) => (
-            <div key={benefit.title} className="border-t-2 border-navy-900 py-6 sm:pr-4">
+            <div key={benefit.title} className="border-t-2 border-sun-500 py-6 sm:pr-4">
               <dt className="text-title">{benefit.title}</dt>
               <dd className="mt-2 leading-relaxed text-muted-foreground">{benefit.text}</dd>
             </div>
@@ -48,7 +48,7 @@ export function HomeWhySolar() {
               <tr key={row.label} className="flex flex-col gap-1 px-6 py-5 sm:table-row sm:p-0">
                 <td
                   data-numeric
-                  className="font-heading text-2xl font-extrabold whitespace-nowrap text-navy-900 [font-stretch:110%] sm:w-[1%] sm:py-5 sm:pr-10 sm:pl-6 sm:text-3xl"
+                  className="font-heading text-2xl font-extrabold whitespace-nowrap text-sun-500 [font-stretch:110%] sm:w-[1%] sm:py-5 sm:pr-10 sm:pl-6 sm:text-3xl"
                 >
                   {row.value}
                 </td>

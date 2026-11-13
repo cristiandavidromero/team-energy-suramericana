@@ -19,8 +19,8 @@
   --color-sun-500: #f5a623;
   --color-sun-300: #ffc65c;
   --color-signal: #a01414;
-  --color-paper: #eef1f5;
-  --color-paper-200: #e1e6ee;
+  --color-paper: #08132d; /* superficie alterna (tema oscuro) */
+  --color-paper-200: #0e1c40;
   --color-ink-muted: #5a6478;
 
   /* Tokens semánticos (shadcn) */
@@ -64,29 +64,32 @@
 :root {
   --radius: 0.375rem;
 
-  --background: #fcfcfd;
-  --foreground: #0b1f4a;
-  --card: #ffffff;
-  --card-foreground: #0b1f4a;
-  --popover: #ffffff;
-  --popover-foreground: #0b1f4a;
+  color-scheme: dark;
+
+  /* Tema oscuro por defecto: "cielo nocturno" navy con acento ámbar */
+  --background: #050c1f;
+  --foreground: #eef2f8;
+  --card: #0b1733;
+  --card-foreground: #eef2f8;
+  --popover: #0b1733;
+  --popover-foreground: #eef2f8;
 
   /* CTA principal: ámbar con texto navy (contraste 8,6:1) */
   --primary: #f5a623;
   --primary-foreground: #0b1f4a;
-  /* Acción secundaria: navy con texto blanco */
-  --secondary: #0b1f4a;
-  --secondary-foreground: #ffffff;
+  /* Acción secundaria: blanco con texto navy */
+  --secondary: #ffffff;
+  --secondary-foreground: #071535;
 
-  --muted: #eef1f5;
-  --muted-foreground: #5a6478;
-  --accent: #e1e6ee;
-  --accent-foreground: #0b1f4a;
-  --destructive: #a01414;
+  --muted: #0b1733;
+  --muted-foreground: #9ba7bf;
+  --accent: #13224a;
+  --accent-foreground: #eef2f8;
+  --destructive: #ff6b6b;
 
-  --border: rgb(11 31 74 / 0.12);
-  --input: rgb(11 31 74 / 0.18);
-  --ring: #d98a0b;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.16);
+  --ring: #f5a623;
 }
 
 /* ---------- Utilidades de marca ---------- */
@@ -198,7 +201,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-sun-600);
+    outline: 2px solid var(--color-sun-500);
     outline-offset: 3px;
   }
 
@@ -212,5 +215,66 @@
   .font-mono,
   [data-numeric] {
     font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ---------- Movimiento de marca (rediseño) ---------- */
+
+@keyframes line-rise {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+/* Revelado de titulares línea por línea (máscara) */
+@utility line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+@utility line-rise {
+  display: block;
+  animation: line-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 110ms + 120ms);
+}
+
+@utility animate-marquee {
+  animation: marquee var(--marquee-duration, 60s) linear infinite;
+}
+
+@utility animate-pulse-ring {
+  animation: pulse-ring 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line-rise,
+  .animate-marquee,
+  .animate-pulse-ring {
+    animation: none !important;
   }
 }

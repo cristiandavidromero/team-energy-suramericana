@@ -37,7 +37,27 @@ Objetivo: un sitio premium, profesional y rápido que **no parezca una plantilla
 - `web-design-guidelines`: auditoría de UI, accesibilidad y UX al cerrar cada página.
 - `shadcn`: añadir y componer componentes de shadcn/ui.
 
-## Dirección visual (resumen; el detalle está en `docs/brief.md` §2)
+## Rediseño "premium oscuro" (vigente, reemplaza lo que contradiga abajo)
+
+El usuario pidió algo mucho más impactante y distinto del sitio viejo (WordPress blanco). La dirección se basa en sitios de energía premiados (ON Energy, SOTD de Awwwards en marzo de 2026; Moxion Power; la calculadora de Faers).
+
+- **Tema oscuro por defecto** ("cielo nocturno"):
+  - Fondo `#050c1f`, superficies `#0b1733` y `paper` = `#08132d`.
+  - Texto `#eef2f8`. Ámbar `#F5A623` solo para acentos, cifras y CTAs.
+  - Botón `secondary` blanco.
+- **Inicio:**
+  - Hero cinematográfico (video, título revelado línea por línea y cinta de proyectos en movimiento, `project-ticker`).
+  - Bento de impacto con `CountUp` (`home-impact`).
+  - Calculadora de ahorro por día, mes o año (`savings-calculator` + `content/calculator.ts`).
+  - Contexto UPME, segmentos con pestañas numeradas (`home-segments`), servicios, placas de proyectos y proceso.
+- **Movimiento permitido:**
+  - Revelado del título, marquee, conteos al entrar en pantalla y línea del proceso.
+  - Siempre con `prefers-reduced-motion`. Las utilidades viven en `globals.css`: `line-mask`, `line-rise`, `animate-marquee`, `animate-pulse-ring`.
+- **Calculadora:** los supuestos son de referencia y están marcados con `TODO(confirmar)`: tarifa 900 COP/kWh, 4,5 HSP, PR 0,8, 0,126 kg CO₂/kWh. Se muestran al usuario y el enlace "Solicitar evaluación con estos datos" prellena el campo de consumo del formulario.
+- **Skills de diseño instaladas:** `ui-ux-pro-max` (sin Python en este PC: consultar sus CSV en `~/.claude/skills/ui-ux-pro-max/data`), `improve-animations`, `find-animation-opportunities`, `animation-vocabulary` y `vercel-react-view-transitions`.
+- **Para revisar el diseño completo:** el panel del navegador recorta. Usar la captura de página completa de Lighthouse (`fullPageScreenshot`); el hero tiene una altura máxima de 64rem para que esto funcione.
+
+## Dirección visual original (resumen; el detalle está en `docs/brief.md` §2)
 
 - **Concepto "Ingeniería en campo"**: fichas técnicas de ingeniería sobre fotografía real de obra.
 - **Paleta del logo**:

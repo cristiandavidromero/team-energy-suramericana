@@ -32,10 +32,10 @@ export function NavLinks({ items, variant, onNavigate }: NavLinksProps) {
               className={cn(
                 variant === "desktop"
                   ? [
-                      "relative inline-flex h-10 items-center rounded-sm px-3.5 text-[0.9375rem] font-medium text-navy-900/75 transition-colors hover:text-navy-900",
+                      "relative inline-flex h-10 items-center rounded-sm px-3.5 text-[0.9375rem] font-medium text-white/70 transition-colors hover:text-white",
                       // indicador ámbar inferior
                       "after:absolute after:inset-x-3.5 after:bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:bg-sun-500 after:transition-transform after:duration-300 after:ease-out-quart hover:after:scale-x-100",
-                      "aria-[current=page]:text-navy-900 aria-[current=page]:after:scale-x-100",
+                      "aria-[current=page]:text-white aria-[current=page]:after:scale-x-100",
                     ]
                   : [
                       "flex border-b border-white/10 py-4 font-heading text-[1.75rem] font-bold tracking-tight text-white/80 transition-colors hover:text-white",

@@ -11,7 +11,7 @@ const buttonVariants = cva(
         outline:
           "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-navy-800 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          "bg-secondary text-secondary-foreground hover:bg-white/85 aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         inverse:
           "border-white/25 bg-transparent text-white hover:border-white/50 hover:bg-white/10 aria-expanded:bg-white/10",
         ghost:

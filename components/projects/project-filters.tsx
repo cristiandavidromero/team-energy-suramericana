@@ -96,8 +96,8 @@ function FilterLink({
       className={cn(
         "inline-flex h-9 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors",
         active
-          ? "border-navy-900 bg-navy-900 text-white"
-          : "border-input bg-background text-foreground hover:border-navy-900/40",
+          ? "border-sun-500 bg-sun-500 text-navy-950"
+          : "border-input bg-card text-foreground hover:border-white/40",
       )}
     >
       {children}

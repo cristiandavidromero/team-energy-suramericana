@@ -73,13 +73,28 @@ export const audiences = [
   {
     title: "Empresas",
     text: "Convierta uno de sus gastos operativos más significativos en una inversión con costos predecibles.",
+    bullets: [
+      "Sistemas on grid sobre cubierta",
+      "Legalización ante el operador de red",
+      "Ejemplos: hoteles, colegios y comercio",
+    ],
   },
   {
     title: "Fincas",
     text: "Energía propia para la operación rural, con sistemas on grid o híbridos con respaldo en baterías.",
+    bullets: [
+      "Sistemas híbridos con baterías de litio",
+      "Respaldo ante cortes del servicio",
+      "Diseño según la carga real de la finca",
+    ],
   },
   {
     title: "Industrias",
     text: "Sistemas de mayor escala y generación distribuida para reducir la exposición a alzas y variaciones del mercado.",
+    bullets: [
+      "Generación distribuida a escala de MW",
+      "Almacenamiento BESS",
+      "Ingeniería de detalle, SPT y protecciones",
+    ],
   },
 ];

@@ -11,7 +11,7 @@ export default function NotFound() {
   return (
     <SiteLayout>
     <section className="relative isolate bg-paper">
-      <div aria-hidden className="absolute inset-0 -z-10 texture-cells-ink" />
+      <div aria-hidden className="absolute inset-0 -z-10 texture-cells" />
       <Container className="flex min-h-[60svh] flex-col justify-center py-24">
         <p className="font-mono text-sm text-ink-muted" data-numeric>
           Error 404: circuito abierto

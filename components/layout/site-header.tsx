@@ -13,7 +13,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
       <Container size="wide" className="flex h-16 items-center justify-between gap-6 sm:h-[4.5rem]">
-        <Logo priority />
+        <Logo tone="dark" priority />
 
         <nav aria-label="Principal" className="hidden lg:block">
           <NavLinks items={site.nav} variant="desktop" />

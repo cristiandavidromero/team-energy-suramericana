@@ -1,17 +1,44 @@
+import { Section, SectionHeader } from "@/components/primitives/section";
+import { HomeCalculator } from "@/components/sections/home-calculator";
 import { HomeHero } from "@/components/sections/home-hero";
+import { HomeImpact } from "@/components/sections/home-impact";
 import { HomeProcess } from "@/components/sections/home-process";
 import { HomeProjects } from "@/components/sections/home-projects";
+import { HomeSegments } from "@/components/sections/home-segments";
 import { HomeServices } from "@/components/sections/home-services";
 import { HomeWhySolar } from "@/components/sections/home-why-solar";
+import { audienceImages, img } from "@/content/media";
+import { audiences } from "@/content/solutions";
 
-// Orden según docs/brief.md §3. "Entidades con las que articulamos" queda
-// pendiente hasta tener los logos y el permiso de uso. El llamado final
-// a la acción vive en el footer (común a todas las páginas).
+// Estructura inspirada en sitios de energía premiados (ver CLAUDE.md, rediseño):
+// hero cinematográfico → impacto (bento) → calculadora → contexto → segmentos →
+// servicios → proyectos → proceso. El llamado final está en el footer.
 export default function HomePage() {
+  const segments = audiences.map((a) => {
+    const photo = img(audienceImages[a.title] ?? "obra-urbana");
+    return {
+      title: a.title,
+      text: a.text,
+      bullets: a.bullets,
+      image: { src: photo.src, alt: photo.alt, blurDataURL: photo.blurDataURL },
+    };
+  });
+
   return (
     <>
       <HomeHero />
+      <HomeImpact />
+      <HomeCalculator />
       <HomeWhySolar />
+      <Section tone="paper" aria-labelledby="segmentos">
+        <SectionHeader
+          id="segmentos"
+          kicker="Para quién trabajamos"
+          title="Una solución para cada operación."
+          className="mb-12 lg:mb-16"
+        />
+        <HomeSegments segments={segments} />
+      </Section>
       <HomeServices />
       <HomeProjects />
       <HomeProcess />

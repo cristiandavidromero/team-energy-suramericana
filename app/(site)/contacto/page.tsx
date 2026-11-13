@@ -72,7 +72,7 @@ export default function ContactPage() {
                           <a
                             href={href}
                             {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                            className="underline-offset-4 hover:text-sun-700 hover:underline"
+                            className="underline-offset-4 hover:text-sun-500 hover:underline"
                           >
                             {value}
                           </a>
