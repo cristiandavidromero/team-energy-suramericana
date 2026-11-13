@@ -31,6 +31,7 @@ export default function ProjectsPage({ searchParams }: PageProps<"/proyectos">) 
           </Suspense>
         </Container>
       </section>
+
     </>
   );
 }

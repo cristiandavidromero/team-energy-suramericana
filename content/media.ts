@@ -39,6 +39,17 @@ export const projectGalleries: Partial<Record<string, Gallery>> = {
     images: ["mani-completo", "mani-planta", "mani-inversores", "mani-casa-maquinas", "mani-bess"],
     note: "Renders del diseño. El proyecto está en desarrollo.",
   },
+
+  // TODO(confirmar): asignación PROVISIONAL de tomas de dron de la agencia por
+  // tipo de obra, a pedido del usuario. Él revisará cuál va en cuál.
+  // Lista numerada para revisar: docs/fotos-provisionales.md
+  "eco-sun": { images: ["obra-planta", "obra-planta-2", "dji-0939"] },
+  "colegio-politecnico": { images: ["obra-urbana-2", "obra-urbana", "obra-urbana-cenital"] },
+  "hotel-villamizar": { images: ["obra-urbana-3", "dji-0911", "dji-0916"] },
+  "hotel-herblan": { images: ["dji-0907", "dji-0908", "dji-0912"] },
+  "alcaldia-la-esperanza": { images: ["fly-105032", "fly-105048", "fly-105119"] },
+  "impresion-digital": { images: ["obra-comercial", "obra-comercial-2", "obra-comercial-3"] },
+  "rio-de-piedras": { images: ["obra-rural-2", "obra-rural", "obra-rural-3", "dji-0929"] },
 };
 
 type ProjectVideo = { id: keyof typeof mediaVideos; title: string; caption: string };

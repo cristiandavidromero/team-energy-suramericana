@@ -88,6 +88,122 @@ export const images = [
     alt: "Vista aérea de una planta con paneles solares en zona rural",
   },
 
+  {
+    id: "obra-urbana-2",
+    src: "CEREBROS MARKETING/DJI_0906.JPG",
+    out: "obra/cubiertas-urbanas-2.webp",
+    alt: "Paneles solares instalados sobre varias cubiertas de una edificación urbana",
+  },
+  {
+    id: "obra-urbana-3",
+    src: "CEREBROS MARKETING/DJI_0910.JPG",
+    out: "obra/cubiertas-urbanas-3.webp",
+    alt: "Vista aérea de módulos fotovoltaicos distribuidos en cubiertas metálicas",
+  },
+  {
+    id: "obra-urbana-cenital",
+    src: "CEREBROS MARKETING/DJI_0915.JPG",
+    out: "obra/cubiertas-urbanas-cenital.webp",
+    alt: "Vista cenital de cubiertas con paneles solares en una manzana urbana",
+  },
+  {
+    id: "obra-rural-2",
+    src: "CEREBROS MARKETING/DJI_0924.JPG",
+    out: "obra/cubierta-rural-2.webp",
+    alt: "Vista cenital de un sistema solar sobre la cubierta de una construcción rural",
+  },
+  {
+    id: "obra-rural-3",
+    src: "CEREBROS MARKETING/DJI_0928.JPG",
+    out: "obra/cubierta-rural-3.webp",
+    alt: "Paneles solares sobre teja roja en una finca, con potrero al fondo",
+  },
+  {
+    id: "obra-planta-2",
+    src: "CEREBROS MARKETING/DJI_0917.JPG",
+    out: "obra/planta-rural-2.webp",
+    alt: "Instalación en planta rural con vista a la sabana",
+  },
+  {
+    id: "obra-comercial",
+    src: "CEREBROS MARKETING/dji_fly_20260120_104813_0_1768924093296_photo_low_quality.jpg",
+    out: "obra/cubierta-comercial.webp",
+    alt: "Arreglo de paneles solares sobre la cubierta de un local comercial",
+  },
+  {
+    id: "obra-comercial-2",
+    src: "CEREBROS MARKETING/dji_fly_20260120_105057_0_1768924257685_photo_low_quality.jpg",
+    out: "obra/cubierta-comercial-2.webp",
+    alt: "Vista aérea de paneles solares sobre cubiertas comerciales en zona urbana",
+  },
+  {
+    id: "obra-comercial-3",
+    src: "CEREBROS MARKETING/dji_fly_20260120_105121_0_1768924281435_photo_low_quality.jpg",
+    out: "obra/cubierta-comercial-3.webp",
+    alt: "Dos arreglos de paneles solares sobre cubiertas de teja roja",
+  },
+
+  {
+    id: "dji-0907",
+    src: "CEREBROS MARKETING/DJI_0907.JPG",
+    out: "obra/dji-0907.webp",
+    alt: "Paneles solares sobre cubiertas metálicas, vista aérea",
+  },
+  {
+    id: "dji-0908",
+    src: "CEREBROS MARKETING/DJI_0908.JPG",
+    out: "obra/dji-0908.webp",
+    alt: "Módulos fotovoltaicos en varias cubiertas de la edificación",
+  },
+  {
+    id: "dji-0911",
+    src: "CEREBROS MARKETING/DJI_0911.JPG",
+    out: "obra/dji-0911.webp",
+    alt: "Detalle aéreo de arreglos de paneles sobre cubiertas",
+  },
+  {
+    id: "dji-0912",
+    src: "CEREBROS MARKETING/DJI_0912.JPG",
+    out: "obra/dji-0912.webp",
+    alt: "Arreglos de paneles solares sobre la cubierta, vista cenital",
+  },
+  {
+    id: "dji-0916",
+    src: "CEREBROS MARKETING/DJI_0916.JPG",
+    out: "obra/dji-0916.webp",
+    alt: "Vista cenital de la edificación con paneles solares en sus cubiertas",
+  },
+  {
+    id: "dji-0929",
+    src: "CEREBROS MARKETING/DJI_0929.JPG",
+    out: "obra/dji-0929.webp",
+    alt: "Sistema solar sobre cubierta de teja en zona rural",
+  },
+  {
+    id: "dji-0939",
+    src: "CEREBROS MARKETING/DJI_0939.JPG",
+    out: "obra/dji-0939.webp",
+    alt: "Vista aérea de la planta con paneles solares y su entorno rural",
+  },
+  {
+    id: "fly-105032",
+    src: "CEREBROS MARKETING/dji_fly_20260120_105032_0_1768924232433_photo_low_quality.jpg",
+    out: "obra/fly-105032.webp",
+    alt: "Vista cenital de cubiertas con paneles solares en el casco urbano",
+  },
+  {
+    id: "fly-105048",
+    src: "CEREBROS MARKETING/dji_fly_20260120_105048_0_1768924248028_photo_low_quality.jpg",
+    out: "obra/fly-105048.webp",
+    alt: "Paneles solares sobre cubierta de teja roja, vista aérea",
+  },
+  {
+    id: "fly-105119",
+    src: "CEREBROS MARKETING/dji_fly_20260120_105119_0_1768924279152_photo_low_quality.jpg",
+    out: "obra/fly-105119.webp",
+    alt: "Arreglos de paneles solares sobre cubiertas de teja roja",
+  },
+
   // Equipo
   {
     id: "equipo",
