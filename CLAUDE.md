@@ -194,11 +194,22 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Actualizar este bloque
   - DJI_0900: cubiertas urbanas en 4K.
   - Fotos de TESA 3000, a la espera de confirmar el producto.
 
-### Hito 5 — Formulario y contacto
-- [ ] Formulario "Solicitar evaluación energética" (nombre, empresa, sector, ciudad, consumo mensual aproximado, teléfono, correo y mensaje).
-- [ ] Server Action con validación `zod`, honeypot anti-spam y envío con Resend.
-- [ ] Estados de envío, error y éxito accesibles.
-- [ ] Enlaces de WhatsApp con mensaje prellenado y mapa embebido (carga diferida).
+### Hito 5 — Formulario y contacto ✅
+- [x] Formulario en `components/contact/contact-form.tsx`:
+  - Campos: nombre, empresa, tipo de proyecto, ciudad, consumo o factura, teléfono, correo y mensaje.
+  - Autorización de datos según la Ley 1581 de 2012.
+- [x] Envío:
+  - Server Action `app/(site)/contacto/actions.ts`, con el esquema `zod` compartido en `lib/contact-schema.ts`.
+  - Honeypot `website` contra spam.
+  - Envío por Resend con `replyTo` al correo del cliente.
+- [x] Estados de envío, error y éxito:
+  - `useActionState`, con errores junto a cada campo y foco en el primer error.
+  - Los valores se conservan si hay error.
+  - Spinner con "Enviando solicitud…" y mensaje de éxito que recibe el foco.
+- [x] WhatsApp con mensaje prellenado y enlace "cómo llegar" a Google Maps. Se descartó el mapa embebido por peso y por las cookies de terceros.
+- Variables en `.env.example`:
+  - Sin `RESEND_API_KEY`: en desarrollo la solicitud se registra en la consola; en producción se muestra un error que remite a WhatsApp.
+  - `onboarding@resend.dev` solo entrega al dueño de la cuenta Resend. Para producción hay que verificar un dominio.
 
 ### Hito 6 — SEO y calidad
 - [ ] Metadata por página, imagen OG, `sitemap.ts`, `robots.ts` y JSON-LD `LocalBusiness`.

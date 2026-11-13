@@ -83,6 +83,11 @@ export function telUrl() {
   return `tel:${site.contact.phoneE164}`;
 }
 
+export function mapsUrl() {
+  const { street, city, region, country } = site.contact.address;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${street}, ${city}, ${region}, ${country}`)}`;
+}
+
 export function mailUrl() {
   return `mailto:${site.contact.email}`;
 }

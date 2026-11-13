@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { ClockIcon, MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
 
+import { ContactForm } from "@/components/contact/contact-form";
 import { WhatsAppIcon } from "@/components/icons/brand-icons";
 import { PageHeader } from "@/components/primitives/page-header";
 import { Section } from "@/components/primitives/section";
 import { buttonVariants } from "@/components/ui/button";
 import { img } from "@/content/media";
-import { mailUrl, site, telUrl, whatsappUrl } from "@/content/site";
+import { mailUrl, mapsUrl, site, telUrl, whatsappUrl } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Contacto",
@@ -17,14 +18,17 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   const { contact } = site;
+  type Channel = { icon: typeof PhoneIcon; label: string; value: string; href?: string; mono?: boolean; external?: boolean };
   const office = img("oficina");
-  const channels = [
+  const channels: Channel[] = [
     { icon: PhoneIcon, label: "Teléfono", value: contact.phoneDisplay, href: telUrl(), mono: true },
     { icon: MailIcon, label: "Correo", value: contact.email, href: mailUrl() },
     {
       icon: MapPinIcon,
-      label: "Oficina",
+      label: "Oficina (cómo llegar)",
       value: `${contact.address.street}, ${contact.address.city}, ${contact.address.region}`,
+      href: mapsUrl(),
+      external: true,
     },
     { icon: ClockIcon, label: "Horario", value: contact.hours },
   ];
@@ -37,42 +41,37 @@ export default function ContactPage() {
         crumbs={[{ label: "Inicio", href: "/" }, { label: "Contacto" }]}
       />
 
-      <Section aria-label="Canales de contacto">
+      <Section aria-label="Formulario y canales de contacto">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
-          {/* Formulario: se construye en el Hito 5 */}
           <div className="lg:col-span-7">
-            <div className="flex min-h-80 flex-col justify-center rounded-md border border-dashed border-input bg-paper p-8 sm:p-10">
-              <h2 className="text-title">Formulario de evaluación energética</h2>
-              <p className="mt-3 max-w-md leading-relaxed text-muted-foreground">
-                El formulario llega en el Hito 5. Mientras tanto, la forma más rápida de contactarnos es
-                WhatsApp.
-              </p>
-              <div className="mt-6">
-                <a
-                  href={whatsappUrl()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={buttonVariants({ variant: "secondary", size: "lg" })}
-                >
-                  <WhatsAppIcon data-icon="inline-start" />
-                  Escribir por WhatsApp
-                </a>
-              </div>
-            </div>
+            <ContactForm />
           </div>
 
           <div className="lg:col-span-5">
             <h2 className="font-heading text-xl font-bold">Otros canales</h2>
+            <a
+              href={whatsappUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonVariants({ variant: "secondary", size: "lg", className: "mt-6 w-full sm:w-auto" })}
+            >
+              <WhatsAppIcon data-icon="inline-start" />
+              Escribir por WhatsApp
+            </a>
             <address className="mt-6 not-italic">
               <dl className="divide-y divide-border border-y border-border">
-                {channels.map(({ icon: Icon, label, value, href, mono }) => (
+                {channels.map(({ icon: Icon, label, value, href, mono, external }) => (
                   <div key={label} className="grid grid-cols-[2rem_1fr] gap-x-3 py-5">
                     <Icon aria-hidden className="mt-0.5 size-5 text-sun-600" />
                     <div>
                       <dt className="text-sm text-muted-foreground">{label}</dt>
                       <dd className={mono ? "mt-1 font-mono text-lg" : "mt-1 text-lg [overflow-wrap:anywhere]"}>
                         {href ? (
-                          <a href={href} className="underline-offset-4 hover:text-sun-600 hover:underline">
+                          <a
+                            href={href}
+                            {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                            className="underline-offset-4 hover:text-sun-600 hover:underline"
+                          >
                             {value}
                           </a>
                         ) : (
