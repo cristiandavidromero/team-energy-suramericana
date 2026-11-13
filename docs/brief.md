@@ -25,7 +25,7 @@ Idea rectora: el sitio se siente como una **ficha técnica de ingeniería bien d
 | `--sun-500` | Acento principal: CTAs, cifras, rayo | `#F5A623` |
 | `--sun-300` | Hover / brillos | `#FFC65C` |
 | `--grid-red` | Acento mínimo (solo detalles, nunca CTA) | `#A01414` |
-| `--paper` | Fondo claro cálido | `#F6F4EF` |
+| `--paper` | Fondo claro "aluminio" (frío) | `#EEF1F5` |
 | `--ink-muted` | Texto secundario | `#5A6478` |
 
 Proporción: 60 % paper/blanco, 30 % navy, 10 % sun. El rojo casi no aparece.

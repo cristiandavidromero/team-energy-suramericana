@@ -33,7 +33,7 @@ export function Logo({ tone = "light", className, priority }: LogoProps) {
         className="h-10 w-auto transition-transform duration-300 ease-out-quart group-hover:-rotate-6 sm:h-11"
         sizes="48px"
       />
-      <span aria-hidden className="flex flex-col leading-none">
+      <span aria-hidden translate="no" className="flex flex-col leading-none">
         <span className="font-heading text-[1.15rem] font-extrabold tracking-[-0.01em] [font-stretch:110%] sm:text-[1.25rem]">
           <span className={tone === "light" ? "text-sun-600" : "text-sun-500"}>TEAM </span>
           {tone === "light" ? (

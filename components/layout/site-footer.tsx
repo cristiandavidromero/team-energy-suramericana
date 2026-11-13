@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
-import { ArrowUpRightIcon, ClockIcon, MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
+import { ClockIcon, MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
 
 import { SocialIcon, WhatsAppIcon } from "@/components/icons/brand-icons";
 import { Container } from "@/components/primitives/container";
@@ -47,7 +47,6 @@ export function SiteFooter() {
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link href={site.cta.href} className={buttonVariants({ size: "lg" })}>
               {site.cta.longLabel}
-              <ArrowUpRightIcon data-icon="inline-end" />
             </Link>
             <a
               href={whatsappUrl()}
@@ -142,11 +141,11 @@ export function SiteFooter() {
         </div>
 
         {/* Legal */}
-        <div className="flex flex-col gap-3 border-t border-white/10 pt-8 font-mono text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-white/10 pt-8 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © <CurrentYear /> {site.legalName} Todos los derechos reservados.
           </p>
-          <p>Yopal, Casanare · Colombia</p>
+          <p>Yopal, Casanare, Colombia</p>
         </div>
       </Container>
     </footer>

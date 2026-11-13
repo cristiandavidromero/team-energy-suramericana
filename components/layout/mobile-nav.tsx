@@ -41,7 +41,7 @@ export function MobileNav() {
         className="border-none bg-navy-950 p-0 text-white data-[side=right]:w-full data-[side=right]:sm:max-w-md [&_[data-slot=sheet-close]]:top-5 [&_[data-slot=sheet-close]]:right-5 [&_[data-slot=sheet-close]]:text-white [&_[data-slot=sheet-close]]:hover:bg-white/10"
       >
         <div aria-hidden className="pointer-events-none absolute inset-0 texture-cells" />
-        <div className="relative flex h-full flex-col overflow-y-auto px-6 pt-20 pb-8">
+        <div className="relative flex h-full flex-col overflow-y-auto overscroll-contain px-6 pt-20 pb-8">
           <SheetTitle className="text-eyebrow text-sun-500">Menú</SheetTitle>
           <SheetDescription className="sr-only">
             Navegación principal de TEAM ENERGY SURAMÉRICA
@@ -74,8 +74,8 @@ export function MobileNav() {
                 Llamar
               </a>
             </div>
-            <p className="mt-2 font-mono text-xs text-white/50">
-              {site.contact.address.street} · {site.contact.address.city},{" "}
+            <p className="mt-2 text-sm text-white/50">
+              {site.contact.address.street}, {site.contact.address.city},{" "}
               {site.contact.address.region}
             </p>
           </div>

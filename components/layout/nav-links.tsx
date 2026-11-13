@@ -21,7 +21,7 @@ export function NavLinks({ items, variant, onNavigate }: NavLinksProps) {
 
   return (
     <ul className={cn(variant === "desktop" ? "flex items-center gap-1" : "flex flex-col")}>
-      {items.map((item, index) => {
+      {items.map((item) => {
         const active = isActive(pathname, item.href);
         return (
           <li key={item.href}>
@@ -38,16 +38,11 @@ export function NavLinks({ items, variant, onNavigate }: NavLinksProps) {
                       "aria-[current=page]:text-navy-900 aria-[current=page]:after:scale-x-100",
                     ]
                   : [
-                      "flex items-baseline gap-4 border-b border-white/10 py-4 font-heading text-[1.75rem] font-bold tracking-tight text-white/80 transition-colors hover:text-white",
+                      "flex border-b border-white/10 py-4 font-heading text-[1.75rem] font-bold tracking-tight text-white/80 transition-colors hover:text-white",
                       "aria-[current=page]:text-sun-500",
                     ],
               )}
             >
-              {variant === "mobile" && (
-                <span className="font-mono text-xs font-medium text-white/40" aria-hidden>
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-              )}
               {item.label}
             </Link>
           </li>

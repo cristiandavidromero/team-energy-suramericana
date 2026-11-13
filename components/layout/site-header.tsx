@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowUpRightIcon } from "lucide-react";
 
 import { Container } from "@/components/primitives/container";
 import { buttonVariants } from "@/components/ui/button";
@@ -26,7 +25,6 @@ export function SiteHeader() {
             className={cn(buttonVariants({ size: "sm" }), "hidden sm:inline-flex")}
           >
             {site.cta.label}
-            <ArrowUpRightIcon data-icon="inline-end" />
           </Link>
           <MobileNav />
         </div>

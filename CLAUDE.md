@@ -44,13 +44,20 @@ Objetivo: un sitio premium, profesional y rápido que **no parezca una plantilla
   - navy `#0B1F4A` / `#16357A`
   - ámbar `#F5A623` (acento y CTAs)
   - rojo `#A01414` (casi nunca)
-  - papel `#F6F4EF`
+  - fondo `#FCFCFD` y "aluminio" `#EEF1F5` para secciones claras (frío, como los marcos de los paneles; se descartó el crema cálido por genérico)
   - Proporción: 60 % claro, 30 % navy, 10 % ámbar.
-- **Elemento firma**: la retícula de celdas solares del logo como textura, las fichas técnicas de proyecto con potencia en mono grande, y el rayo como único motivo de acento.
-- **Movimiento**:
-  - Reveal sutil al hacer scroll, contadores de una sola vez y la línea del proceso que se "energiza".
-  - Siempre respetar `prefers-reduced-motion`. Sin bucles decorativos ni parallax pesado.
-- **Prohibido**: degradados morados, glassmorphism genérico, íconos de sol caricaturescos, grids de 3 cards idénticas como único recurso, emojis en la UI, y la fuente Inter como display.
+- **Elemento firma**: la **placa de características** (`components/projects/project-plate.tsx`), inspirada en las placas técnicas de inversores y paneles: nombre, potencia grande en ámbar, estado con indicador y alcance. Es el único lugar "audaz"; lo demás se mantiene sobrio. La retícula de celdas (`texture-cells`) es la textura de fondo.
+- **Movimiento** (pocos momentos y deliberados):
+  - Entrada del hero al cargar, solo con CSS.
+  - Línea del proceso que se "energiza" con el scroll.
+  - Nada de fade-up en cada sección, contadores ni hover en tarjetas no interactivas. Solo se animan `opacity` y `transform`. Siempre respetar `prefers-reduced-motion`.
+- **Copy y tipografía**:
+  - Encabezados en minúscula de oración.
+  - Etiquetas (`text-eyebrow`) solo cuando aportan información, nunca en mayúsculas sostenidas.
+  - Sin "A · B · C" ni flechas → en botones.
+  - Numeración (01, 02…) solo en secuencias reales, como el proceso.
+  - Mono (IBM Plex Mono) solo para datos técnicos.
+- **Prohibido**: degradados morados, glassmorphism genérico, íconos de sol caricaturescos, grids de cards idénticas como único recurso, emojis en la UI, y la fuente Inter como display.
 
 ## Estructura
 
@@ -138,10 +145,16 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Actualizar este bloque
 - [x] Layout: Header con menú móvil, Footer, botón de WhatsApp, enlace "saltar al contenido" y página 404 de marca.
 - [x] `content/site.ts` con navegación y contacto.
 
-### Hito 2 — Inicio
-- [ ] Primitivas (`Section`, `Container`, `Eyebrow`, `Heading`, `SpecLabel`) y componentes de movimiento (`Reveal`, `CountUp`).
-- [ ] Secciones en el orden del brief §3: Hero, Cifras, Por qué solar + UPME, Soluciones, Proyectos destacados, Proceso, Entidades, Garantías y CTA final.
-- [ ] Revisión en navegador (móvil y desktop) más auditoría con `web-design-guidelines`.
+### Hito 2 — Inicio ✅
+- [x] Primitivas `Section` y `SectionHeader`, `ProjectPlate`, `MediaSlot` (espacio para fotos y videos) y `MotionProvider` (LazyMotion con reduced motion).
+- [x] Secciones: Hero, Por qué solar con la tabla UPME, Soluciones, Proyectos destacados, Proceso con su línea animada y Garantías. El contenido vive en `content/home.ts` y `content/projects.ts`.
+- [x] Revisión en navegador (375 px y 1366 px) y auditoría `web-design-guidelines` aplicada.
+- Decisiones:
+  - Se quitó la franja de cifras, porque sus totales estaban sin confirmar; las cifras reales van en las placas de proyecto.
+  - El CTA final es el del footer.
+- Pendiente:
+  - Sección "Entidades con las que articulamos" hasta tener los logos y el permiso.
+  - Video del hero en el Hito 4 (`MediaSlot`).
 
 ### Hito 3 — Páginas internas
 - [ ] `/proyectos` con filtros por estado y tipo, y `/proyectos/[slug]` con ficha técnica y galería (`generateStaticParams`).

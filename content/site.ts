@@ -45,7 +45,7 @@ export const site = {
 
   contact: {
     phoneE164: PHONE_E164,
-    phoneDisplay: "+57 320 760 6785",
+    phoneDisplay: "+57 320 760 6785",
     email: "teamenergycomercial@gmail.com",
     whatsappMessage:
       "Hola, TEAM ENERGY. Quiero solicitar una evaluación energética para mi proyecto.",
