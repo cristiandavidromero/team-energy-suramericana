@@ -14,7 +14,8 @@
   --color-navy-800: #112a5f;
   --color-navy-700: #16357a;
   --color-navy-500: #3a5aa3;
-  --color-sun-600: #d98a0b;
+  --color-sun-700: #9a5b00; /* texto ámbar sobre fondos claros (5,4:1) */
+  --color-sun-600: #d98a0b; /* solo íconos y detalles, no texto */
   --color-sun-500: #f5a623;
   --color-sun-300: #ffc65c;
   --color-signal: #a01414;

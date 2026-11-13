@@ -119,8 +119,9 @@ export function ContactForm() {
               autoComplete="organization"
               defaultValue={v.empresa}
               aria-invalid={invalid("empresa")}
+              aria-describedby={invalid("empresa") ? "empresa-error" : undefined}
             />
-            <FieldError>{err.empresa}</FieldError>
+            <FieldError id="empresa-error">{err.empresa}</FieldError>
           </Field>
         </div>
 
@@ -175,10 +176,10 @@ export function ContactForm() {
               placeholder="Ej.: 1.200 kWh o $850.000"
               defaultValue={v.consumo}
               aria-invalid={invalid("consumo")}
-              aria-describedby="consumo-help"
+              aria-describedby={invalid("consumo") ? "consumo-help consumo-error" : "consumo-help"}
             />
             <FieldDescription id="consumo-help">Un valor aproximado es suficiente.</FieldDescription>
-            <FieldError>{err.consumo}</FieldError>
+            <FieldError id="consumo-error">{err.consumo}</FieldError>
           </Field>
         </div>
 
@@ -226,8 +227,9 @@ export function ContactForm() {
             placeholder="Ej.: queremos reducir la factura de la planta y tenemos 400 m² de cubierta disponible."
             defaultValue={v.mensaje}
             aria-invalid={invalid("mensaje")}
+            aria-describedby={invalid("mensaje") ? "mensaje-error" : undefined}
           />
-          <FieldError>{err.mensaje}</FieldError>
+          <FieldError id="mensaje-error">{err.mensaje}</FieldError>
         </Field>
 
         {/* Honeypot anti-spam: oculto para personas y lectores de pantalla */}

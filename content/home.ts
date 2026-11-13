@@ -87,7 +87,8 @@ export const services = {
       text: "Brindamos soporte durante la operación y el desarrollo del sistema.",
     },
   ],
-  also: ["Almacenamiento BESS", "Parques solares", "Legalización ante el operador de red"],
+  // En minúscula de oración: se insertan dentro de una frase.
+  also: ["almacenamiento BESS", "parques solares", "legalización ante el operador de red"],
 };
 
 export const projectsIntro = {

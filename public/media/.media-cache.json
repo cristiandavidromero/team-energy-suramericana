@@ -1,0 +1,21 @@
+{
+  "proyectos\\gd1-tauramena\\parque.webp": "{\"src\":\"GD Tauramena/org_07394e5cb1a55562_1789936504000.jpg\",\"maxWidth\":2400,\"q\":80}",
+  "proyectos\\gd1-tauramena\\filas.webp": "{\"src\":\"GD Tauramena/org_20e30f05f1f2b02a_1789936402000.jpg\",\"maxWidth\":2400,\"q\":80}",
+  "proyectos\\gd1-tauramena\\entrega.webp": "{\"src\":\"GD Tauramena/org_398857af39d5fa66_1789936548000.jpg\",\"maxWidth\":2400,\"q\":80}",
+  "proyectos\\gd1-tauramena\\transformacion.webp": "{\"src\":\"GD Tauramena/org_c5dfe13f0a429be0_1789936652000.jpg\",\"maxWidth\":2400,\"q\":80}",
+  "proyectos\\gd1-tauramena\\equipo.webp": "{\"src\":\"GD Tauramena/org_74a2b8525c601806_1789936462000.jpg\",\"maxWidth\":2400,\"q\":80}",
+  "proyectos\\gd-bess-mani\\proyecto-completo.webp": "{\"src\":\"MANI/Proyecto completo.jpg\",\"maxWidth\":2800,\"q\":80}",
+  "proyectos\\gd-bess-mani\\planta.webp": "{\"src\":\"MANI/6.jpg\",\"maxWidth\":2400,\"q\":80}",
+  "proyectos\\gd-bess-mani\\inversores.webp": "{\"src\":\"MANI/2.jpg\",\"maxWidth\":2400,\"q\":80}",
+  "proyectos\\gd-bess-mani\\casa-de-maquinas.webp": "{\"src\":\"MANI/Casa de maquinas.jpg\",\"maxWidth\":2400,\"q\":80}",
+  "proyectos\\gd-bess-mani\\almacenamiento.webp": "{\"src\":\"MANI/8.jpg\",\"maxWidth\":2400,\"q\":80}",
+  "obra\\cubiertas-urbanas.webp": "{\"src\":\"CEREBROS MARKETING/DJI_0909.JPG\",\"maxWidth\":2400,\"q\":80}",
+  "obra\\cubierta-rural.webp": "{\"src\":\"CEREBROS MARKETING/DJI_0926.JPG\",\"maxWidth\":2400,\"q\":80}",
+  "obra\\planta-rural.webp": "{\"src\":\"CEREBROS MARKETING/DJI_0934.JPG\",\"maxWidth\":2400,\"q\":80}",
+  "equipo\\equipo.webp": "{\"src\":\"Equipo/equipo TESA.jpeg\",\"maxWidth\":2400,\"q\":80}",
+  "equipo\\en-campo.webp": "{\"src\":\"Equipo/Proposito.jpeg\",\"maxWidth\":2400,\"q\":80}",
+  "equipo\\oficina-yopal.webp": "{\"src\":\"Equipo/Lugar.jpeg\",\"maxWidth\":2400,\"q\":80}",
+  "hero\\tauramena-1080.mp4": "{\"src\":\"GD Tauramena/org_ba4dabce62c4eefa_1789936680000.mp4\",\"start\":0,\"duration\":13.5,\"suffix\":\"1080\",\"height\":1080,\"crf\":31}",
+  "hero\\tauramena-720.mp4": "{\"src\":\"GD Tauramena/org_ba4dabce62c4eefa_1789936680000.mp4\",\"start\":0,\"duration\":13.5,\"suffix\":\"720\",\"height\":720,\"crf\":27}",
+  "hero\\tauramena-poster.webp": "{\"src\":\"GD Tauramena/org_ba4dabce62c4eefa_1789936680000.mp4\",\"at\":0.4}"
+}

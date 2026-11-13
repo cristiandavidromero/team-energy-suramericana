@@ -34,7 +34,6 @@ export function HomeHero() {
       <HeroVideo
         src1080={heroVideo.src1080}
         src720={heroVideo.src720}
-        poster={heroVideo.poster}
         className="absolute inset-0 -z-20 size-full object-cover"
       />
       {/* Velo navy para legibilidad */}
@@ -86,7 +85,7 @@ export function HomeHero() {
             href={`/proyectos/${heroVideo.projectSlug}`}
             className="self-start text-sm text-white/70 underline-offset-4 hover:text-white hover:underline lg:self-end"
           >
-            En video: {heroVideo.caption}, 1.000&nbsp;kW
+            En video: {heroVideo.caption}
           </Link>
         </div>
       </Container>

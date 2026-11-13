@@ -8,6 +8,7 @@ import { aboutPage, values } from "@/content/about";
 import { img } from "@/content/media";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/nosotros" },
   title: "Nosotros",
   description:
     "TEAM ENERGY SURAMÉRICA S.A.S.: empresa colombiana de ingeniería solar fotovoltaica en Yopal, Casanare. Misión, visión y valores.",
@@ -94,7 +95,7 @@ export default function AboutPage() {
             />
           </div>
           <figure className="lg:col-span-5">
-            <h2 id="equipo" className="text-eyebrow text-sun-600">
+            <h2 id="equipo" className="text-eyebrow text-sun-700">
               El equipo detrás de cada proyecto
             </h2>
             <blockquote className="mt-5 text-headline text-balance">“{aboutPage.teamQuote}”</blockquote>

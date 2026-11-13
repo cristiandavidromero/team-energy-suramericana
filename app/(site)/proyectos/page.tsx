@@ -9,6 +9,7 @@ import { isProjectKind, isProjectStatus, projects } from "@/content/projects";
 import { projectsIntro } from "@/content/home";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/proyectos" },
   title: "Proyectos",
   description:
     "Portafolio de proyectos solares fotovoltaicos de TEAM ENERGY SURAMÉRICA: generación distribuida, sistemas on grid, híbridos y diseño de ingeniería.",

@@ -30,17 +30,29 @@ if (!fs.existsSync(source)) {
 
 const result = { images: {}, videos: {} };
 
+// Firma de configuración por archivo de salida: si cambia el origen o los
+// parámetros, el archivo se regenera aunque ya exista.
+const cachePath = path.join(outDir, ".media-cache.json");
+const cache = fs.existsSync(cachePath) ? JSON.parse(fs.readFileSync(cachePath, "utf8")) : {};
+const stale = (output, signature) =>
+  force || !fs.existsSync(output) || cache[path.relative(outDir, output)] !== signature;
+const remember = (output, signature) => {
+  cache[path.relative(outDir, output)] = signature;
+};
+
 for (const img of images) {
   const input = path.join(source, img.src);
   const output = path.join(outDir, img.out);
   fs.mkdirSync(path.dirname(output), { recursive: true });
 
-  if (force || !fs.existsSync(output)) {
+  const imgSignature = JSON.stringify({ src: img.src, maxWidth: img.maxWidth ?? 2400, q: 80 });
+  if (stale(output, imgSignature)) {
     await sharp(input)
       .rotate()
       .resize({ width: img.maxWidth ?? 2400, withoutEnlargement: true })
       .webp({ quality: 80, effort: 5 })
       .toFile(output);
+    remember(output, imgSignature);
   }
 
   const meta = await sharp(output).metadata();
@@ -66,21 +78,25 @@ for (const vid of videos) {
   ];
   for (const v of variants) {
     const output = `${base}-${v.suffix}.mp4`;
-    if (!force && fs.existsSync(output)) continue;
+    const vSignature = JSON.stringify({ src: vid.src, start: vid.start, duration: vid.duration, ...v });
+    if (!stale(output, vSignature)) continue;
     run([
       "-y", "-ss", String(vid.start), "-t", String(vid.duration), "-i", input,
       "-an", "-vf", `scale=-2:${v.height}:flags=lanczos,format=yuv420p`,
       "-c:v", "libx264", "-preset", "slow", "-crf", String(v.crf), "-profile:v", "high",
       "-movflags", "+faststart", "-map_metadata", "-1", output,
     ]);
+    remember(output, vSignature);
   }
 
   const posterOut = `${base}-poster.webp`;
-  if (force || !fs.existsSync(posterOut)) {
+  const pSignature = JSON.stringify({ src: vid.src, at: vid.start + vid.posterAt });
+  if (stale(posterOut, pSignature)) {
     const tmp = path.join(os.tmpdir(), `poster-${vid.id}.png`);
     run(["-y", "-ss", String(vid.start + vid.posterAt), "-i", input, "-frames:v", "1", tmp]);
     await sharp(tmp).resize({ width: 1920, withoutEnlargement: true }).webp({ quality: 78 }).toFile(posterOut);
     fs.rmSync(tmp, { force: true });
+    remember(posterOut, pSignature);
   }
   const meta = await sharp(posterOut).metadata();
   const blur = await sharp(posterOut).resize(16).webp({ quality: 40 }).toBuffer();
@@ -105,6 +121,7 @@ export const mediaImages = ${JSON.stringify(result.images, null, 2)} as const;
 export const mediaVideos = ${JSON.stringify(result.videos, null, 2)} as const;
 `;
 fs.writeFileSync(path.join(root, "content/media.generated.ts"), ts);
+fs.writeFileSync(cachePath, JSON.stringify(cache, null, 2));
 console.log("Listo: content/media.generated.ts");
 
 function run(args) {

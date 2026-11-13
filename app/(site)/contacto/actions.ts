@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { Resend } from "resend";
 
 import {
@@ -10,18 +11,9 @@ import {
   type ContactInput,
 } from "@/lib/contact-schema";
 import { site } from "@/content/site";
+import { rateLimit } from "@/lib/rate-limit";
 
-const FIELDS: ContactField[] = [
-  "nombre",
-  "empresa",
-  "sector",
-  "ciudad",
-  "consumo",
-  "telefono",
-  "correo",
-  "mensaje",
-  "autorizacion",
-];
+const FIELDS = contactSchema.keyof().options as ContactField[];
 
 export async function submitContact(
   _prev: ContactFormState,
@@ -32,6 +24,17 @@ export async function submitContact(
   // Honeypot: un humano no ve ni llena este campo.
   if (String(formData.get("website") ?? "").trim() !== "") {
     return { status: "success", submittedAt };
+  }
+
+  // Máximo 5 solicitudes cada 10 minutos por IP.
+  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
+  if (!rateLimit(`contacto:${ip}`, 5, 10 * 60 * 1000).ok) {
+    return {
+      status: "error",
+      message:
+        "Recibimos varias solicitudes seguidas desde su conexión. Espere unos minutos o escríbanos por WhatsApp.",
+      submittedAt,
+    };
   }
 
   const values = Object.fromEntries(

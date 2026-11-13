@@ -46,7 +46,7 @@ export function SectionHeader({ id, kicker, title, lead, className, children }: 
   return (
     <div className={cn("max-w-3xl", className)}>
       {kicker && (
-        <p className="text-eyebrow mb-4 text-sun-600 group-data-[tone=navy]/section:text-sun-500">
+        <p className="text-eyebrow mb-4 text-sun-700 group-data-[tone=navy]/section:text-sun-500">
           {kicker}
         </p>
       )}

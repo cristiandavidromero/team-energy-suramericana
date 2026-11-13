@@ -38,7 +38,7 @@ export const contactSchema = z.object({
     .string()
     .trim()
     .regex(/^\+?[\d\s()-]{7,20}$/, "Escriba un teléfono válido, por ejemplo 320 760 6785."),
-  correo: z.email("Escriba un correo válido, por ejemplo nombre@empresa.com.").trim(),
+  correo: z.string().trim().pipe(z.email("Escriba un correo válido, por ejemplo nombre@empresa.com.")),
   mensaje: optionalText(1500),
   autorizacion: z.literal("on", { error: "Debe autorizar el tratamiento de datos para enviar la solicitud." }),
 });

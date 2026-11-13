@@ -11,6 +11,7 @@ import { img } from "@/content/media";
 import { mailUrl, mapsUrl, site, telUrl, whatsappUrl } from "@/content/site";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/contacto" },
   title: "Contacto",
   description:
     "Solicite una evaluación energética para su empresa, finca o industria. TEAM ENERGY SURAMÉRICA, Calle 24 #10-77, Yopal, Casanare.",
@@ -61,16 +62,17 @@ export default function ContactPage() {
             <address className="mt-6 not-italic">
               <dl className="divide-y divide-border border-y border-border">
                 {channels.map(({ icon: Icon, label, value, href, mono, external }) => (
-                  <div key={label} className="grid grid-cols-[2rem_1fr] gap-x-3 py-5">
-                    <Icon aria-hidden className="mt-0.5 size-5 text-sun-600" />
-                    <div>
-                      <dt className="text-sm text-muted-foreground">{label}</dt>
-                      <dd className={mono ? "mt-1 font-mono text-lg" : "mt-1 text-lg [overflow-wrap:anywhere]"}>
+                  <div key={label} className="py-5">
+                    <dt className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Icon aria-hidden className="size-4 text-sun-600" />
+                      {label}
+                    </dt>
+                      <dd className={mono ? "mt-1 pl-6 font-mono text-lg" : "mt-1 pl-6 text-lg [overflow-wrap:anywhere]"}>
                         {href ? (
                           <a
                             href={href}
                             {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                            className="underline-offset-4 hover:text-sun-600 hover:underline"
+                            className="underline-offset-4 hover:text-sun-700 hover:underline"
                           >
                             {value}
                           </a>
@@ -78,7 +80,6 @@ export default function ContactPage() {
                           value
                         )}
                       </dd>
-                    </div>
                   </div>
                 ))}
               </dl>

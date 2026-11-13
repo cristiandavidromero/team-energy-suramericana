@@ -20,7 +20,6 @@ export function Logo({ tone = "light", className, priority }: LogoProps) {
   return (
     <Link
       href="/"
-      aria-label="TEAM ENERGY SURAMÉRICA, ir al inicio"
       className={cn(
         "group inline-flex items-center gap-2.5 rounded-sm outline-offset-4",
         className,
@@ -33,9 +32,9 @@ export function Logo({ tone = "light", className, priority }: LogoProps) {
         className="h-10 w-auto transition-transform duration-300 ease-out-quart group-hover:-rotate-6 sm:h-11"
         sizes="48px"
       />
-      <span aria-hidden translate="no" className="flex flex-col leading-none">
-        <span className="font-heading text-[1.15rem] font-extrabold tracking-[-0.01em] [font-stretch:110%] sm:text-[1.25rem]">
-          <span className={tone === "light" ? "text-sun-600" : "text-sun-500"}>TEAM </span>
+      <span translate="no" className="flex flex-col leading-none">
+        <span className="font-heading text-[1.1875rem] font-extrabold tracking-[-0.01em] [font-stretch:110%] sm:text-[1.25rem]">
+          <span className={tone === "light" ? "text-[#c98000]" : "text-sun-500"}>TEAM </span>
           {tone === "light" ? (
             <>
               <span className="text-navy-700">ENE</span>
@@ -54,6 +53,7 @@ export function Logo({ tone = "light", className, priority }: LogoProps) {
           SURAMÉRICA
         </span>
       </span>
+      <span className="sr-only">, ir al inicio</span>
     </Link>
   );
 }

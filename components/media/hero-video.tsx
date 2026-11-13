@@ -6,28 +6,42 @@ import { PauseIcon, PlayIcon } from "lucide-react";
 type HeroVideoProps = {
   src1080: string;
   src720: string;
-  poster: string;
   className?: string;
 };
 
+type NetworkInformation = { saveData?: boolean; effectiveType?: string };
+
 /**
  * Video de fondo decorativo: sin audio, en bucle y con botón de pausa.
- * Con `prefers-reduced-motion` no se reproduce (queda el póster).
+ * - El póster es la imagen optimizada que está debajo (next/image con prioridad),
+ *   así el LCP no depende del video.
+ * - El video empieza a descargarse cuando la página terminó de cargar.
+ * - No se reproduce con `prefers-reduced-motion`, ahorro de datos ni conexiones 2G.
  */
-export function HeroVideo({ src1080, src720, poster, className }: HeroVideoProps) {
+export function HeroVideo({ src1080, src720, className }: HeroVideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
+  const [enabled, setEnabled] = useState(false);
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
-    const video = ref.current;
-    if (!video) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reduce.matches) {
-      video.pause();
-      return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const connection = (navigator as Navigator & { connection?: NetworkInformation }).connection;
+    const slow = connection?.saveData || /2g/.test(connection?.effectiveType ?? "");
+    if (reduce || slow) return;
+
+    const start = () => setEnabled(true);
+    if (document.readyState === "complete") {
+      const id = window.setTimeout(start, 300);
+      return () => window.clearTimeout(id);
     }
-    video.play().catch(() => setPlaying(false));
+    window.addEventListener("load", start, { once: true });
+    return () => window.removeEventListener("load", start);
   }, []);
+
+  useEffect(() => {
+    if (!enabled) return;
+    ref.current?.play().catch(() => setPlaying(false));
+  }, [enabled]);
 
   function toggle() {
     const video = ref.current;
@@ -36,16 +50,17 @@ export function HeroVideo({ src1080, src720, poster, className }: HeroVideoProps
     else video.pause();
   }
 
+  if (!enabled) return null;
+
   return (
     <>
       <video
         ref={ref}
         className={className}
-        poster={poster}
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="auto"
         aria-hidden
         tabIndex={-1}
         onPlay={() => setPlaying(true)}

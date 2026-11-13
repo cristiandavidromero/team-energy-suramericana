@@ -50,12 +50,8 @@ async function removeWhite(input) {
 const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
 
 async function main() {
-  // 1. Logo completo transparente y recortado
+  // 1. Logo completo transparente (base para recortar el emblema)
   const full = await (await removeWhite(src)).png().toBuffer();
-  await sharp(full)
-    .trim({ threshold: 1 })
-    .png({ compressionLevel: 9 })
-    .toFile(path.join(outPublic, "logo-full.png"));
 
   // 2. Emblema (sin texto) transparente
   const markRaw = await sharp(full).extract(MARK_REGION).png().toBuffer();
@@ -80,10 +76,12 @@ async function main() {
   };
 
   const transparent = { r: 0, g: 0, b: 0, alpha: 0 };
-  const paper = { r: 246, g: 244, b: 239, alpha: 1 };
+  const paper = { r: 238, g: 241, b: 245, alpha: 1 };
 
-  await (await square(512, 0.04, transparent)).toFile(path.join(outApp, "icon.png"));
-  await (await square(180, 0.1, paper)).toFile(path.join(outApp, "apple-icon.png"));
+  // Íconos livianos: paleta reducida (el emblema tiene pocos colores).
+  const small = { compressionLevel: 9, palette: true, quality: 85, effort: 10 };
+  await (await square(192, 0.04, transparent)).png(small).toFile(path.join(outApp, "icon.png"));
+  await (await square(180, 0.1, paper)).png(small).toFile(path.join(outApp, "apple-icon.png"));
 
   console.log("Variantes del logo generadas.");
 }

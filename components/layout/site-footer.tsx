@@ -6,6 +6,7 @@ import { SocialIcon, WhatsAppIcon } from "@/components/icons/brand-icons";
 import { Container } from "@/components/primitives/container";
 import { buttonVariants } from "@/components/ui/button";
 import { mailUrl, site, telUrl, whatsappUrl } from "@/content/site";
+import { solutionLines } from "@/content/solutions";
 import { cn } from "@/lib/utils";
 
 import { Logo } from "./logo";
@@ -16,13 +17,7 @@ async function CurrentYear() {
   return <>{new Date().getFullYear()}</>;
 }
 
-const services = [
-  "Ingeniería fotovoltaica",
-  "Suministro e instalación",
-  "Puesta en marcha y legalización",
-  "Almacenamiento BESS",
-  "Parques solares",
-];
+const services = solutionLines.map((line) => ({ id: line.id, title: line.title }));
 
 export function SiteFooter() {
   const { contact } = site;
@@ -89,7 +84,14 @@ export function SiteFooter() {
             <h2 className="text-eyebrow text-white/45">Servicios</h2>
             <ul className="mt-5 flex flex-col gap-3 text-[0.9375rem] text-white/80">
               {services.map((service) => (
-                <li key={service}>{service}</li>
+                <li key={service.id}>
+                  <Link
+                    href={`/soluciones#${service.id}`}
+                    className="transition-colors hover:text-sun-300"
+                  >
+                    {service.title}
+                  </Link>
+                </li>
               ))}
             </ul>
           </div>

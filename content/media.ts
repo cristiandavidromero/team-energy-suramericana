@@ -2,6 +2,7 @@
 // Los archivos y sus dimensiones vienen de media.generated.ts (npm run media).
 
 import { mediaImages, mediaVideos } from "./media.generated";
+import { formatPower, getProject } from "./projects";
 
 export type MediaImageId = keyof typeof mediaImages;
 export type MediaImage = (typeof mediaImages)[MediaImageId];
@@ -10,10 +11,15 @@ export function img(id: MediaImageId): MediaImage {
   return mediaImages[id];
 }
 
+const heroProject = getProject("gd1-tauramena");
+const heroPower = heroProject ? formatPower(heroProject.powerKw) : undefined;
+
 export const heroVideo = {
   ...mediaVideos.hero,
-  caption: "Parque solar GD1 Tauramena",
   projectSlug: "gd1-tauramena",
+  caption: heroProject
+    ? `Parque solar ${heroProject.name}, ${heroPower?.value} ${heroPower?.unit}`
+    : "Parque solar GD1 Tauramena",
 };
 
 type Gallery = { images: MediaImageId[]; note?: string };

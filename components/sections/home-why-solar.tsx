@@ -8,7 +8,7 @@ export function HomeWhySolar() {
     <Section aria-labelledby="por-que-solar">
       <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-6">
-          <h2 id="por-que-solar" className="text-eyebrow text-sun-600">
+          <h2 id="por-que-solar" className="text-eyebrow text-sun-700">
             {whySolar.title}
           </h2>
           <p className="mt-5 font-heading text-[clamp(1.625rem,1.2rem+1.6vw,2.5rem)] leading-[1.15] font-semibold tracking-[-0.015em] text-balance">

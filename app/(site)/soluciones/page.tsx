@@ -12,6 +12,7 @@ import { formatPower, projects } from "@/content/projects";
 import { audiences, solutionLines, solutionsPage } from "@/content/solutions";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/soluciones" },
   title: "Soluciones",
   description:
     "Ingeniería fotovoltaica, suministro e instalación, legalización, mantenimiento, almacenamiento BESS y parques solares para empresas, fincas e industrias.",

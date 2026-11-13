@@ -211,10 +211,31 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Actualizar este bloque
   - Sin `RESEND_API_KEY`: en desarrollo la solicitud se registra en la consola; en producción se muestra un error que remite a WhatsApp.
   - `onboarding@resend.dev` solo entrega al dueño de la cuenta Resend. Para producción hay que verificar un dominio.
 
-### Hito 6 — SEO y calidad
-- [ ] Metadata por página, imagen OG, `sitemap.ts`, `robots.ts` y JSON-LD `LocalBusiness`.
-- [ ] Auditoría `web-design-guidelines` completa y `/code-review`.
-- [ ] Lighthouse: 90 o más en Performance, Accessibility, Best Practices y SEO (móvil).
+### Hito 6 — SEO y calidad ✅
+- [x] SEO:
+  - Canonical por página, `app/sitemap.ts` (5 páginas y 9 proyectos) y `app/robots.ts`.
+  - JSON-LD `LocalBusiness` en `components/seo/organization-jsonld.tsx`.
+  - `lib/site-url.ts` resuelve la URL pública: `NEXT_PUBLIC_SITE_URL`, luego `VERCEL_PROJECT_PRODUCTION_URL`, luego localhost.
+- [x] Imagen OG: `app/opengraph-image.png`, estática y de 172 KB.
+  - Se generó una vez con `next/og` y se congeló como archivo, porque la ruta dinámica dependía de archivos que no viajan en la función de Vercel.
+  - Para cambiarla, reemplace el PNG (1200×630).
+- [x] `/code-review` alto: 10 hallazgos corregidos.
+  - Correo con espacios.
+  - BESS en minúscula.
+  - `aria-describedby` en campos opcionales.
+  - Límite de 5 envíos cada 10 min por IP (`lib/rate-limit.ts`).
+  - Firma de configuración en `npm run media`.
+  - Footer y pie del hero derivados de `content/`.
+  - Se eliminó `logo-full.png`.
+- [x] Lighthouse en móvil (servidor de producción local, conexión 4G lenta simulada):
+  - Accesibilidad, buenas prácticas y SEO: **100** en todas las páginas.
+  - Rendimiento: 86–91.
+  - Mejoras aplicadas:
+    - El LCP usa el póster de `next/image` y el video empieza después del `load` (nunca con ahorro de datos o 2G).
+    - Íconos de 392 KB a 16 KB.
+    - Motion carga sus funciones en diferido.
+    - Ámbar oscuro `sun-700` para texto sobre fondos claros.
+  - Lo que queda es sobre todo la fuente Archivo variable con eje `wdth` (88 KB). Quitar ese eje sube el puntaje, pero los títulos pierden el ancho expandido.
 
 ### Hito 7 — Publicación
 - [ ] Repositorio en GitHub y proyecto en Vercel.

@@ -31,7 +31,7 @@ export function HomeServices() {
         También desarrollamos{" "}
         {services.also.map((item, i) => (
           <span key={item}>
-            <strong className="font-semibold text-foreground">{item.toLowerCase()}</strong>
+            <strong className="font-semibold text-foreground">{item}</strong>
             {i < services.also.length - 2 ? ", " : i === services.also.length - 2 ? " y " : "."}
           </span>
         ))}
