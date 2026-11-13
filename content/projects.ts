@@ -122,6 +122,21 @@ export const projects: Project[] = [
 
 export const featuredProjects = projects.filter((p) => p.featured);
 
+export function getProject(slug: string) {
+  return projects.find((p) => p.slug === slug);
+}
+
+export const projectStatuses = Object.keys(statusLabel) as ProjectStatus[];
+export const projectKinds = Object.keys(kindLabel) as ProjectKind[];
+
+export function isProjectStatus(value: unknown): value is ProjectStatus {
+  return typeof value === "string" && value in statusLabel;
+}
+
+export function isProjectKind(value: unknown): value is ProjectKind {
+  return typeof value === "string" && value in kindLabel;
+}
+
 const nf = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 2 });
 
 /** Potencia legible: kW con separador colombiano (6.000 kW, 12,96 kW). */

@@ -24,9 +24,9 @@ export function HomeProjects() {
       </div>
 
       <div className="mt-14 grid gap-5 md:grid-cols-2 lg:mt-16 lg:grid-cols-3">
-        {lead && <ProjectPlate project={lead} size="lg" className="md:col-span-2 lg:col-span-3" />}
+        {lead && <ProjectPlate project={lead} size="lg" linked className="md:col-span-2 lg:col-span-3" />}
         {rest.map((project) => (
-          <ProjectPlate key={project.slug} project={project} />
+          <ProjectPlate key={project.slug} project={project} linked />
         ))}
       </div>
     </Section>

@@ -156,11 +156,21 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Actualizar este bloque
   - Sección "Entidades con las que articulamos" hasta tener los logos y el permiso.
   - Video del hero en el Hito 4 (`MediaSlot`).
 
-### Hito 3 — Páginas internas
-- [ ] `/proyectos` con filtros por estado y tipo, y `/proyectos/[slug]` con ficha técnica y galería (`generateStaticParams`).
-- [ ] `/soluciones` (empresas, fincas, industrias, BESS, parques solares, TESA 3000).
-- [ ] `/nosotros` (empresa, identidad, misión, visión, valores, equipo).
-- [ ] `/contacto` (estructura; el envío del formulario llega en el hito 5).
+### Hito 3 — Páginas internas ✅
+- [x] `/proyectos`:
+  - Filtros por estado y tipo como enlaces, con el estado en la URL (`?estado=&tipo=`), leídos dentro de `Suspense`.
+  - Estado vacío cuando ningún proyecto cumple los filtros.
+- [x] `/proyectos/[slug]`:
+  - 9 fichas prerenderizadas con `generateStaticParams`, envueltas en `Suspense` para que la navegación entre proyectos sea instantánea.
+  - Cada ficha tiene ficha técnica, galería reservada (`MediaSlot`) y enlaces al proyecto anterior y siguiente.
+  - `dynamicParams` no es compatible con Cache Components; una URL desconocida responde con `notFound()`.
+- [x] `/soluciones`: 4 líneas de servicio con lo que incluye cada una y proyectos relacionados, una sección "Para quién trabajamos" y el proceso. TESA 3000 queda fuera hasta confirmar su ficha.
+- [x] `/nosotros`: empresa, propósito, misión, visión, 5 valores y la frase del equipo. La foto del equipo llega en el Hito 4.
+- [x] `/contacto`: canales de contacto y un espacio para el formulario (Hito 5).
+- Componentes nuevos:
+  - `PageHeader`, con migas de pan.
+  - `ProjectGrid` y `ProjectFilters`.
+  - `ProjectPlate` con la opción `linked`, que convierte toda la placa en un enlace.
 
 ### Hito 4 — Fotos y videos
 - [ ] Inventario de la carpeta sincronizada y propuesta de selección para aprobación.

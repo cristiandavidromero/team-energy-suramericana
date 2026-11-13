@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { formatPower, formatPowerMw, kindLabel, statusLabel, type Project } from "@/content/projects";
 import { cn } from "@/lib/utils";
 
@@ -12,7 +14,9 @@ type ProjectPlateProps = {
   /** `lg`: placa ancha (potencia a la izquierda, datos a la derecha en desktop). */
   size?: "default" | "lg";
   className?: string;
-  headingLevel?: "h3" | "h4";
+  headingLevel?: "h2" | "h3" | "h4";
+  /** Enlaza toda la placa a la ficha del proyecto. */
+  linked?: boolean;
 };
 
 /**
@@ -24,6 +28,7 @@ export function ProjectPlate({
   size = "default",
   className,
   headingLevel: Heading = "h3",
+  linked = false,
 }: ProjectPlateProps) {
   const power = formatPower(project.powerKw);
   const mw = formatPowerMw(project.powerKw);
@@ -31,7 +36,9 @@ export function ProjectPlate({
   return (
     <article
       className={cn(
-        "relative flex flex-col rounded-md border border-white/15 bg-navy-950/60 text-white",
+        "relative flex flex-col rounded-md border border-white/15 bg-navy-950 text-white",
+        linked &&
+          "transition-[border-color,box-shadow] duration-200 focus-within:border-sun-500 hover:border-sun-500/70 hover:shadow-[0_18px_40px_-20px_rgb(7_21_53/0.6)]",
         "before:pointer-events-none before:absolute before:inset-1.5 before:rounded-[3px] before:border before:border-white/[0.06]",
         className,
       )}
@@ -39,7 +46,18 @@ export function ProjectPlate({
       <Rivets />
 
       <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-white/10 px-6 pt-6 pb-4">
-        <Heading translate="no" className="text-title text-white">{project.name}</Heading>
+        <Heading translate="no" className="text-title text-white">
+          {linked ? (
+            <Link
+              href={`/proyectos/${project.slug}`}
+              className="outline-none after:absolute after:inset-0 after:rounded-md"
+            >
+              {project.name}
+            </Link>
+          ) : (
+            project.name
+          )}
+        </Heading>
         <p className="text-sm text-white/55">{kindLabel[project.kind]}</p>
       </header>
 
