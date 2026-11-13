@@ -137,7 +137,7 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Actualizar este bloque
 - [x] Logo: `assets/brand/logo-original.jpg` (JPG 1024×1024, fondo blanco). En el Hito 1 se generan las variantes: PNG/WebP con fondo transparente para fondos navy, versión horizontal para el header y favicon.
 - [ ] Confirmar teléfono/WhatsApp y correo (el brochure y la web vieja no coinciden; ver brief §4).
 - [ ] Revisar los puntos [CONFIRMAR] del brief.
-- [ ] Cuentas de GitHub y Vercel.
+- [x] Cuenta de Vercel (sesión activa en la CLI). GitHub: pendiente, opcional.
 
 ### Hito 1 — Base del proyecto ✅
 - [x] `git init`, `.gitignore` y primer commit.
@@ -237,10 +237,23 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Actualizar este bloque
     - Ámbar oscuro `sun-700` para texto sobre fondos claros.
   - Lo que queda es sobre todo la fuente Archivo variable con eje `wdth` (88 KB). Quitar ese eje sube el puntaje, pero los títulos pierden el ancho expandido.
 
-### Hito 7 — Publicación
-- [ ] Repositorio en GitHub y proyecto en Vercel.
-- [ ] Variables de entorno (Resend) configuradas en Vercel.
-- [ ] Publicado en el dominio por defecto `*.vercel.app`. **No** se conecta ni se modifica teamenergysuramerica.com.
+### Hito 7 — Publicación ✅ (parcial)
+- [x] Proyecto Vercel `team-energy-suramerica` (scope `david-04c9`), vinculado en `.vercel/`.
+- [x] Producción: **https://team-energy-suramerica.vercel.app**.
+  - teamenergysuramerica.com no se tocó.
+  - `.vercelignore` excluye `docs/`, `assets/` y `.claude/`.
+- [x] Lighthouse en producción (móvil):
+  - Rendimiento 90–96.
+  - Accesibilidad, buenas prácticas y SEO: 100 en las 5 páginas.
+- [ ] `RESEND_API_KEY` en Vercel: pendiente de que el usuario cree la cuenta. Mientras falte, el formulario en producción muestra un error que remite a WhatsApp.
+- [ ] Repositorio en GitHub (opcional): no hay `gh` en este PC. Se puede conectar desde Vercel → Settings → Git.
+
+## Cómo publicar cambios
+
+```bash
+npx vercel deploy --prod   # sube y publica en producción
+npx vercel env add RESEND_API_KEY production   # agrega una variable (luego redeploy)
+```
 
 ## Comandos
 
