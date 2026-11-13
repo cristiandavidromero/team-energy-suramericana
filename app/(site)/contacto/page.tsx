@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { ClockIcon, MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
 
 import { WhatsAppIcon } from "@/components/icons/brand-icons";
 import { PageHeader } from "@/components/primitives/page-header";
 import { Section } from "@/components/primitives/section";
 import { buttonVariants } from "@/components/ui/button";
+import { img } from "@/content/media";
 import { mailUrl, site, telUrl, whatsappUrl } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -15,6 +17,7 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   const { contact } = site;
+  const office = img("oficina");
   const channels = [
     { icon: PhoneIcon, label: "Teléfono", value: contact.phoneDisplay, href: telUrl(), mono: true },
     { icon: MailIcon, label: "Correo", value: contact.email, href: mailUrl() },
@@ -81,6 +84,22 @@ export default function ContactPage() {
                 ))}
               </dl>
             </address>
+            <figure className="mt-8">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-md">
+                <Image
+                  src={office.src}
+                  alt={office.alt}
+                  fill
+                  placeholder="blur"
+                  blurDataURL={office.blurDataURL}
+                  sizes="(min-width: 1024px) 38vw, 100vw"
+                  className="object-cover object-[50%_60%]"
+                />
+              </div>
+              <figcaption className="mt-3 text-sm text-muted-foreground">
+                Nuestra oficina en Yopal, Casanare.
+              </figcaption>
+            </figure>
           </div>
         </div>
       </Section>

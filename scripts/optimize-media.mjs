@@ -1,0 +1,116 @@
+// Optimiza las fotos y videos seleccionados en scripts/media-manifest.mjs.
+// Uso: npm run media   (MEDIA_SOURCE=<ruta> para cambiar la carpeta de origen)
+//
+// - Fotos: WebP calidad 80, máximo 2400 px, orientación aplicada y sin metadatos (EXIF/GPS).
+// - Videos: H.264 MP4 sin audio con +faststart, versión 1080p y 720p, más un póster WebP.
+// - Genera content/media.generated.ts con dimensiones y blurDataURL.
+// La carpeta de origen solo se lee.
+
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+import ffmpeg from "ffmpeg-static";
+import sharp from "sharp";
+
+import { images, videos } from "./media-manifest.mjs";
+
+const root = path.resolve(import.meta.dirname, "..");
+const source =
+  process.env.MEDIA_SOURCE ??
+  "C:/Users/Usuario/Desktop/recursosTeamEnergy/extraido/18. Material fotografico";
+const outDir = path.join(root, "public/media");
+const force = process.argv.includes("--force");
+
+if (!fs.existsSync(source)) {
+  console.error(`No existe la carpeta de origen: ${source}`);
+  process.exit(1);
+}
+
+const result = { images: {}, videos: {} };
+
+for (const img of images) {
+  const input = path.join(source, img.src);
+  const output = path.join(outDir, img.out);
+  fs.mkdirSync(path.dirname(output), { recursive: true });
+
+  if (force || !fs.existsSync(output)) {
+    await sharp(input)
+      .rotate()
+      .resize({ width: img.maxWidth ?? 2400, withoutEnlargement: true })
+      .webp({ quality: 80, effort: 5 })
+      .toFile(output);
+  }
+
+  const meta = await sharp(output).metadata();
+  const blur = await sharp(output).resize(16).webp({ quality: 40 }).toBuffer();
+  result.images[img.id] = {
+    src: `/media/${img.out}`,
+    width: meta.width,
+    height: meta.height,
+    alt: img.alt,
+    blurDataURL: `data:image/webp;base64,${blur.toString("base64")}`,
+  };
+  console.log(`foto  ${img.out}  ${meta.width}×${meta.height}  ${kb(output)}`);
+}
+
+for (const vid of videos) {
+  const input = path.join(source, vid.src);
+  const base = path.join(outDir, vid.out);
+  fs.mkdirSync(path.dirname(base), { recursive: true });
+
+  const variants = [
+    { suffix: "1080", height: 1080, crf: 31 },
+    { suffix: "720", height: 720, crf: 27 },
+  ];
+  for (const v of variants) {
+    const output = `${base}-${v.suffix}.mp4`;
+    if (!force && fs.existsSync(output)) continue;
+    run([
+      "-y", "-ss", String(vid.start), "-t", String(vid.duration), "-i", input,
+      "-an", "-vf", `scale=-2:${v.height}:flags=lanczos,format=yuv420p`,
+      "-c:v", "libx264", "-preset", "slow", "-crf", String(v.crf), "-profile:v", "high",
+      "-movflags", "+faststart", "-map_metadata", "-1", output,
+    ]);
+  }
+
+  const posterOut = `${base}-poster.webp`;
+  if (force || !fs.existsSync(posterOut)) {
+    const tmp = path.join(os.tmpdir(), `poster-${vid.id}.png`);
+    run(["-y", "-ss", String(vid.start + vid.posterAt), "-i", input, "-frames:v", "1", tmp]);
+    await sharp(tmp).resize({ width: 1920, withoutEnlargement: true }).webp({ quality: 78 }).toFile(posterOut);
+    fs.rmSync(tmp, { force: true });
+  }
+  const meta = await sharp(posterOut).metadata();
+  const blur = await sharp(posterOut).resize(16).webp({ quality: 40 }).toBuffer();
+  const rel = `/media/${vid.out}`;
+  result.videos[vid.id] = {
+    src1080: `${rel}-1080.mp4`,
+    src720: `${rel}-720.mp4`,
+    poster: `${rel}-poster.webp`,
+    width: meta.width,
+    height: meta.height,
+    blurDataURL: `data:image/webp;base64,${blur.toString("base64")}`,
+  };
+  console.log(
+    `video ${vid.out}  1080: ${kb(`${base}-1080.mp4`)}  720: ${kb(`${base}-720.mp4`)}  póster: ${kb(posterOut)}`,
+  );
+}
+
+const ts = `// Archivo generado por scripts/optimize-media.mjs. No editar a mano.
+
+export const mediaImages = ${JSON.stringify(result.images, null, 2)} as const;
+
+export const mediaVideos = ${JSON.stringify(result.videos, null, 2)} as const;
+`;
+fs.writeFileSync(path.join(root, "content/media.generated.ts"), ts);
+console.log("Listo: content/media.generated.ts");
+
+function run(args) {
+  execFileSync(ffmpeg, ["-hide_banner", "-loglevel", "error", ...args], { stdio: "inherit" });
+}
+
+function kb(file) {
+  return `${Math.round(fs.statSync(file).size / 1024)} KB`;
+}

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 
-import { MediaSlot } from "@/components/media/media-slot";
+import { ProjectGallery } from "@/components/media/project-gallery";
 import { Container } from "@/components/primitives/container";
 import { PageHeader } from "@/components/primitives/page-header";
 import { buttonVariants } from "@/components/ui/button";
@@ -15,6 +15,7 @@ import {
   projects,
   statusLabel,
 } from "@/content/projects";
+import { projectGalleries } from "@/content/media";
 import { site } from "@/content/site";
 import { cn } from "@/lib/utils";
 
@@ -62,6 +63,7 @@ async function ProjectDetail({ params }: { params: PageProps<"/proyectos/[slug]"
 
   const power = formatPower(project.powerKw);
   const mw = formatPowerMw(project.powerKw);
+  const gallery = projectGalleries[project.slug];
   const index = projects.findIndex((p) => p.slug === project.slug);
   const prev = projects[index - 1];
   const next = projects[index + 1];
@@ -91,8 +93,11 @@ async function ProjectDetail({ params }: { params: PageProps<"/proyectos/[slug]"
       </PageHeader>
 
       <section aria-label="Ficha técnica" className="py-14 sm:py-20">
-        <Container size="wide" className="grid gap-12 lg:grid-cols-12 lg:gap-10">
-          <div className="lg:col-span-5">
+        <Container
+          size="wide"
+          className={cn("grid gap-12 lg:gap-10", gallery && "lg:grid-cols-12")}
+        >
+          <div className={gallery ? "lg:col-span-5" : "max-w-3xl"}>
             <h2 className="font-heading text-xl font-bold">Ficha técnica</h2>
             <dl className="mt-6 divide-y divide-border border-y border-border">
               {specs.map((spec) => (
@@ -113,7 +118,7 @@ async function ProjectDetail({ params }: { params: PageProps<"/proyectos/[slug]"
               )}
             </dl>
 
-            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link href={site.cta.href} className={buttonVariants({ size: "lg" })}>
                 Solicitar un proyecto similar
               </Link>
@@ -123,14 +128,9 @@ async function ProjectDetail({ params }: { params: PageProps<"/proyectos/[slug]"
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
-            <MediaSlot
-              label="Fotos del proyecto: se integran en el Hito 4"
-              className="aspect-[4/3] sm:col-span-2"
-            />
-            <MediaSlot label="Detalle de obra" className="aspect-square" />
-            <MediaSlot label="Equipos instalados" className="aspect-square" />
-          </div>
+          {gallery && (
+            <ProjectGallery images={gallery.images} note={gallery.note} className="lg:col-span-7" />
+          )}
         </Container>
       </section>
 

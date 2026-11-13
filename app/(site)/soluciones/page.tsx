@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { CheckIcon } from "lucide-react";
 
@@ -6,6 +7,7 @@ import { PageHeader } from "@/components/primitives/page-header";
 import { Section, SectionHeader } from "@/components/primitives/section";
 import { ProcessTimeline } from "@/components/sections/process-timeline";
 import { process } from "@/content/home";
+import { audienceImages, img } from "@/content/media";
 import { formatPower, projects } from "@/content/projects";
 import { audiences, solutionLines, solutionsPage } from "@/content/solutions";
 
@@ -104,12 +106,31 @@ export default function SolutionsPage() {
       <Section tone="paper" aria-labelledby="para-quien">
         <SectionHeader id="para-quien" title="Para quién trabajamos" />
         <ul className="mt-12 grid gap-px overflow-hidden rounded-md border border-border bg-border md:grid-cols-3">
-          {audiences.map((a) => (
-            <li key={a.title} className="bg-background p-8">
-              <h3 className="text-title">{a.title}</h3>
-              <p className="mt-3 leading-relaxed text-muted-foreground">{a.text}</p>
-            </li>
-          ))}
+          {audiences.map((a) => {
+            const photoId = audienceImages[a.title];
+            const photo = photoId ? img(photoId) : undefined;
+            return (
+              <li key={a.title} className="flex flex-col bg-background">
+                {photo && (
+                  <div className="relative aspect-[3/2] overflow-hidden">
+                    <Image
+                      src={photo.src}
+                      alt={photo.alt}
+                      fill
+                      placeholder="blur"
+                      blurDataURL={photo.blurDataURL}
+                      sizes="(min-width: 768px) 33vw, 100vw"
+                      className="object-cover"
+                    />
+                  </div>
+                )}
+                <div className="p-8">
+                  <h3 className="text-title">{a.title}</h3>
+                  <p className="mt-3 leading-relaxed text-muted-foreground">{a.text}</p>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       </Section>
 

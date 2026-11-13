@@ -111,25 +111,29 @@ docs/brief.md
 
 ## Fotos y videos
 
-- **Origen:** carpeta de SharePoint "18. Material fotográfico", **sincronizada con OneDrive** en este PC.
-  - Ruta local: `PENDIENTE — la indica el usuario`.
-- Esa carpeta es **solo lectura**: no se modifica, mueve, borra ni hace pública. No se sirven archivos desde SharePoint.
+- **Origen:** el usuario descargó la carpeta de SharePoint "18. Material fotográfico" como ZIP.
+  - ZIP: `C:\Users\Usuario\Desktop\recursosTeamEnergy\OneDrive_2026-11-13.zip`
+  - Descomprimido en: `C:\Users\Usuario\Desktop\recursosTeamEnergy\extraido\18. Material fotografico`
+  - Subcarpetas: `CEREBROS MARKETING` (dron: cubiertas urbanas y rurales, sin proyecto asociado), `Equipo`, `GD Tauramena`, `MANI` (renders), `Tesa 3000`, `VIDEOS` (vacía).
+- Esa carpeta es **solo lectura**: no se modifica, mueve, borra ni hace pública.
 - **Flujo:**
-  1. Revisar el material y proponer una selección por uso (hero, proyectos, equipo, proceso).
-  2. El usuario aprueba la selección.
-  3. Procesar con `scripts/`:
-     - Fotos: `sharp`, máximo 2560 px, WebP calidad ~80, sin metadatos EXIF/GPS.
-     - Videos: `ffmpeg`, H.264 MP4, 1080p o 720p, sin audio, `-crf 26–30`, `+faststart`, más un póster JPG/WebP. Hero de menos de 8 MB y 8–15 s en bucle.
-  4. Guardar el resultado en `public/media/{hero,proyectos,equipo,obra}/` y registrarlo en `content/media.ts`.
+  1. La selección vive en `scripts/media-manifest.mjs` (id, archivo de origen, salida y `alt` en español).
+  2. `npm run media` (`scripts/optimize-media.mjs`) procesa y escribe `content/media.generated.ts`:
+     - Fotos: `sharp`, máximo 2400 px, WebP calidad 80, sin EXIF/GPS, con `blurDataURL`.
+     - Videos: `ffmpeg-static` (binario local del proyecto), H.264 sin audio con `+faststart`. Se generan 1080p (CRF 31) y 720p (CRF 27), más un póster WebP.
+     - Solo procesa los archivos que faltan; con `-- --force` rehace todo. Para otra carpeta de origen: `MEDIA_SOURCE=<ruta>`.
+  3. `content/media.ts` decide dónde se usa cada archivo: video del hero, `projectGalleries` y `audienceImages`.
+- Uso en componentes: `img(id)` con `next/image` (`placeholder="blur"`). La galería de proyecto está en `components/media/project-gallery.tsx` y el video del hero en `components/media/hero-video.tsx` (pausa con botón y con `prefers-reduced-motion`).
 - Los videos largos o institucionales van a YouTube o Vimeo (embebidos). Si el peso total crece mucho, se mueven a Vercel Blob.
-- Mientras no haya material, se usan placeholders neutros de marca (bloques navy con la retícula), **nunca stock**.
+- **Nunca stock.** Un proyecto sin fotos no muestra galería.
+- Las fotos de `CEREBROS MARKETING` no se atribuyen a ningún proyecto con nombre.
 
 ## Hitos
 
 Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Actualizar este bloque al cerrar cada hito.
 
 ### Hito 0 — Preparación (usuario)
-- [ ] Sincronizar la carpeta "18. Material fotográfico" con OneDrive y anotar la ruta arriba.
+- [x] Material fotográfico descargado (ver "Fotos y videos").
 - [x] Logo: `assets/brand/logo-original.jpg` (JPG 1024×1024, fondo blanco). En el Hito 1 se generan las variantes: PNG/WebP con fondo transparente para fondos navy, versión horizontal para el header y favicon.
 - [ ] Confirmar teléfono/WhatsApp y correo (el brochure y la web vieja no coinciden; ver brief §4).
 - [ ] Revisar los puntos [CONFIRMAR] del brief.
@@ -154,7 +158,7 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Actualizar este bloque
   - El CTA final es el del footer.
 - Pendiente:
   - Sección "Entidades con las que articulamos" hasta tener los logos y el permiso.
-  - Video del hero en el Hito 4 (`MediaSlot`).
+  - (Resuelto en el Hito 4: video del hero.)
 
 ### Hito 3 — Páginas internas ✅
 - [x] `/proyectos`:
@@ -162,7 +166,7 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Actualizar este bloque
   - Estado vacío cuando ningún proyecto cumple los filtros.
 - [x] `/proyectos/[slug]`:
   - 9 fichas prerenderizadas con `generateStaticParams`, envueltas en `Suspense` para que la navegación entre proyectos sea instantánea.
-  - Cada ficha tiene ficha técnica, galería reservada (`MediaSlot`) y enlaces al proyecto anterior y siguiente.
+  - Cada ficha tiene ficha técnica, galería (Hito 4) y enlaces al proyecto anterior y siguiente.
   - `dynamicParams` no es compatible con Cache Components; una URL desconocida responde con `notFound()`.
 - [x] `/soluciones`: 4 líneas de servicio con lo que incluye cada una y proyectos relacionados, una sección "Para quién trabajamos" y el proceso. TESA 3000 queda fuera hasta confirmar su ficha.
 - [x] `/nosotros`: empresa, propósito, misión, visión, 5 valores y la frase del equipo. La foto del equipo llega en el Hito 4.
@@ -172,11 +176,23 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Actualizar este bloque
   - `ProjectGrid` y `ProjectFilters`.
   - `ProjectPlate` con la opción `linked`, que convierte toda la placa en un enlace.
 
-### Hito 4 — Fotos y videos
-- [ ] Inventario de la carpeta sincronizada y propuesta de selección para aprobación.
-- [ ] Scripts `scripts/optimize-images` y `scripts/optimize-videos` (ffmpeg instalado vía `winget` si falta).
-- [ ] Video del hero con póster, galerías de proyectos y fotos de equipo y obra.
-- [ ] Reemplazar todos los placeholders y llenar `content/media.ts`.
+### Hito 4 — Fotos y videos ✅
+- [x] Inventario: 65 fotos y 6 videos.
+- [x] Selección en `scripts/media-manifest.mjs`: 16 fotos y 1 video. Unos 20 MB en `public/media`.
+- [x] Hero:
+  - Video aéreo real de GD1 Tauramena a pantalla completa, con velo navy.
+  - Botón de pausa y enlace a la ficha del proyecto.
+  - Versión 720p para móvil.
+- [x] Galerías:
+  - GD1 Tauramena: 5 fotos reales.
+  - GD + BESS Maní: 5 renders, con la nota "Renders del diseño".
+- [x] Nosotros (equipo en campo y foto del equipo), Soluciones (tomas de dron para empresas, fincas e industrias) y Contacto (fachada de la oficina).
+- [x] Se eliminó `MediaSlot`; no quedan placeholders.
+- Material sin usar:
+  - Videos C3523 y C3524: presentador en cubierta. Tienen audio y sirven para un video institucional.
+  - DJI_0026: montaje de la celda con grúa, 45 s.
+  - DJI_0900: cubiertas urbanas en 4K.
+  - Fotos de TESA 3000, a la espera de confirmar el producto.
 
 ### Hito 5 — Formulario y contacto
 - [ ] Formulario "Solicitar evaluación energética" (nombre, empresa, sector, ciudad, consumo mensual aproximado, teléfono, correo y mensaje).

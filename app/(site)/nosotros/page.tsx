@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 
-import { MediaSlot } from "@/components/media/media-slot";
+import Image from "next/image";
+
 import { PageHeader } from "@/components/primitives/page-header";
 import { Section, SectionHeader } from "@/components/primitives/section";
 import { aboutPage, values } from "@/content/about";
+import { img } from "@/content/media";
 
 export const metadata: Metadata = {
   title: "Nosotros",
@@ -12,6 +14,9 @@ export const metadata: Metadata = {
 };
 
 export default function AboutPage() {
+  const field = img("equipo-campo");
+  const team = img("equipo");
+
   return (
     <>
       <PageHeader
@@ -31,10 +36,17 @@ export default function AboutPage() {
               {aboutPage.purpose}
             </p>
           </div>
-          <MediaSlot
-            label="Foto del equipo en obra: se integra en el Hito 4"
-            className="aspect-[4/3] lg:col-span-6 lg:aspect-auto lg:min-h-[28rem]"
-          />
+          <div className="relative aspect-[4/3] overflow-hidden rounded-md lg:col-span-6">
+            <Image
+              src={field.src}
+              alt={field.alt}
+              fill
+              placeholder="blur"
+              blurDataURL={field.blurDataURL}
+              sizes="(min-width: 1024px) 48vw, 100vw"
+              className="object-cover"
+            />
+          </div>
         </div>
       </Section>
 
@@ -68,11 +80,26 @@ export default function AboutPage() {
         </dl>
       </Section>
 
-      <Section tone="paper" aria-label="Nuestro equipo">
-        <figure className="mx-auto max-w-4xl text-center">
-          <blockquote className="text-headline text-balance">“{aboutPage.teamQuote}”</blockquote>
-          <figcaption className="mt-6 text-muted-foreground">El equipo de TEAM ENERGY SURAMÉRICA</figcaption>
-        </figure>
+      <Section tone="paper" aria-labelledby="equipo">
+        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-md lg:col-span-7">
+            <Image
+              src={team.src}
+              alt={team.alt}
+              fill
+              placeholder="blur"
+              blurDataURL={team.blurDataURL}
+              sizes="(min-width: 1024px) 56vw, 100vw"
+              className="object-cover"
+            />
+          </div>
+          <figure className="lg:col-span-5">
+            <h2 id="equipo" className="text-eyebrow text-sun-600">
+              El equipo detrás de cada proyecto
+            </h2>
+            <blockquote className="mt-5 text-headline text-balance">“{aboutPage.teamQuote}”</blockquote>
+          </figure>
+        </div>
       </Section>
     </>
   );
