@@ -237,7 +237,7 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Actualizar este bloque
     - Ámbar oscuro `sun-700` para texto sobre fondos claros.
   - Lo que queda es sobre todo la fuente Archivo variable con eje `wdth` (88 KB). Quitar ese eje sube el puntaje, pero los títulos pierden el ancho expandido.
 
-### Hito 7 — Publicación ✅ (parcial)
+### Hito 7 — Publicación ✅
 - [x] Proyecto Vercel `team-energy-suramerica` (scope `david-04c9`), vinculado en `.vercel/`.
 - [x] Producción: **https://team-energy-suramerica.vercel.app**.
   - teamenergysuramerica.com no se tocó.
@@ -245,7 +245,13 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Actualizar este bloque
 - [x] Lighthouse en producción (móvil):
   - Rendimiento 90–96.
   - Accesibilidad, buenas prácticas y SEO: 100 en las 5 páginas.
-- [ ] `RESEND_API_KEY` en Vercel: pendiente de que el usuario cree la cuenta. Mientras falte, el formulario en producción muestra un error que remite a WhatsApp.
+- [x] Correo del formulario activo en producción.
+  - Cuenta Resend: cristiand.romeroj@gmail.com.
+  - Clave `sitio-web` con permiso "Sending access", guardada como Secret en Vercel (Production).
+  - `CONTACT_TO_EMAIL=cristiand.romeroj@gmail.com` (Config, Production).
+  - Remitente: `onboarding@resend.dev`. Sin dominio verificado, Resend solo entrega al correo dueño de la cuenta.
+  - Prueba real enviada desde producción: estado **Delivered** en Resend.
+  - Para enviar a otros correos o desde `@teamenergysuramerica.com`: verificar el dominio en Resend (requiere acceso al DNS) y luego cambiar `CONTACT_FROM_EMAIL` y `CONTACT_TO_EMAIL` en Vercel.
 - [ ] Repositorio en GitHub (opcional): no hay `gh` en este PC. Se puede conectar desde Vercel → Settings → Git.
 
 ## Cómo publicar cambios
