@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { formatPower, formatPowerMw, kindLabel, statusLabel, type Project } from "@/content/projects";
@@ -17,6 +18,8 @@ type ProjectPlateProps = {
   headingLevel?: "h2" | "h3" | "h4";
   /** Enlaza toda la placa a la ficha del proyecto. */
   linked?: boolean;
+  /** Foto de portada (si el proyecto tiene material). */
+  cover?: { src: string; alt: string; blurDataURL: string };
 };
 
 /**
@@ -29,6 +32,7 @@ export function ProjectPlate({
   className,
   headingLevel: Heading = "h3",
   linked = false,
+  cover,
 }: ProjectPlateProps) {
   const power = formatPower(project.powerKw);
   const mw = formatPowerMw(project.powerKw);
@@ -36,7 +40,7 @@ export function ProjectPlate({
   return (
     <article
       className={cn(
-        "relative flex flex-col rounded-md border border-white/15 bg-navy-950 text-white",
+        "group/plate relative isolate flex flex-col overflow-hidden rounded-md border border-white/15 bg-navy-950 text-white",
         linked &&
           "transition-[border-color,box-shadow] duration-200 focus-within:border-sun-500 hover:border-sun-500/70 hover:shadow-[0_18px_40px_-20px_rgb(7_21_53/0.6)]",
         "before:pointer-events-none before:absolute before:inset-1.5 before:rounded-[3px] before:border before:border-white/[0.06]",
@@ -44,6 +48,32 @@ export function ProjectPlate({
       )}
     >
       <Rivets />
+
+      {cover && (
+        <div
+          className={cn(
+            "relative -z-10 h-44 overflow-hidden sm:h-52",
+            size === "lg" && "lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[55%]",
+          )}
+        >
+          <Image
+            src={cover.src}
+            alt={cover.alt}
+            fill
+            placeholder="blur"
+            blurDataURL={cover.blurDataURL}
+            sizes={size === "lg" ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1280px) 30vw, (min-width: 768px) 50vw, 100vw"}
+            className="object-cover transition-transform duration-700 ease-out-quart group-hover/plate:scale-[1.05]"
+          />
+          <div
+            aria-hidden
+            className={cn(
+              "absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/20 to-transparent",
+              size === "lg" && "lg:bg-gradient-to-r lg:from-navy-950 lg:via-navy-950/60 lg:to-navy-950/10",
+            )}
+          />
+        </div>
+      )}
 
       <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-white/10 px-6 pt-6 pb-4">
         <Heading translate="no" className="text-title text-white">

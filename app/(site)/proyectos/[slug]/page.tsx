@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 
 import { ProjectGallery } from "@/components/media/project-gallery";
+import { ProjectVideo } from "@/components/media/project-video";
 import { Container } from "@/components/primitives/container";
 import { PageHeader } from "@/components/primitives/page-header";
 import { buttonVariants } from "@/components/ui/button";
@@ -15,7 +16,7 @@ import {
   projects,
   statusLabel,
 } from "@/content/projects";
-import { projectGalleries } from "@/content/media";
+import { projectGalleries, projectVideos, video } from "@/content/media";
 import { site } from "@/content/site";
 import { cn } from "@/lib/utils";
 
@@ -65,6 +66,9 @@ async function ProjectDetail({ params }: { params: PageProps<"/proyectos/[slug]"
   const power = formatPower(project.powerKw);
   const mw = formatPowerMw(project.powerKw);
   const gallery = projectGalleries[project.slug];
+  const projectVideo = projectVideos[project.slug];
+  const clip = projectVideo ? video(projectVideo.id) : undefined;
+  const hasMedia = Boolean(gallery || clip);
   const index = projects.findIndex((p) => p.slug === project.slug);
   const prev = projects[index - 1];
   const next = projects[index + 1];
@@ -96,9 +100,9 @@ async function ProjectDetail({ params }: { params: PageProps<"/proyectos/[slug]"
       <section aria-label="Ficha técnica" className="py-14 sm:py-20">
         <Container
           size="wide"
-          className={cn("grid gap-12 lg:gap-10", gallery && "lg:grid-cols-12")}
+          className={cn("grid gap-12 lg:gap-10", hasMedia && "lg:grid-cols-12")}
         >
-          <div className={gallery ? "lg:col-span-5" : "max-w-3xl"}>
+          <div className={hasMedia ? "lg:col-span-5" : "max-w-3xl"}>
             <h2 className="font-heading text-xl font-bold">Ficha técnica</h2>
             <dl className="mt-6 divide-y divide-border border-y border-border">
               {specs.map((spec) => (
@@ -129,8 +133,20 @@ async function ProjectDetail({ params }: { params: PageProps<"/proyectos/[slug]"
             </div>
           </div>
 
-          {gallery && (
-            <ProjectGallery images={gallery.images} note={gallery.note} className="lg:col-span-7" />
+          {hasMedia && (
+            <div className="flex flex-col gap-8 lg:col-span-7">
+              {clip && projectVideo && (
+                <ProjectVideo
+                  src1080={clip.src1080}
+                  src720={clip.src720}
+                  poster={clip.poster}
+                  blurDataURL={clip.blurDataURL}
+                  title={projectVideo.title}
+                  caption={projectVideo.caption}
+                />
+              )}
+              {gallery && <ProjectGallery images={gallery.images} note={gallery.note} />}
+            </div>
           )}
         </Container>
       </section>

@@ -41,6 +41,29 @@ export const projectGalleries: Partial<Record<string, Gallery>> = {
   },
 };
 
+type ProjectVideo = { id: keyof typeof mediaVideos; title: string; caption: string };
+
+/** Videos por proyecto (se muestran con controles en la ficha). */
+// TODO(confirmar): el clip DJI_0026 viene de la carpeta de la agencia; por la
+// celda de transformación coincide con GD1 Tauramena.
+export const projectVideos: Partial<Record<string, ProjectVideo>> = {
+  "gd1-tauramena": {
+    id: "tauramena-montaje",
+    title: "Montaje de la celda de transformación",
+    caption: "Izaje y montaje de la celda de transformación con grúa, vista desde dron.",
+  },
+};
+
+export function video(id: keyof typeof mediaVideos) {
+  return mediaVideos[id];
+}
+
+/** Primera imagen de la galería de un proyecto, para portadas. */
+export function projectCover(slug: string) {
+  const first = projectGalleries[slug]?.images[0];
+  return first ? img(first) : undefined;
+}
+
 export const audienceImages: Record<string, MediaImageId> = {
   Empresas: "obra-urbana",
   Fincas: "obra-rural",

@@ -119,4 +119,13 @@ export const videos = [
     duration: 13.5,
     posterAt: 0.4,
   },
+  {
+    id: "tauramena-montaje",
+    src: "CEREBROS MARKETING/DJI_0026.MP4",
+    out: "proyectos/gd1-tauramena/montaje",
+    // Montaje de la celda de transformación con grúa (dron)
+    start: 4,
+    duration: 22,
+    posterAt: 6,
+  },
 ];

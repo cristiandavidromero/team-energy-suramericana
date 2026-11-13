@@ -17,5 +17,8 @@
   "equipo\\oficina-yopal.webp": "{\"src\":\"Equipo/Lugar.jpeg\",\"maxWidth\":2400,\"q\":80}",
   "hero\\tauramena-1080.mp4": "{\"src\":\"GD Tauramena/org_ba4dabce62c4eefa_1789936680000.mp4\",\"start\":0,\"duration\":13.5,\"suffix\":\"1080\",\"height\":1080,\"crf\":31}",
   "hero\\tauramena-720.mp4": "{\"src\":\"GD Tauramena/org_ba4dabce62c4eefa_1789936680000.mp4\",\"start\":0,\"duration\":13.5,\"suffix\":\"720\",\"height\":720,\"crf\":27}",
-  "hero\\tauramena-poster.webp": "{\"src\":\"GD Tauramena/org_ba4dabce62c4eefa_1789936680000.mp4\",\"at\":0.4}"
+  "hero\\tauramena-poster.webp": "{\"src\":\"GD Tauramena/org_ba4dabce62c4eefa_1789936680000.mp4\",\"at\":0.4}",
+  "proyectos\\gd1-tauramena\\montaje-1080.mp4": "{\"src\":\"CEREBROS MARKETING/DJI_0026.MP4\",\"start\":4,\"duration\":22,\"suffix\":\"1080\",\"height\":1080,\"crf\":31}",
+  "proyectos\\gd1-tauramena\\montaje-720.mp4": "{\"src\":\"CEREBROS MARKETING/DJI_0026.MP4\",\"start\":4,\"duration\":22,\"suffix\":\"720\",\"height\":720,\"crf\":27}",
+  "proyectos\\gd1-tauramena\\montaje-poster.webp": "{\"src\":\"CEREBROS MARKETING/DJI_0026.MP4\",\"at\":10}"
 }

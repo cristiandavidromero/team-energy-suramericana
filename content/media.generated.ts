@@ -123,5 +123,13 @@ export const mediaVideos = {
     "width": 1920,
     "height": 1080,
     "blurDataURL": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAQCdASoQAAkAA4BaJZACdAEVg4JFzxAA/nyde5jGSf2jC5F/vmkZ1KCx5VkkNN0Vi/OoF4zmFZpJM5VMH3FleAA="
+  },
+  "tauramena-montaje": {
+    "src1080": "/media/proyectos/gd1-tauramena/montaje-1080.mp4",
+    "src720": "/media/proyectos/gd1-tauramena/montaje-720.mp4",
+    "poster": "/media/proyectos/gd1-tauramena/montaje-poster.webp",
+    "width": 1920,
+    "height": 1080,
+    "blurDataURL": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADwAQCdASoQAAkAA4BaJZACdADwgdEfWyAA/ZrKHckODR8X8uIlekUfjj1gaCTWOqn40Rx9l4adTRgg0EXcs3gSAs4Jy5II/wAAAA=="
   }
 } as const;

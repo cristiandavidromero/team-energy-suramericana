@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { projectCover } from "@/content/media";
 import type { Project } from "@/content/projects";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +32,13 @@ export function ProjectGrid({ projects, className, headingLevel = "h2" }: Projec
     <ul className={cn("grid gap-5 md:grid-cols-2 xl:grid-cols-3", className)}>
       {projects.map((project) => (
         <li key={project.slug} className="flex">
-          <ProjectPlate project={project} linked headingLevel={headingLevel} className="w-full" />
+          <ProjectPlate
+            project={project}
+            linked
+            headingLevel={headingLevel}
+            cover={projectCover(project.slug)}
+            className="w-full"
+          />
         </li>
       ))}
     </ul>
