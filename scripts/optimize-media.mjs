@@ -67,33 +67,55 @@ for (const img of images) {
   console.log(`foto  ${img.out}  ${meta.width}×${meta.height}  ${kb(output)}`);
 }
 
+// HDR (HLG/PQ) a SDR BT.709, para clips de cámara grabados en HDR.
+const TONEMAP =
+  "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv";
+
 for (const vid of videos) {
-  const input = path.join(source, vid.src);
+  // Uno o varios clips (se concatenan en orden).
+  const clips = (vid.srcs ?? [{ src: vid.src, start: vid.start, duration: vid.duration }]).map((c) => ({
+    ...c,
+    input: path.join(source, c.src),
+  }));
+  const heights = vid.heights ?? [1080, 720];
   const base = path.join(outDir, vid.out);
   fs.mkdirSync(path.dirname(base), { recursive: true });
 
-  const variants = [
-    { suffix: "1080", height: 1080, crf: 31 },
-    { suffix: "720", height: 720, crf: 27 },
-  ];
-  for (const v of variants) {
-    const output = `${base}-${v.suffix}.mp4`;
-    const vSignature = JSON.stringify({ src: vid.src, start: vid.start, duration: vid.duration, ...v });
+  const crfFor = { 1080: 31, 720: 27 };
+  for (const height of heights) {
+    const output = `${base}-${height}.mp4`;
+    const vSignature = JSON.stringify({ clips: vid.srcs ?? [vid.src, vid.start, vid.duration], height, audio: !!vid.audio, hdr: !!vid.hdr, crf: crfFor[height] });
     if (!stale(output, vSignature)) continue;
+
+    const inputs = clips.flatMap((c) => [
+      ...(c.start !== undefined ? ["-ss", String(c.start)] : []),
+      ...(c.duration !== undefined ? ["-t", String(c.duration)] : []),
+      "-i", c.input,
+    ]);
+    const vf = (i) =>
+      `[${i}:v]${vid.hdr ? TONEMAP + "," : ""}scale=-2:${height}:flags=lanczos,setsar=1,fps=30,format=yuv420p[v${i}]`;
+    const af = (i) => `[${i}:a]aresample=48000,aformat=channel_layouts=stereo[a${i}]`;
+    const parts = clips.map((_, i) => vf(i) + (vid.audio ? ";" + af(i) : ""));
+    const joinInputs = clips.map((_, i) => `[v${i}]${vid.audio ? `[a${i}]` : ""}`).join("");
+    const graph = `${parts.join(";")};${joinInputs}concat=n=${clips.length}:v=1:a=${vid.audio ? 1 : 0}[v]${vid.audio ? "[a]" : ""}`;
+
     run([
-      "-y", "-ss", String(vid.start), "-t", String(vid.duration), "-i", input,
-      "-an", "-vf", `scale=-2:${v.height}:flags=lanczos,format=yuv420p`,
-      "-c:v", "libx264", "-preset", "slow", "-crf", String(v.crf), "-profile:v", "high",
+      "-y", ...inputs,
+      "-filter_complex", graph, "-map", "[v]",
+      ...(vid.audio ? ["-map", "[a]", "-c:a", "aac", "-b:a", "128k"] : ["-an"]),
+      "-c:v", "libx264", "-preset", "slow", "-crf", String(crfFor[height]), "-profile:v", "high",
       "-movflags", "+faststart", "-map_metadata", "-1", output,
     ]);
     remember(output, vSignature);
   }
 
+  const first = clips[0];
+  const posterAt = (first.start ?? 0) + (vid.posterAt ?? 0);
   const posterOut = `${base}-poster.webp`;
-  const pSignature = JSON.stringify({ src: vid.src, at: vid.start + vid.posterAt });
+  const pSignature = JSON.stringify({ src: first.src, at: posterAt, hdr: !!vid.hdr });
   if (stale(posterOut, pSignature)) {
     const tmp = path.join(os.tmpdir(), `poster-${vid.id}.png`);
-    run(["-y", "-ss", String(vid.start + vid.posterAt), "-i", input, "-frames:v", "1", tmp]);
+    run(["-y", "-ss", String(posterAt), "-i", first.input, ...(vid.hdr ? ["-vf", TONEMAP + ",format=rgb24"] : []), "-frames:v", "1", tmp]);
     await sharp(tmp).resize({ width: 1920, withoutEnlargement: true }).webp({ quality: 78 }).toFile(posterOut);
     fs.rmSync(tmp, { force: true });
     remember(posterOut, pSignature);
@@ -101,17 +123,18 @@ for (const vid of videos) {
   const meta = await sharp(posterOut).metadata();
   const blur = await sharp(posterOut).resize(16).webp({ quality: 40 }).toBuffer();
   const rel = `/media/${vid.out}`;
+  const top = Math.max(...heights);
+  const low = Math.min(...heights);
   result.videos[vid.id] = {
-    src1080: `${rel}-1080.mp4`,
-    src720: `${rel}-720.mp4`,
+    src1080: `${rel}-${top}.mp4`,
+    src720: `${rel}-${low}.mp4`,
     poster: `${rel}-poster.webp`,
     width: meta.width,
     height: meta.height,
+    hasAudio: !!vid.audio,
     blurDataURL: `data:image/webp;base64,${blur.toString("base64")}`,
   };
-  console.log(
-    `video ${vid.out}  1080: ${kb(`${base}-1080.mp4`)}  720: ${kb(`${base}-720.mp4`)}  póster: ${kb(posterOut)}`,
-  );
+  console.log(`video ${vid.out}  ${heights.map((h) => `${h}: ${kb(`${base}-${h}.mp4`)}`).join("  ")}  póster: ${kb(posterOut)}`);
 }
 
 const ts = `// Archivo generado por scripts/optimize-media.mjs. No editar a mano.

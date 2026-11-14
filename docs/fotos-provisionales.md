@@ -16,8 +16,13 @@ Los números corresponden a la hoja `docs/previews/fotos-dron-sin-proyecto.jpg`,
 
 **Sin usar:** 12, 14, 18, 19, 20, 21, 23, 24, 25 y 27. En su mayoría son paisajes o tomas repetidas.
 
+**Videos:**
+- **DJI_0026** (montaje con grúa): en la ficha de **GD1 Tauramena** y en la sección "En obra" del Inicio.
+- **DJI_0900** (dron sobre cubiertas urbanas): provisional en la ficha de **Colegio Politécnico** y en "En obra" del Inicio.
+- **C3523 + C3524** (presentador en cubierta, con voz): en **Nosotros**, unidos en un solo clip vertical.
+- **Vuelo de GD Tauramena** (2026_09_20_15_37_48): en "En obra" del Inicio.
+
 **Además:**
-- El video de montaje con grúa (DJI_0026) está en la ficha de **GD1 Tauramena**.
 - GD1 Tauramena y GD + BESS Maní tienen su propio material. No son provisionales.
 
 ## Cómo corregir

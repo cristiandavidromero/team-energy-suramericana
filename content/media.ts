@@ -58,11 +58,42 @@ type ProjectVideo = { id: keyof typeof mediaVideos; title: string; caption: stri
 // TODO(confirmar): el clip DJI_0026 viene de la carpeta de la agencia; por la
 // celda de transformación coincide con GD1 Tauramena.
 export const projectVideos: Partial<Record<string, ProjectVideo>> = {
+  // TODO(confirmar): provisional, ver docs/fotos-provisionales.md
+  "colegio-politecnico": {
+    id: "obra-cubiertas",
+    title: "Sistema sobre cubiertas",
+    caption: "Vista aérea de los paneles sobre las cubiertas.",
+  },
   "gd1-tauramena": {
     id: "tauramena-montaje",
     title: "Montaje de la celda de transformación",
     caption: "Izaje y montaje de la celda de transformación con grúa, vista desde dron.",
   },
+};
+
+/** Videos de la sección "En obra" del Inicio. */
+export const homeVideos: { id: keyof typeof mediaVideos; title: string; caption: string }[] = [
+  {
+    id: "tauramena-vuelo",
+    title: "Vuelo sobre GD1 Tauramena",
+    caption: "Generador distribuido de 1 MW en operación.",
+  },
+  {
+    id: "tauramena-montaje",
+    title: "Montaje de la celda de transformación",
+    caption: "Izaje con grúa durante la construcción.",
+  },
+  {
+    id: "obra-cubiertas",
+    title: "Sistemas sobre cubiertas urbanas",
+    caption: "Paneles instalados sobre cubiertas metálicas.",
+  },
+];
+
+/** Video vertical de presentación (con voz) para Nosotros. */
+export const teamVideo = {
+  id: "presentador" as const,
+  title: "Conozca a TEAM ENERGY en obra",
 };
 
 export function video(id: keyof typeof mediaVideos) {

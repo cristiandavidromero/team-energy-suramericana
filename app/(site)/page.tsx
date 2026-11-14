@@ -6,6 +6,7 @@ import { HomeProcess } from "@/components/sections/home-process";
 import { HomeProjects } from "@/components/sections/home-projects";
 import { HomeSegments } from "@/components/sections/home-segments";
 import { HomeServices } from "@/components/sections/home-services";
+import { HomeVideos } from "@/components/sections/home-videos";
 import { HomeWhySolar } from "@/components/sections/home-why-solar";
 import { audienceImages, img } from "@/content/media";
 import { audiences } from "@/content/solutions";
@@ -41,6 +42,7 @@ export default function HomePage() {
       </Section>
       <HomeServices />
       <HomeProjects />
+      <HomeVideos />
       <HomeProcess />
     </>
   );

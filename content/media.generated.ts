@@ -255,6 +255,7 @@ export const mediaVideos = {
     "poster": "/media/hero/tauramena-poster.webp",
     "width": 1920,
     "height": 1080,
+    "hasAudio": false,
     "blurDataURL": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAQCdASoQAAkAA4BaJZACdAEVg4JFzxAA/nyde5jGSf2jC5F/vmkZ1KCx5VkkNN0Vi/OoF4zmFZpJM5VMH3FleAA="
   },
   "tauramena-montaje": {
@@ -263,6 +264,34 @@ export const mediaVideos = {
     "poster": "/media/proyectos/gd1-tauramena/montaje-poster.webp",
     "width": 1920,
     "height": 1080,
+    "hasAudio": false,
     "blurDataURL": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADwAQCdASoQAAkAA4BaJZACdADwgdEfWyAA/ZrKHckODR8X8uIlekUfjj1gaCTWOqn40Rx9l4adTRgg0EXcs3gSAs4Jy5II/wAAAA=="
+  },
+  "tauramena-vuelo": {
+    "src1080": "/media/proyectos/gd1-tauramena/vuelo-720.mp4",
+    "src720": "/media/proyectos/gd1-tauramena/vuelo-720.mp4",
+    "poster": "/media/proyectos/gd1-tauramena/vuelo-poster.webp",
+    "width": 1280,
+    "height": 720,
+    "hasAudio": false,
+    "blurDataURL": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAQCdASoQAAkAA4BaJZgCdAEUr28S8tAA/i/XX5MkXy6JLrI71zwW/KU3NaEmN/aGFM1TXhUOyJwAzEYXuWLsZiainvIAAAA="
+  },
+  "obra-cubiertas": {
+    "src1080": "/media/obra/cubiertas-urbanas-1080.mp4",
+    "src720": "/media/obra/cubiertas-urbanas-720.mp4",
+    "poster": "/media/obra/cubiertas-urbanas-poster.webp",
+    "width": 1920,
+    "height": 1080,
+    "hasAudio": false,
+    "blurDataURL": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADQAQCdASoQAAkAA4BaJYwC7ADG54HMQAD+TRAqWuh8ZOOlqgZcaNnrzCZIw198yXmypGeobUc+Acz0XGEJW6c0zdfo0X8rc859/1lYQAmDX0t8QAA="
+  },
+  "presentador": {
+    "src1080": "/media/equipo/presentacion-1080.mp4",
+    "src720": "/media/equipo/presentacion-720.mp4",
+    "poster": "/media/equipo/presentacion-poster.webp",
+    "width": 1920,
+    "height": 3413,
+    "hasAudio": true,
+    "blurDataURL": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAAAQBACdASoQABwAPu1krU2ppaSiMAgBMB2JQBOmUABpt/qQnhh0psE3uAD+bkW2E4NSXYh86IRaMzuam2P86+ZYP29U9SwfqhgJYYJoCJLgogYXZrp3xTKSMCrM8FYRpzU+IM1HBVwPiCqA2UDkgWHeZJco0AAA"
   }
 } as const;

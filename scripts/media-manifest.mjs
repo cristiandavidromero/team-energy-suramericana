@@ -244,4 +244,33 @@ export const videos = [
     duration: 22,
     posterAt: 6,
   },
+  {
+    id: "tauramena-vuelo",
+    src: "GD Tauramena/2026_09_20_15_37_48.mp4",
+    out: "proyectos/gd1-tauramena/vuelo",
+    start: 0,
+    duration: 13.5,
+    posterAt: 3,
+    heights: [720], // el original es 720p
+  },
+  {
+    id: "obra-cubiertas",
+    src: "CEREBROS MARKETING/DJI_0900.MP4",
+    out: "obra/cubiertas-urbanas",
+    start: 2,
+    duration: 20,
+    posterAt: 8,
+  },
+  {
+    // Presentador en cubierta (dos clips 4K HDR con audio, unidos en uno).
+    id: "presentador",
+    srcs: [
+      { src: "CEREBROS MARKETING/C3523.MP4" },
+      { src: "CEREBROS MARKETING/C3524.MP4" },
+    ],
+    out: "equipo/presentacion",
+    posterAt: 1.5,
+    audio: true,
+    hdr: true,
+  },
 ];
