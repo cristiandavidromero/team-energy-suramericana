@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { PauseIcon, PlayIcon } from "lucide-react";
 
 type HeroVideoProps = {
   src1080: string;
@@ -12,7 +11,8 @@ type HeroVideoProps = {
 type NetworkInformation = { saveData?: boolean; effectiveType?: string };
 
 /**
- * Video de fondo decorativo: sin audio, en bucle y con botón de pausa.
+ * Video de fondo decorativo: sin audio y en bucle. Sin botón de pausa, por
+ * decisión del cliente.
  * - El póster es la imagen optimizada que está debajo (next/image con prioridad),
  *   así el LCP no depende del video.
  * - El video empieza a descargarse cuando la página terminó de cargar.
@@ -21,7 +21,6 @@ type NetworkInformation = { saveData?: boolean; effectiveType?: string };
 export function HeroVideo({ src1080, src720, className }: HeroVideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const [enabled, setEnabled] = useState(false);
-  const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -40,43 +39,24 @@ export function HeroVideo({ src1080, src720, className }: HeroVideoProps) {
 
   useEffect(() => {
     if (!enabled) return;
-    ref.current?.play().catch(() => setPlaying(false));
+    ref.current?.play().catch(() => {});
   }, [enabled]);
-
-  function toggle() {
-    const video = ref.current;
-    if (!video) return;
-    if (video.paused) void video.play();
-    else video.pause();
-  }
 
   if (!enabled) return null;
 
   return (
-    <>
-      <video
-        ref={ref}
-        className={className}
-        muted
-        loop
-        playsInline
-        preload="auto"
-        aria-hidden
-        tabIndex={-1}
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-      >
-        <source src={src720} type="video/mp4" media="(max-width: 767px)" />
-        <source src={src1080} type="video/mp4" />
-      </video>
-      <button
-        type="button"
-        onClick={toggle}
-        aria-label={playing ? "Pausar video de fondo" : "Reproducir video de fondo"}
-        className="absolute top-4 right-5 z-10 inline-flex size-10 items-center justify-center rounded-full border border-white/25 bg-navy-950/50 text-white backdrop-blur-sm transition-colors hover:bg-navy-950/80 sm:right-8 lg:right-12"
-      >
-        {playing ? <PauseIcon className="size-4" aria-hidden /> : <PlayIcon className="size-4" aria-hidden />}
-      </button>
-    </>
+    <video
+      ref={ref}
+      className={className}
+      muted
+      loop
+      playsInline
+      preload="auto"
+      aria-hidden
+      tabIndex={-1}
+    >
+      <source src={src720} type="video/mp4" media="(max-width: 767px)" />
+      <source src={src1080} type="video/mp4" />
+    </video>
   );
 }
