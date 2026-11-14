@@ -1,4 +1,5 @@
 import { Section, SectionHeader } from "@/components/primitives/section";
+import { EntitiesCarousel } from "@/components/sections/entities-carousel";
 import { HomeCalculator } from "@/components/sections/home-calculator";
 import { HomeHero } from "@/components/sections/home-hero";
 import { HomeImpact } from "@/components/sections/home-impact";
@@ -29,6 +30,7 @@ export default function HomePage() {
     <>
       <HomeHero />
       <HomeImpact />
+      <EntitiesCarousel />
       <HomeCalculator />
       <HomeWhySolar />
       <Section tone="paper" aria-labelledby="segmentos">

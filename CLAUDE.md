@@ -177,7 +177,7 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Actualizar este bloque
   - Se quitó la franja de cifras, porque sus totales estaban sin confirmar; las cifras reales van en las placas de proyecto.
   - El CTA final es el del footer.
 - Pendiente:
-  - Sección "Entidades con las que articulamos" hasta tener los logos y el permiso.
+  - (Resuelto: carrusel "Entidades con las que articulamos sus proyectos" en el Inicio, con 8 logos extraídos del brochure, en `content/entities.ts`. Falta confirmar el permiso de uso de marcas.)
   - (Resuelto en el Hito 4: video del hero.)
 
 ### Hito 3 — Páginas internas ✅
