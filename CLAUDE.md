@@ -148,11 +148,11 @@ docs/brief.md
 - **Nunca stock.** Un proyecto sin fotos no muestra galería.
 - **Fotos por proyecto:** la prueba de cada asignación está en `docs/fotos-proyectos.md`. No asignar fotos sin prueba (brochure, GPS, letrero o confirmación de la empresa). Las imágenes sacadas del brochure están en `assets/brochure/` y se declaran en el manifiesto con `local: true`.
 
-## Plataforma: CMS, portal de clientes y referidos (fase 2 por aprobar)
+## Plataforma: CMS, portal de clientes y referidos (fase 3 en curso)
 
 - **Plan:** `docs/plan-plataforma.md`, aprobado el 1 de diciembre de 2026. **Cada fase necesita la aprobación del usuario antes de empezar la siguiente.**
 - **Guías:** `docs/base-de-datos.md` (técnica; léala antes de cambiar la base, el acceso, los permisos, el CMS o la caché), `docs/guia-cms.md` (para el equipo) y `docs/inventario-textos.md` (textos que pasan al CMS en la fase 3).
-- **Fase 2 (terminada en local, por aprobar):** `/admin/proyectos` (editor, revisión, publicación, historial, orden e indicadores), `/admin/archivos` y `/vista-previa`. En este computador, `CMS_PROJECTS=1` hace que los proyectos salgan de la base local. Sin esa variable, salen de `content/projects.ts`, que también es el origen de `npm run cms:importar`. Pruebe con una base temporal: **no borre la local, puede tener la cuenta del usuario**. Faltan Neon, Vercel Blob y probar la caché en Vercel.
+- **Fase 2 (aprobada, solo en local):** `/admin/proyectos` (editor, revisión, publicación, historial, orden e indicadores), `/admin/archivos` y `/vista-previa`. En este computador, `CMS_PROJECTS=1` hace que los proyectos salgan de la base local. Sin esa variable, salen de `content/projects.ts`, que también es el origen de `npm run cms:importar`. Pruebe con una base temporal: **no borre la local, puede tener la cuenta del usuario**. Faltan Neon, Vercel Blob y probar la caché en Vercel.
 - **Pendiente de la empresa (D5):** unidad de Maní (6.000 kW o 6 MWp) y qué proyectos suman potencia. ECO SUN (3.500 kW) está culminado, pero fue un diseño. **No mostrar la suma al público sin aprobación.**
 - **Fase 1 (aprobada):** ingreso en `/acceso`, panel en `/admin` (usuarios, auditoría y cuenta propia), API `/api/v1` y límites de los formularios en la base. Falta probar Neon y los correos reales.
 - **Reglas del código:**

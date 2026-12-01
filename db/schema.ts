@@ -15,6 +15,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+import { contentTypes } from "../lib/cms/type-names";
 import { roleNames } from "../lib/roles";
 
 // Tablas de la plataforma. Después de un cambio: `npm run db:generate`, revise el SQL y `npm run db:migrate`.
@@ -191,7 +192,7 @@ export const auditEvent = pgTable(
 /* ---------- Contenido (CMS) ---------- */
 
 /** Cada fase agrega sus tipos. */
-export const contentTypeEnum = pgEnum("content_type", ["proyecto"]);
+export const contentTypeEnum = pgEnum("content_type", contentTypes);
 
 /**
  * Un contenido del sitio. Sus datos están en las revisiones; aquí solo se

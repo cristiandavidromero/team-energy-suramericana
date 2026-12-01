@@ -19,6 +19,7 @@ import {
   type ContentData,
   type ContentType,
 } from "@/lib/cms/definitions";
+import { isSingleType } from "@/lib/cms/type-names";
 import type { Permission } from "@/lib/roles";
 
 import { authorize, type Actor } from "./access";
@@ -38,6 +39,13 @@ const changed = () =>
     "conflicto",
     "Otra persona cambió este contenido. Copie lo que escribió, recargue la página y vuelva a intentarlo.",
   );
+
+/** Las secciones fijas siempre existen una sola vez y en el mismo lugar. */
+function requireCollection(type: ContentType) {
+  if (isSingleType(type)) {
+    throw new ServiceError("conflicto", "Esta sección es fija: solo se puede editar, publicar y restaurar.");
+  }
+}
 
 function requireId(value: string) {
   const id = z.uuid().safeParse(value);
@@ -263,6 +271,7 @@ export async function insertRevision<K extends ContentType>(tx: Executor, input:
 
 /** Crea un contenido al final de la lista, como borrador. */
 export async function createEntry<K extends ContentType>(actor: Actor, type: K, input: unknown) {
+  requireCollection(type);
   const data = contentDefinitions[type].draft.parse(input);
   return getDb().transaction(async (tx) => {
     await tx.execute(sql`select pg_advisory_xact_lock(${CONTENT_LOCK})`);
@@ -326,6 +335,14 @@ export async function saveDraft<K extends ContentType>(
   });
 }
 
+function parseForPublish<K extends ContentType>(type: K, revision: Revision): ContentData[K] {
+  return contentDefinitions[type].publish.parse(readRevisionData(type, revision));
+}
+
+function slugOf<K extends ContentType>(type: K, data: ContentData[K], entryId: string) {
+  return contentDefinitions[type].slug(data, entryId);
+}
+
 /** La dirección no puede ser de otro contenido, ni siquiera una que usó antes. */
 async function checkSlug(tx: Executor, entry: Entry, slug: string) {
   const [taken] = await tx
@@ -357,8 +374,8 @@ export async function submitForReview(actor: Actor, type: ContentType, entryId: 
     if (entry.submittedRevisionId === revisionId) return;
 
     const revision = await findRevision(tx, entry, revisionId);
-    const data = contentDefinitions[type].publish.parse(readRevisionData(type, revision));
-    await checkSlug(tx, entry, contentDefinitions[type].slug(data));
+    const data = parseForPublish(type, revision);
+    await checkSlug(tx, entry, slugOf(type, data, entry.id));
     await tx
       .update(contentEntry)
       .set({ submittedRevisionId: revisionId, updatedAt: sql`now()` })
@@ -397,10 +414,8 @@ export async function publishEntry(actor: Actor, type: ContentType, entryId: str
   return changeEntry(actor, type, entryId, "contenido.publicar", async (tx, entry) => {
     if (entry.submittedRevisionId !== revisionId || entry.draftRevisionId !== revisionId) throw changed();
 
-    const definition = contentDefinitions[type];
     const revision = await findRevision(tx, entry, revisionId);
-    const data = definition.publish.parse(readRevisionData(type, revision));
-    const slug = definition.slug(data);
+    const slug = slugOf(type, parseForPublish(type, revision), entry.id);
     await checkSlug(tx, entry, slug);
 
     // Si el contenido vuelve a una dirección anterior, deja de redirigir desde ella.
@@ -436,6 +451,7 @@ export async function publishEntry(actor: Actor, type: ContentType, entryId: str
 
 /** Oculta del sitio un contenido publicado, o lo vuelve a mostrar. No borra nada. */
 export async function setEntryHidden(actor: Actor, type: ContentType, entryId: string, hidden: boolean) {
+  requireCollection(type);
   await changeEntry(actor, type, entryId, "contenido.publicar", async (tx, entry) => {
     if (!entry.publishedRevisionId) {
       throw new ServiceError("conflicto", "Este contenido todavía no se ha publicado.");
@@ -503,6 +519,7 @@ export async function moveEntry(
   entryId: string,
   direction: "subir" | "bajar",
 ) {
+  requireCollection(type);
   await changeEntry(actor, type, entryId, "contenido.publicar", async (tx, entry) => {
     const order = (
       await tx
