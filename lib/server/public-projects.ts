@@ -6,7 +6,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { contentEntry, contentRedirect, contentRevision, mediaAsset } from "@/db/schema";
 import { fileProjects, toProject } from "@/content/projects";
 import { readRevisionData } from "@/lib/cms/definitions";
-import { projectAssetIds, type ProjectData } from "@/lib/cms/project-data";
+import { isSlug, projectAssetIds, type ProjectData } from "@/lib/cms/project-data";
 import type { Project, ProjectClip } from "@/lib/projects";
 import { youtubeId } from "@/lib/youtube";
 
@@ -122,5 +122,6 @@ async function cachedRedirect(slug: string) {
 }
 
 export async function getProjectRedirect(slug: string) {
-  return usesProjectCms() ? cachedRedirect(slug) : null;
+  // Una dirección imposible no llega a la base ni ocupa la caché.
+  return usesProjectCms() && isSlug(slug) ? cachedRedirect(slug) : null;
 }

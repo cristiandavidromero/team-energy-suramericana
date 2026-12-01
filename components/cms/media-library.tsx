@@ -9,23 +9,10 @@ import { FormError, formText, SubmitButton, TextField } from "@/components/acces
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import type { LibraryItem } from "@/lib/cms/library-item";
+import { filterItems, type LibraryItem } from "@/lib/cms/library-item";
+import { runAction } from "@/lib/run-action";
 
 import { UploadPanel } from "./upload-panel";
-
-const normalize = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
-
-/** Busca por nombre o descripción, sin distinguir tildes ni mayúsculas. */
-export function filterItems(items: LibraryItem[], query: string) {
-  const wanted = normalize(query.trim());
-  return wanted
-    ? items.filter((item) => normalize(`${item.name} ${item.defaultAlt}`).includes(wanted))
-    : items;
-}
 
 export function MediaLibrary({ items, canManage }: { items: LibraryItem[]; canManage: boolean }) {
   const id = useId();
@@ -126,10 +113,12 @@ function ItemControls({ item }: { item: LibraryItem }) {
     setError(undefined);
     setSaved(false);
     startTransition(async () => {
-      const result = await updateMediaAction(item.id, {
-        name: formText(form, "nombre"),
-        defaultAlt: formText(form, "descripcion"),
-      });
+      const result = await runAction(() =>
+        updateMediaAction(item.id, {
+          name: formText(form, "nombre"),
+          defaultAlt: formText(form, "descripcion"),
+        }),
+      );
       if (result.ok) setSaved(true);
       else setError(result.message);
     });

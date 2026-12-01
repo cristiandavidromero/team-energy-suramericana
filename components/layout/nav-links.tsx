@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -31,8 +32,25 @@ type NavLinksProps = {
   onNavigate?: () => void;
 };
 
-export function NavLinks({ items, variant, onNavigate }: NavLinksProps) {
-  const pathname = usePathname();
+/**
+ * La dirección actual va dentro de Suspense. Al volver a crear la plantilla de
+ * una ruta como `/proyectos/[slug]`, Next todavía no conoce la dirección: sin
+ * Suspense, esas páginas responden con error 500. Mientras tanto se muestra el
+ * mismo menú, sin resaltar la página.
+ */
+export function NavLinks(props: NavLinksProps) {
+  return (
+    <Suspense fallback={<NavList {...props} pathname="" />}>
+      <CurrentNavLinks {...props} />
+    </Suspense>
+  );
+}
+
+function CurrentNavLinks(props: NavLinksProps) {
+  return <NavList {...props} pathname={usePathname()} />;
+}
+
+function NavList({ items, variant, onNavigate, pathname }: NavLinksProps & { pathname: string }) {
   const desktop = variant === "desktop";
 
   return (

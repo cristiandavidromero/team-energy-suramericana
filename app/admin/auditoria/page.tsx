@@ -25,6 +25,20 @@ const actionLabels: Partial<Record<string, string>> = {
   "usuario.bloqueado": "Bloqueó una cuenta",
   "usuario.reactivado": "Reactivó una cuenta",
   "usuario.segundo_factor_restablecido": "Restableció la verificación de una persona",
+  "contenido.importado": "Importó un contenido desde los archivos del sitio",
+  "contenido.creado": "Creó un contenido",
+  "contenido.guardado": "Guardó una versión de un contenido",
+  "contenido.enviado_a_revision": "Envió un contenido a revisión",
+  "contenido.devuelto": "Devolvió un contenido a borrador",
+  "contenido.publicado": "Publicó un contenido",
+  "contenido.ocultado": "Ocultó un contenido del sitio",
+  "contenido.mostrado": "Volvió a mostrar un contenido en el sitio",
+  "contenido.restaurado": "Restauró una versión anterior de un contenido",
+  "contenido.reordenado": "Cambió el orden de un contenido",
+  "archivo.subido": "Subió una foto o un video",
+  "archivo.editado": "Cambió el nombre o la descripción de un archivo",
+  "archivo.archivado": "Archivó una foto o un video",
+  "archivo.reactivado": "Reactivó una foto o un video",
 };
 
 const cursor = z.coerce.number().int().positive().optional().catch(undefined);

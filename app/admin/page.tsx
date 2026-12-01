@@ -11,8 +11,7 @@ export default async function AdminPage() {
     <>
       <h1 className="text-headline">Hola, {access.name}</h1>
       <p className="mt-5 max-w-2xl text-lead text-muted-foreground">
-        Este es el panel privado de Team Energy. Los contenidos y los proyectos se agregarán en las próximas
-        fases.
+        Este es el panel privado de Team Energy. Use el menú para ver las secciones disponibles para usted.
       </p>
 
       <h2 className="mt-14 text-title">Sus roles</h2>

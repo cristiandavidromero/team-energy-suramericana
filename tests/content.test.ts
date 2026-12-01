@@ -206,7 +206,7 @@ describe("revisiones", () => {
     const data = project();
     const { id, revisionId } = await createEntry(editor, "proyecto", data);
     await submitForReview(editor, "proyecto", id, revisionId);
-    expect(await saveDraft(editor, "proyecto", id, revisionId, data)).toEqual({ revisionId });
+    expect(await saveDraft(editor, "proyecto", id, revisionId, data)).toEqual({ revisionId, revisionNumber: 1 });
     expect(await getEntry(editor, "proyecto", id)).toMatchObject({ draft: "en_revision", revisionNumber: 1 });
   });
 

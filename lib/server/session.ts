@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
 
 import type { Permission } from "@/lib/roles";
 
@@ -19,6 +20,8 @@ async function readActor(requestHeaders: Headers): Promise<Actor | undefined> {
 
 /** Acceso de quien hace la solicitud. Se consulta una sola vez por solicitud. */
 export const getCurrentAccess = cache(async (): Promise<Access | undefined> => {
+  // Nunca al preparar la página de antemano: los datos son privados y dependen de la hora.
+  await connection();
   const requestHeaders = await headers();
   // Sin configuración, las páginas privadas no existen y el sitio público sigue igual.
   if (!isPlatformConfigured()) notFound();

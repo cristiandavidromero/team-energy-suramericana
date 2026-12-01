@@ -15,6 +15,12 @@ export const powerUnits = ["kW", "kWp"] as const;
 export const MAX_GALLERY = 20;
 export const MAX_SPECS = 20;
 
+export const MAX_SLUG = 80;
+
+export function isSlug(value: string) {
+  return value.length <= MAX_SLUG && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
+}
+
 const text = (max: number) => z.string().trim().max(max, `Use máximo ${max} caracteres.`);
 
 const videoSchema = z.discriminatedUnion("source", [
@@ -24,7 +30,7 @@ const videoSchema = z.discriminatedUnion("source", [
 
 /** Borrador: puede estar incompleto, pero siempre tiene la misma estructura y límites. */
 export const projectDraftSchema = z.strictObject({
-  slug: text(80),
+  slug: text(MAX_SLUG),
   name: text(120),
   scope: text(1200),
   details: text(1200),
@@ -46,7 +52,7 @@ export const projectPublishSchema = projectDraftSchema.superRefine((project, ctx
   const issue = (path: (string | number)[], message: string) =>
     ctx.addIssue({ code: "custom", path, message });
 
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(project.slug)) {
+  if (!isSlug(project.slug)) {
     issue(["slug"], "Use minúsculas, números y guiones, sin tildes, eñes ni espacios.");
   }
   if (!project.name) issue(["name"], "Escriba el nombre.");

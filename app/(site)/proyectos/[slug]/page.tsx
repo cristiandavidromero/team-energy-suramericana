@@ -34,7 +34,12 @@ export async function generateMetadata({ params }: PageProps<"/proyectos/[slug]"
 
 // Las fichas publicadas se prerenderizan; el Suspense permite navegación
 // instantánea entre proyectos (el slug llega con la URL).
-export default function ProjectPage({ params }: PageProps<"/proyectos/[slug]">) {
+export default async function ProjectPage({ params }: PageProps<"/proyectos/[slug]">) {
+  // No la quite. Next guarda los proyectos en la plantilla general de esta ruta.
+  // Con esta lectura, la plantilla también vence con PROJECTS_TAG. Sin ella, el
+  // primer visitante podría ver un proyecto oculto o no encontrar uno nuevo.
+  await getProjects();
+
   return (
     <Suspense fallback={<ProjectFallback />}>
       <ProjectDetail params={params} />

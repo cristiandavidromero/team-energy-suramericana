@@ -42,12 +42,12 @@ export async function storeMedia(sha256: string, extension: MediaExtension, byte
   if (!FILE_PATTERN.test(name)) throw new Error("Nombre de archivo no válido");
 
   const folder = localFolder();
-  const target = path.join(folder, name);
+  const target = path.join(/* turbopackIgnore: true */ folder, name);
   await mkdir(folder, { recursive: true });
-  const exists = await stat(target).then(() => true, () => false);
+  const exists = await stat(/* turbopackIgnore: true */ target).then(() => true, () => false);
   if (!exists) {
     // Primero con otro nombre: si algo falla, no queda un archivo incompleto con el nombre final.
-    const temporary = path.join(folder, `${crypto.randomUUID()}.tmp`);
+    const temporary = path.join(/* turbopackIgnore: true */ folder, `${crypto.randomUUID()}.tmp`);
     try {
       const file = await open(temporary, "wx");
       try {
@@ -69,7 +69,7 @@ export async function openLocalMedia(name: string) {
   const match = FILE_PATTERN.exec(name);
   if (!match || !isLocalMediaEnabled()) return undefined;
   try {
-    const file = await open(path.join(localFolder(), name), "r");
+    const file = await open(path.join(/* turbopackIgnore: true */ localFolder(), name), "r");
     const { size } = await file.stat();
     return { file, size, contentType: contentTypes[match[2] as MediaExtension] };
   } catch {

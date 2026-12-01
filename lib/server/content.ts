@@ -304,7 +304,9 @@ export async function saveDraft<K extends ContentType>(
   return changeEntry(actor, type, entryId, "contenido.editar", async (tx, entry) => {
     if (entry.draftRevisionId !== baseRevisionId) throw changed();
     const current = await findRevision(tx, entry, baseRevisionId);
-    if (isDeepStrictEqual(readRevisionData(type, current), data)) return { revisionId: current.id };
+    if (isDeepStrictEqual(readRevisionData(type, current), data)) {
+      return { revisionId: current.id, revisionNumber: current.number };
+    }
 
     const assetIds = await checkAssets(tx, type, data, entry.id);
     const revision = await insertRevision(tx, { type, entryId: entry.id, data, authorId: actor.userId, assetIds });
@@ -320,7 +322,7 @@ export async function saveDraft<K extends ContentType>(
       entityId: entry.id,
       details: { revision: revision.number },
     });
-    return { revisionId: revision.id };
+    return { revisionId: revision.id, revisionNumber: revision.number };
   });
 }
 

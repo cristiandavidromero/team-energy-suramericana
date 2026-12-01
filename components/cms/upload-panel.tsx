@@ -17,8 +17,8 @@ type UploadPanelProps = {
 };
 
 /**
- * Sube una foto o un video. No es un <form>, porque también se usa dentro del
- * editor de proyectos y los formularios no pueden ir uno dentro de otro.
+ * Sube una foto o un video. También se usa dentro del editor de proyectos, así
+ * que no es un <form>: Enter no debe guardar ni enviar nada más.
  */
 export function UploadPanel({ kind, onUploaded }: UploadPanelProps) {
   const id = useId();
@@ -45,7 +45,13 @@ export function UploadPanel({ kind, onUploaded }: UploadPanelProps) {
       setName("");
       setAlt("");
       if (inputRef.current) inputRef.current.value = "";
-      setMessage(duplicate ? `Ya estaba en la biblioteca como "${item.name}".` : `Se agregó "${item.name}".`);
+      setMessage(
+        !duplicate
+          ? `Se agregó "${item.name}" a la biblioteca.`
+          : item.archived
+            ? `Ya estaba en la biblioteca como "${item.name}", pero está archivado. Reactívelo allí para usarlo.`
+            : `Ya estaba en la biblioteca como "${item.name}".`,
+      );
       onUploaded(item);
     } catch (cause) {
       setError(cause instanceof UploadError ? cause.message : "No pudimos subir el archivo. Intente de nuevo.");

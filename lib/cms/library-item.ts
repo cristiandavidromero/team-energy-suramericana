@@ -13,6 +13,18 @@ export type LibraryItem = {
   uses: number;
 };
 
+const normalize = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+
+/** Busca por nombre o descripción, sin distinguir tildes ni mayúsculas. */
+export function filterItems(items: LibraryItem[], query: string) {
+  const wanted = normalize(query.trim());
+  return wanted ? items.filter((item) => normalize(`${item.name} ${item.defaultAlt}`).includes(wanted)) : items;
+}
+
 type Asset = Pick<
   typeof mediaAsset.$inferSelect,
   "id" | "kind" | "name" | "url" | "posterUrl" | "defaultAlt"
