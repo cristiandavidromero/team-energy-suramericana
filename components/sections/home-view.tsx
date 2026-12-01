@@ -10,6 +10,7 @@ import { HomeProjects } from "./home-projects";
 import { HomeResults } from "./home-results";
 import { HomeSegments } from "./home-segments";
 import { HomeServices } from "./home-services";
+import { HomeTestimonials } from "./home-testimonials";
 import { HomeVideos } from "./home-videos";
 import { HomeWhySolar } from "./home-why-solar";
 
@@ -25,8 +26,8 @@ type HomeViewProps = {
  * Inicio. Lo usan el sitio y la vista previa del CMS. La estructura se inspira
  * en sitios de energía premiados (ver CLAUDE.md, rediseño): hero
  * cinematográfico → impacto (bento) → calculadora → resultados (si hay casos) →
- * contexto → segmentos → servicios → proyectos → proceso. El llamado final está
- * en el footer.
+ * contexto → segmentos → servicios → proyectos → testimonios (si hay) →
+ * proceso. El llamado final está en el footer.
  */
 export function HomeView({ content, entities, calculator, audiences, projectsIntro }: HomeViewProps) {
   return (
@@ -48,6 +49,7 @@ export function HomeView({ content, entities, calculator, audiences, projectsInt
       </Section>
       <HomeServices content={content.servicios} />
       <HomeProjects intro={projectsIntro} />
+      <HomeTestimonials />
       <HomeVideos content={content.videos} />
       <HomeProcess content={content.proceso} guarantees={content.garantias} />
     </>

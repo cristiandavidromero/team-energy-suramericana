@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { MoveButtons } from "@/components/cms/move-buttons";
+import { CmsNotice } from "@/components/cms/cms-notice";
+import { EntryList } from "@/components/cms/entry-list";
 import { buttonVariants } from "@/components/ui/button";
-import { draftLabel, visibilityLabel } from "@/lib/cms/entry-labels";
 import { projectStatuses } from "@/lib/cms/project-data";
 import { formatPower, kindLabel, statusLabel } from "@/lib/projects";
 import { listEntries } from "@/lib/server/content";
 import { getProjectReport } from "@/lib/server/project-admin";
-import { usesCms } from "@/lib/server/site-content";
 import { requirePage } from "@/lib/server/session";
 
 export const metadata: Metadata = { title: "Proyectos" };
@@ -32,51 +31,9 @@ export default async function ProjectsAdminPage() {
         )}
       </div>
 
-      {!usesCms() && (
-        <p role="note" className="mt-8 max-w-3xl rounded-md bg-sun-500/10 p-5 leading-relaxed">
-          El sitio todavía no usa este panel: lo que publique aquí no se verá hasta activarlo.
-        </p>
-      )}
+      <CmsNotice />
 
-      {entries.length > 0 ? (
-        <>
-          {canPublish && (
-            <p className="mt-8 max-w-2xl text-muted-foreground">
-              El sitio usa este mismo orden. Al subir o bajar un proyecto, el cambio se publica de inmediato.
-            </p>
-          )}
-          <ol className="mt-8 max-w-4xl divide-y divide-border border-y border-border">
-            {entries.map((entry, index) => (
-              <li key={entry.id} className="flex items-center justify-between gap-4 py-4">
-                <div className="min-w-0">
-                  <Link
-                    href={`/admin/proyectos/${entry.id}`}
-                    className="inline-flex min-h-11 items-center font-medium break-words underline underline-offset-4 hover:text-sun-300"
-                  >
-                    {entry.title}
-                  </Link>
-                  <p className="text-sm text-muted-foreground">
-                    {visibilityLabel[entry.visibility]}
-                    {entry.draft !== "sin_cambios" && (
-                      <span className="text-sun-300">. {draftLabel[entry.draft]}</span>
-                    )}
-                  </p>
-                </div>
-                {canPublish && (
-                  <MoveButtons
-                    id={entry.id}
-                    title={entry.title}
-                    first={index === 0}
-                    last={index === entries.length - 1}
-                  />
-                )}
-              </li>
-            ))}
-          </ol>
-        </>
-      ) : (
-        <p className="mt-10">Todavía no hay proyectos.</p>
-      )}
+      <EntryList type="proyecto" entries={entries} canPublish={canPublish} />
 
       <Indicators {...report} />
     </>

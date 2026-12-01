@@ -26,6 +26,7 @@ export function UploadPanel({ kind, onUploaded }: UploadPanelProps) {
   const [file, setFile] = useState<File>();
   const [name, setName] = useState("");
   const [alt, setAlt] = useState("");
+  const [logo, setLogo] = useState(false);
   const [error, setError] = useState<string>();
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
@@ -40,10 +41,11 @@ export function UploadPanel({ kind, onUploaded }: UploadPanelProps) {
 
     setPending(true);
     try {
-      const { item, duplicate } = await uploadMedia({ kind, file, name, alt });
+      const { item, duplicate } = await uploadMedia({ kind, file, name, alt, logo });
       setFile(undefined);
       setName("");
       setAlt("");
+      setLogo(false);
       if (inputRef.current) inputRef.current.value = "";
       setMessage(
         !duplicate
@@ -111,6 +113,18 @@ export function UploadPanel({ kind, onUploaded }: UploadPanelProps) {
           </Field>
         )}
       </div>
+      {image && (
+        <label className="flex min-h-11 items-center gap-3">
+          <input
+            type="checkbox"
+            checked={logo}
+            disabled={pending}
+            onChange={(event) => setLogo(event.target.checked)}
+            className="size-4 accent-sun-500"
+          />
+          Es un logo con fondo transparente
+        </label>
+      )}
       <div>
         <Button type="button" disabled={pending} onClick={upload}>
           {pending && <Spinner data-icon="inline-start" aria-hidden />}

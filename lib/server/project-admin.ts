@@ -20,6 +20,14 @@ export async function getProjectPreview(actor: Actor, entryId: string, revisionI
   };
 }
 
+/** Proyectos visibles que se pueden enlazar desde otro contenido. */
+export async function listProjectOptions(actor: Actor) {
+  return getDb().transaction(async (tx) => {
+    await authorize(tx, actor, "contenido.ver");
+    return (await readPublishedProjects(tx)).map(({ slug, name }) => ({ slug, title: name }));
+  });
+}
+
 /** Indicadores de los proyectos visibles y los proyectos que suman potencia. */
 export async function getProjectReport(actor: Actor) {
   return getDb().transaction(async (tx) => {

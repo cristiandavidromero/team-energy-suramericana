@@ -3,14 +3,15 @@
 import { useState } from "react";
 import { ArrowDownIcon, ArrowUpIcon } from "lucide-react";
 
-import { moveProjectAction } from "@/app/admin/content-actions";
+import { moveEntryAction } from "@/app/admin/content-actions";
 import { Button } from "@/components/ui/button";
+import type { ContentType } from "@/lib/cms/type-names";
 import { runAction } from "@/lib/run-action";
 
-type MoveButtonsProps = { id: string; title: string; first: boolean; last: boolean };
+type MoveButtonsProps = { type: ContentType; id: string; title: string; first: boolean; last: boolean };
 
-/** Cambia el orden del proyecto en el sitio, de inmediato. */
-export function MoveButtons({ id, title, first, last }: MoveButtonsProps) {
+/** Cambia el orden en el sitio, de inmediato. */
+export function MoveButtons({ type, id, title, first, last }: MoveButtonsProps) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -19,7 +20,7 @@ export function MoveButtons({ id, title, first, last }: MoveButtonsProps) {
     if (pending || (direction === "subir" ? first : last)) return;
     setPending(true);
     setError(undefined);
-    const result = await runAction(() => moveProjectAction(id, direction));
+    const result = await runAction(() => moveEntryAction(type, id, direction));
     if (!result.ok) setError(result.message);
     setPending(false);
   }

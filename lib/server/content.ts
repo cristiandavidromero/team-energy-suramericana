@@ -2,7 +2,7 @@ import "server-only";
 
 import { isDeepStrictEqual } from "node:util";
 
-import { and, asc, desc, eq, inArray, max, ne, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, isNotNull, max, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import {
@@ -95,6 +95,19 @@ export async function listEntries<K extends ContentType>(actor: Actor, type: K) 
       updatedAt: entry.updatedAt,
       ...entryState(entry),
     }));
+  });
+}
+
+/** Cuántos contenidos de cada tipo están en revisión. */
+export async function countPending(actor: Actor) {
+  return getDb().transaction(async (tx) => {
+    await authorize(tx, actor, "contenido.ver");
+    const rows = await tx
+      .select({ type: contentEntry.type, total: count() })
+      .from(contentEntry)
+      .where(isNotNull(contentEntry.submittedRevisionId))
+      .groupBy(contentEntry.type);
+    return new Map(rows.map((row) => [row.type, row.total]));
   });
 }
 

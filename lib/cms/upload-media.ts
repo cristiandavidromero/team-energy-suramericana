@@ -1,4 +1,4 @@
-import { photoToJpeg } from "@/lib/prepare-photo";
+import { logoToPng, OpaqueLogoError, photoToJpeg } from "@/lib/prepare-photo";
 
 import { toLibraryItem, type LibraryItem } from "./library-item";
 import { MAX_VIDEO_BYTES } from "./media-limits";
@@ -53,17 +53,28 @@ async function capturePoster(file: File): Promise<Blob> {
   }
 }
 
-type UploadInput = { kind: LibraryItem["kind"]; file: File; name: string; alt: string };
+type UploadInput = {
+  kind: LibraryItem["kind"];
+  file: File;
+  name: string;
+  alt: string;
+  /** Conserva el fondo transparente. */
+  logo?: boolean;
+};
 
-export async function uploadMedia({ kind, file, name, alt }: UploadInput) {
+export async function uploadMedia({ kind, file, name, alt, logo }: UploadInput) {
   const form = new FormData();
   form.set("nombre", name);
   form.set("descripcion", alt);
 
   if (kind === "imagen") {
     try {
-      form.set("foto", await photoToJpeg(file, IMAGE_TARGET_BYTES), "foto.jpg");
-    } catch {
+      if (logo) form.set("foto", await logoToPng(file), "logo.png");
+      else form.set("foto", await photoToJpeg(file, IMAGE_TARGET_BYTES), "foto.jpg");
+    } catch (error) {
+      if (error instanceof OpaqueLogoError) {
+        throw new UploadError("El logo no tiene fondo transparente. Use un PNG o WebP sin fondo.");
+      }
       throw new UploadError("No pudimos abrir la foto. Use una JPG, PNG o WebP.");
     }
   } else {

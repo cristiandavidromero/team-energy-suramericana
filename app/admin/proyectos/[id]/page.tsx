@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { BackLink } from "@/components/cms/back-link";
 import { ProjectWorkspace } from "@/components/cms/project-workspace";
 import { toLibraryItem } from "@/lib/cms/library-item";
 import { formatMoment } from "@/lib/format-moment";
 import { getEntry } from "@/lib/server/content";
-import { ServiceError } from "@/lib/server/errors";
+import { undefinedIfMissing } from "@/lib/server/errors";
 import { listMedia } from "@/lib/server/media";
 import { requirePage } from "@/lib/server/session";
 
@@ -19,27 +19,20 @@ export default async function ProjectAdminPage({ params }: PageProps<"/admin/pro
   const access = await requirePage("contenido.ver");
   const { id } = await params;
   const [entry, media] = await Promise.all([
-    getEntry(access, "proyecto", id).catch((error: unknown) => {
-      if (error instanceof ServiceError && error.code === "no_encontrado") return undefined;
-      throw error;
-    }),
+    getEntry(access, "proyecto", id).catch(undefinedIfMissing),
     listMedia(access),
   ]);
   if (!entry) notFound();
 
   return (
     <>
-      <Link
-        href="/admin/proyectos"
-        className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-sun-300"
-      >
-        Volver a los proyectos
-      </Link>
+      <BackLink href="/admin/proyectos">Volver a los proyectos</BackLink>
       <h1 className="mt-2 text-headline break-words">{entry.data.name || "Proyecto sin nombre"}</h1>
       <ProjectWorkspace
         key={entry.id}
         entry={{
           ...entry,
+          title: entry.data.name || "Proyecto sin nombre",
           history: entry.history.map(({ createdAt, ...revision }) => ({
             ...revision,
             savedAt: formatMoment(createdAt),

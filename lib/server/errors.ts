@@ -18,3 +18,9 @@ export class ServiceError extends Error {
     this.name = "ServiceError";
   }
 }
+
+/** Para páginas: `undefined` si el contenido no existe. Los demás errores siguen su curso. */
+export function undefinedIfMissing(error: unknown): undefined {
+  if (error instanceof ServiceError && error.code === "no_encontrado") return undefined;
+  throw error;
+}

@@ -97,7 +97,8 @@ const isComplete = (pair: ResultData["comparaciones"][number]): pair is typeof p
 
 /** `undefined` si todavía no hay facturas completas para comparar. */
 export function toResult({ slug, data }: PublicEntry<"resultado">): Result | undefined {
-  const pairs = data.comparaciones.filter(isComplete);
+  // Un porcentaje no se puede calcular si la factura de antes está en 0.
+  const pairs = data.comparaciones.filter(isComplete).filter(({ antes }) => antes.kwh > 0 && antes.valor > 0);
   if (pairs.length === 0) return undefined;
   return buildResult(
     {

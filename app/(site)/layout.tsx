@@ -3,10 +3,10 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { WhatsAppButton } from "@/components/layout/whatsapp-button";
 import { OrganizationJsonLd } from "@/components/seo/organization-jsonld";
-import { getSection } from "@/lib/server/site-content";
+import { getSiteFrame } from "@/lib/server/site-frame";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [company, solutions] = await Promise.all([getSection("empresa"), getSection("pagina_soluciones")]);
+  const { company, services, hasNews } = await getSiteFrame();
 
   return (
     <MotionProvider>
@@ -20,7 +20,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <main id="contenido" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>
-      <SiteFooter company={company} services={solutions.lineas} />
+      <SiteFooter company={company} services={services} hasNews={hasNews} />
       <WhatsAppButton company={company} />
       <OrganizationJsonLd company={company} />
     </MotionProvider>

@@ -12,6 +12,17 @@ import { Textarea } from "@/components/ui/textarea";
 /** Los enlaces de "Falta para publicar" llevan a estos campos. */
 export const fieldId = (field: string) => `campo-${field}`;
 
+/** Lleva la vista y el foco a un campo. Si no existe, al campo o grupo que lo contiene. */
+export function focusField(id: string) {
+  for (let current = id; current.includes("-"); current = current.slice(0, current.lastIndexOf("-"))) {
+    const field = document.getElementById(current);
+    if (!field) continue;
+    field.scrollIntoView({ block: "center" });
+    field.focus({ preventScroll: true });
+    return;
+  }
+}
+
 /** Mueve el foco después de que React cambie la lista. */
 export function focusLater(id: string) {
   requestAnimationFrame(() => document.getElementById(id)?.focus());
@@ -25,9 +36,11 @@ type TextInputProps = {
   help?: React.ReactNode;
   error?: string;
   multiline?: boolean;
+  /** Alto inicial del texto de varias líneas. */
+  className?: string;
 } & Pick<React.ComponentProps<"input">, "maxLength" | "inputMode" | "type" | "onBlur" | "placeholder">;
 
-export function TextInput({ id, label, value, onChange, help, error, multiline, ...props }: TextInputProps) {
+export function TextInput({ id, label, value, onChange, help, error, multiline, className, ...props }: TextInputProps) {
   const describedBy = [error && `${id}-error`, help && `${id}-ayuda`].filter(Boolean).join(" ") || undefined;
   const common = {
     id,
@@ -40,7 +53,13 @@ export function TextInput({ id, label, value, onChange, help, error, multiline, 
     <Field>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       {multiline ? (
-        <Textarea {...common} maxLength={props.maxLength} onChange={(event) => onChange(event.target.value)} />
+        <Textarea
+          {...common}
+          className={className}
+          maxLength={props.maxLength}
+          onBlur={props.onBlur as React.FocusEventHandler<HTMLTextAreaElement> | undefined}
+          onChange={(event) => onChange(event.target.value)}
+        />
       ) : (
         <Input {...common} {...props} onChange={(event) => onChange(event.target.value)} />
       )}

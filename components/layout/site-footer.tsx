@@ -18,9 +18,16 @@ async function CurrentYear() {
   return <>{new Date().getFullYear()}</>;
 }
 
-type SiteFooterProps = { company: Company; services: PublicData["pagina_soluciones"]["lineas"] };
+type SiteFooterProps = {
+  company: Company;
+  services: PublicData["pagina_soluciones"]["lineas"];
+  /** El enlace aparece con la primera noticia. No cabe en el menú principal. */
+  hasNews: boolean;
+};
 
-export function SiteFooter({ company, services }: SiteFooterProps) {
+export function SiteFooter({ company, services, hasNews }: SiteFooterProps) {
+  const links = [...site.nav, ...(hasNews ? [{ label: "Noticias", href: "/noticias" as const }] : [])];
+
   return (
     <footer className="relative isolate overflow-hidden bg-navy-950 text-white">
       <div aria-hidden className="absolute inset-0 -z-10 texture-cells opacity-70" />
@@ -66,7 +73,7 @@ export function SiteFooter({ company, services }: SiteFooterProps) {
           <nav aria-label="Pie de página" className="lg:col-span-2">
             <h2 className="text-eyebrow text-white/45">Sitio</h2>
             <ul className="mt-5 flex flex-col gap-3">
-              {site.nav.map((item) => (
+              {links.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
