@@ -2,13 +2,14 @@ import { count, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { fileProjects, toProject } from "@/content/projects";
+import { logos } from "@/content/logos";
 import { mediaImages, mediaVideos } from "@/content/media.generated";
 import { contentEntry, contentRevision, mediaAsset } from "@/db/schema";
 import { formatPower, formatPowerMega, isProjectKind, projectIndicators } from "@/lib/projects";
 import type { Actor } from "@/lib/server/access";
 import { getEntry, moveEntry, publishEntry, saveDraft, setEntryHidden, submitForReview } from "@/lib/server/content";
 import { closeDb, getDb } from "@/lib/server/db";
-import { importProjects } from "@/lib/server/import-projects";
+import { importContent } from "@/lib/server/import-content";
 import { getProjectPreview, getProjectReport } from "@/lib/server/project-admin";
 import { getProjects, readPublishedProjects } from "@/lib/server/public-projects";
 import { findRedirect } from "@/lib/server/site-content";
@@ -40,7 +41,7 @@ describe("importación", () => {
   it("si falla un proyecto, no guarda nada", async () => {
     fileProjects.push({ ...fileProjects[0], slug: "Dirección no válida" });
     try {
-      await expect(importProjects()).rejects.toThrow();
+      await expect(importContent()).rejects.toThrow();
     } finally {
       fileProjects.pop();
     }
@@ -50,9 +51,13 @@ describe("importación", () => {
   });
 
   it("pasa los 9 proyectos, en el mismo orden y sin diferencias", async () => {
-    const result = await importProjects();
-    expect(result.imported).toEqual(fileProjects.map((project) => project.slug));
-    expect(result.media).toBe(Object.keys(mediaImages).length + Object.keys(mediaVideos).length);
+    const result = await importContent();
+    expect(result.imported.filter((key) => key.startsWith("proyecto/"))).toEqual(
+      fileProjects.map((project) => `proyecto/${project.slug}`),
+    );
+    expect(result.media).toBe(
+      Object.keys(mediaImages).length + Object.keys(mediaVideos).length + Object.keys(logos).length,
+    );
     expect(await readPublishedProjects(getDb())).toEqual(fileProjects.map(toProject));
     expect(fileProjects).toHaveLength(9);
   });
@@ -63,7 +68,9 @@ describe("importación", () => {
     await setEntryHidden(actor, "proyecto", await idOf("eco-sun"), true);
     const before = await readPublishedProjects(getDb());
 
-    expect(await importProjects()).toEqual({ media: 0, imported: [], skipped: fileProjects.map((p) => p.slug) });
+    const again = await importContent();
+    expect(again).toMatchObject({ media: 0, imported: [] });
+    expect(again.skipped).toEqual(expect.arrayContaining(fileProjects.map((p) => `proyecto/${p.slug}`)));
     expect(await readPublishedProjects(getDb())).toEqual(before);
     expect(before).toHaveLength(8);
     expect(before.map((p) => p.name)).toContain("Nombre editado");

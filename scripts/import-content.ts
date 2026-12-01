@@ -1,10 +1,10 @@
-// Pasa los proyectos del sitio al CMS: npm run cms:importar
-// Todo o nada. Se puede repetir: no duplica ni cambia los proyectos que ya existen.
+// Pasa el contenido del sitio al CMS: npm run cms:importar
+// Todo o nada. Se puede repetir: no duplica ni cambia el contenido que ya existe.
 
 import { loadEnvConfig } from "@next/env";
 
 import { closeDb } from "../lib/server/db";
-import { importProjects } from "../lib/server/import-projects";
+import { importContent } from "../lib/server/import-content";
 
 async function main() {
   loadEnvConfig(process.cwd(), true, { info: () => {}, error: console.error });
@@ -13,9 +13,9 @@ async function main() {
   // Solo el servidor y la base: nunca la dirección completa, que tiene la contraseña.
   const { hostname, pathname } = new URL(process.env.DATABASE_URL);
   console.log(`Importando a ${hostname}${pathname}…`);
-  const result = await importProjects();
-  console.log(`Fotos y videos agregados: ${result.media}`);
-  console.log(`Proyectos importados: ${result.imported.length}`);
+  const result = await importContent();
+  console.log(`Fotos, videos y logos agregados: ${result.media}`);
+  console.log(`Contenidos importados: ${result.imported.length}`);
   if (result.skipped.length > 0) {
     console.log(`Ya existían y no se cambiaron: ${result.skipped.join(", ")}`);
   }
