@@ -3,7 +3,6 @@ import { randomBytes } from "node:crypto";
 import { base32 } from "@better-auth/utils/base32";
 import { createOTP } from "@better-auth/utils/otp";
 import { eq } from "drizzle-orm";
-import { inject } from "vitest";
 
 import { authAccount, authSession, authUser, rateCounter, authRateLimit, userRole } from "@/db/schema";
 import type { Role } from "@/lib/roles";
@@ -12,11 +11,12 @@ import { getAuth } from "@/lib/server/auth";
 import { handleAuthRequest } from "@/lib/server/auth-handler";
 import { getDb } from "@/lib/server/db";
 
+import { appUrl } from "./database";
 import { outbox } from "./outbox";
 
 export const ORIGIN = "http://localhost:3000";
 
-process.env.DATABASE_URL = inject("appUrl");
+process.env.DATABASE_URL = appUrl;
 process.env.BETTER_AUTH_URL = ORIGIN;
 process.env.BETTER_AUTH_SECRET = randomBytes(32).toString("hex");
 

@@ -1,6 +1,6 @@
 import { and, count, eq, isNull } from "drizzle-orm";
 import pg from "pg";
-import { afterAll, beforeEach, describe, expect, inject, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { auditEvent, authSession, authUser, invitation, rateCounter, userRole } from "@/db/schema";
 import { permissions, permissionsFor, roleNames } from "@/lib/roles";
@@ -30,6 +30,7 @@ import {
   tokenFrom,
   totpCode,
 } from "./helpers";
+import { appUrl, ownerUrl } from "./database";
 import { emailFailure, outbox } from "./outbox";
 
 const code = (value: string) => expect.objectContaining({ code: value });
@@ -72,7 +73,7 @@ describe("primer administrador", () => {
 
 describe("base de datos", () => {
   it("la aplicación no puede cambiar ni borrar la auditoría, crear tablas ni borrar cuentas", async () => {
-    await asClient(inject("appUrl"), async (client) => {
+    await asClient(appUrl, async (client) => {
       for (const query of [
         "update audit_event set action = 'x'",
         "delete from audit_event",
@@ -88,7 +89,7 @@ describe("base de datos", () => {
   });
 
   it("ni siquiera el dueño cambia la auditoría por error", async () => {
-    await asClient(inject("ownerUrl"), async (client) => {
+    await asClient(ownerUrl, async (client) => {
       for (const query of ["update audit_event set action = 'x'", "delete from audit_event", "truncate audit_event"]) {
         await expect(client.query(query), query).rejects.toThrow("solo permite agregar");
       }
@@ -96,7 +97,7 @@ describe("base de datos", () => {
   });
 
   it("las revisiones no se cambian y cada contenido solo usa las suyas", async () => {
-    await asClient(inject("ownerUrl"), async (client) => {
+    await asClient(ownerUrl, async (client) => {
       const entry = async () =>
         (await client.query<{ id: string }>("insert into content_entry (type, position) values ('proyecto', 1) returning id")).rows[0].id;
       const [own, other] = [await entry(), await entry()];
@@ -107,6 +108,8 @@ describe("base de datos", () => {
       const setDraft = "update content_entry set draft_revision_id = $1 where id = $2";
       await client.query(setDraft, [rows[0].id, own]);
       await expect(client.query(setDraft, [rows[0].id, other])).rejects.toMatchObject({ code: "23503" });
+      // Las demás pruebas comparten esta base: este contenido no debe aparecer en sus listas.
+      await client.query("update content_entry set draft_revision_id = null where id = $1", [own]);
       for (const query of ["update content_revision set number = 2", "delete from content_revision"]) {
         await expect(client.query(query), query).rejects.toThrow("solo permite agregar");
       }
@@ -114,7 +117,7 @@ describe("base de datos", () => {
   });
 
   it("todas las tablas tienen permisos revisados", async () => {
-    const granted = await asClient(inject("ownerUrl"), async (client) => {
+    const granted = await asClient(ownerUrl, async (client) => {
       const { rows } = await client.query<{ t: string; p: string }>(
         `select c.relname t, string_agg(a.privilege_type, ',' order by a.privilege_type) p
          from pg_class c left join lateral (

@@ -14,7 +14,7 @@ export default defineConfig({
     include: ["tests/**/*.test.ts"],
     globalSetup: ["tests/global-setup.ts"],
     setupFiles: ["tests/setup.ts"],
-    // Todas las pruebas comparten una base temporal.
+    // Comparten un servidor temporal; cada archivo usa su propia base (tests/database.ts).
     fileParallelism: false,
     testTimeout: 30_000,
     hookTimeout: 120_000,
