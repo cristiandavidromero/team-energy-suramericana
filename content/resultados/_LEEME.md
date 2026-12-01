@@ -33,7 +33,7 @@ Los promedios, los porcentajes y las gráficas se calculan solos. El caso aparec
 | `valor` | Valor del servicio de energía en pesos, sin signo ni puntos: `1250000` |
 | `soportes` | Opcional. Imágenes de facturas con los datos personales ocultos |
 
-Opciones de `proyecto`: `gd-bess-mani`, `eco-sun`, `gd1-tauramena`, `colegio-politecnico`, `hotel-villamizar`, `hotel-herblan`, `alcaldia-la-esperanza`, `impresion-digital` y `rio-de-piedras`. Los generadores que venden su energía a la red, como GD1 Tauramena, no se pueden medir con esta comparación.
+`proyecto` es el final de la dirección de su ficha (`/proyectos/…`). El enlace solo aparece si el proyecto está publicado. **Si cambia la dirección en el CMS, cámbiela también en este archivo.** Opciones actuales: `gd-bess-mani`, `eco-sun`, `gd1-tauramena`, `colegio-politecnico`, `hotel-villamizar`, `hotel-herblan`, `alcaldia-la-esperanza`, `impresion-digital` y `rio-de-piedras`. Los generadores que venden su energía a la red, como GD1 Tauramena, no se pueden medir con esta comparación.
 
 ### Qué incluir en `valor`
 

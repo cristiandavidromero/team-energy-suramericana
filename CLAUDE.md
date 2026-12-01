@@ -142,17 +142,18 @@ docs/brief.md
      - Fotos: `sharp`, máximo 2400 px, WebP calidad 80, sin EXIF/GPS, con `blurDataURL`.
      - Videos: `ffmpeg-static` (binario local del proyecto), H.264 sin audio con `+faststart`. Se generan 1080p (CRF 31) y 720p (CRF 27), más un póster WebP.
      - Solo procesa los archivos que faltan; con `-- --force` rehace todo. Para otra carpeta de origen: `MEDIA_SOURCE=<ruta>`.
-  3. `content/media.ts` decide dónde se usa cada archivo: video del hero, `projectGalleries` y `audienceImages`.
+  3. `content/media.ts` decide dónde se usa cada archivo: videos del Inicio y de Nosotros, y `audienceImages`. Las fotos de cada proyecto están en sus propios datos (`content/projects.ts` o el CMS).
 - Uso en componentes: `img(id)` con `next/image` (`placeholder="blur"`). La galería de proyecto está en `components/media/project-gallery.tsx` y el video del hero en `components/media/hero-video.tsx` (pausa con botón y con `prefers-reduced-motion`).
 - Los videos largos o institucionales van a YouTube o Vimeo (embebidos). Si el peso total crece mucho, se mueven a Vercel Blob.
 - **Nunca stock.** Un proyecto sin fotos no muestra galería.
 - **Fotos por proyecto:** la prueba de cada asignación está en `docs/fotos-proyectos.md`. No asignar fotos sin prueba (brochure, GPS, letrero o confirmación de la empresa). Las imágenes sacadas del brochure están en `assets/brochure/` y se declaran en el manifiesto con `local: true`.
 
-## Plataforma: CMS, portal de clientes y referidos (fase 2 en curso)
+## Plataforma: CMS, portal de clientes y referidos (fase 2 por aprobar)
 
 - **Plan:** `docs/plan-plataforma.md`, aprobado el 1 de diciembre de 2026. **Cada fase necesita la aprobación del usuario antes de empezar la siguiente.**
-- **Guía técnica:** `docs/base-de-datos.md`. Léala antes de cambiar la base, el acceso o los permisos.
-- **Fase 2 (en curso):** listas las tablas de contenido y archivos (migraciones 0002 y 0003), los permisos y `lib/cms/project-data.ts`. Siguen los servicios de contenido, la biblioteca, el editor, la vista previa, la migración de los 9 proyectos, los indicadores y el inventario de textos. El sitio aún usa los archivos de `content/`. Probar con una base temporal: **no borrar la local, puede tener la cuenta del usuario**.
+- **Guías:** `docs/base-de-datos.md` (técnica; léala antes de cambiar la base, el acceso, los permisos, el CMS o la caché), `docs/guia-cms.md` (para el equipo) y `docs/inventario-textos.md` (textos que pasan al CMS en la fase 3).
+- **Fase 2 (terminada en local, por aprobar):** `/admin/proyectos` (editor, revisión, publicación, historial, orden e indicadores), `/admin/archivos` y `/vista-previa`. En este computador, `CMS_PROJECTS=1` hace que los proyectos salgan de la base local. Sin esa variable, salen de `content/projects.ts`, que también es el origen de `npm run cms:importar`. Pruebe con una base temporal: **no borre la local, puede tener la cuenta del usuario**. Faltan Neon, Vercel Blob y probar la caché en Vercel.
+- **Pendiente de la empresa (D5):** unidad de Maní (6.000 kW o 6 MWp) y qué proyectos suman potencia. ECO SUN (3.500 kW) está culminado, pero fue un diseño. **No mostrar la suma al público sin aprobación.**
 - **Fase 1 (aprobada):** ingreso en `/acceso`, panel en `/admin` (usuarios, auditoría y cuenta propia), API `/api/v1` y límites de los formularios en la base. Falta probar Neon y los correos reales.
 - **Reglas del código:**
   - Cada servicio de `lib/server/` empieza con `authorize`. Los cambios de usuarios toman antes `lockUserManagement` y la auditoría se guarda en la misma transacción.
@@ -160,6 +161,8 @@ docs/brief.md
   - Las rutas nuevas de Better Auth quedan cerradas hasta agregarlas a `allowedAuthRoutes`. Revise el código de Better Auth antes de actualizarlo.
   - Las páginas privadas llevan `export const instant = false` y `requirePage`. El layout no las protege.
   - En la API, `await connection()` va fuera del `try`: si se captura la señal de Next, queda guardado un error como respuesta fija.
+  - No quite `await getProjects()` de `ProjectPage` ni el `Suspense` de `NavLinks`. Sin ellos, en la versión compilada se puede ver un proyecto oculto o fallar todas las fichas con error 500. Las pruebas y el servidor de desarrollo no lo detectan (ver "Caché de las rutas con `[slug]`" en la guía técnica).
+  - En el panel, llame a las Server Actions con `runAction` y nunca reemplace lo que la persona escribió.
 - **Pruebas:** `npm test` usa un PostgreSQL temporal. Debe pasar antes de cerrar cada fase.
 - **Base local:** `npm run db:local` (déjelo abierto). En desarrollo, los correos de acceso quedan en `.local/correos`.
 - **Arquitectura:** mismo proyecto de Next.js, Neon PostgreSQL con Drizzle, Better Auth, Vercel Blob (público y privado) y API REST solo donde haga falta.

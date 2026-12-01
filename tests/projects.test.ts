@@ -9,6 +9,7 @@ import type { Actor } from "@/lib/server/access";
 import { getEntry, moveEntry, publishEntry, saveDraft, setEntryHidden, submitForReview } from "@/lib/server/content";
 import { closeDb, getDb } from "@/lib/server/db";
 import { importProjects } from "@/lib/server/import-projects";
+import { getProjectPreview, getProjectReport } from "@/lib/server/project-admin";
 import { findProjectRedirect, getProjects, readPublishedProjects } from "@/lib/server/public-projects";
 
 import { signedIn } from "./helpers";
@@ -16,8 +17,10 @@ import { signedIn } from "./helpers";
 vi.mock("next/cache", () => ({ cacheLife: () => {}, cacheTag: () => {} }));
 
 let actor: Actor;
+let client: Actor;
 beforeAll(async () => {
   actor = (await signedIn(["editor", "publicador"])).actor;
+  client = (await signedIn(["cliente"])).actor;
 });
 afterAll(closeDb);
 
@@ -125,5 +128,60 @@ describe("indicadores y potencia", () => {
     expect(formatPowerMega({ power: 990, powerUnit: "kW" })).toBeNull();
     // Valores que existen en todos los objetos de JavaScript.
     expect(isProjectKind("toString")).toBe(false);
+  });
+});
+
+describe("panel de proyectos", () => {
+  const photo = async () =>
+    (await getDb().select({ id: mediaAsset.id, url: mediaAsset.url }).from(mediaAsset).where(eq(mediaAsset.kind, "imagen")))[0];
+
+  it("la vista previa muestra el borrador y no cambia lo publicado", async () => {
+    const id = await idOf("gd1-tauramena");
+    const before = await getEntry(actor, "proyecto", id);
+    const { id: assetId, url } = await photo();
+    const { revisionId } = await saveDraft(actor, "proyecto", id, before.revisionId, {
+      ...before.data,
+      power: null,
+      gallery: [{ assetId, alt: "Foto del borrador" }],
+      video: { source: "youtube", url: "https://", title: "", caption: "" },
+    });
+
+    const preview = await getProjectPreview(actor, id, revisionId);
+    expect(preview).toMatchObject({ number: before.revisionNumber + 1, missingPower: true });
+    expect(preview.project.gallery).toMatchObject([{ src: url, alt: "Foto del borrador" }]);
+    // Un enlace incompleto no rompe la vista previa.
+    expect(preview.project.video).toBeNull();
+
+    const visible = (await readPublishedProjects(getDb())).find((project) => project.slug === "gd1-tauramena");
+    expect(visible?.gallery).not.toEqual(preview.project.gallery);
+    expect(visible?.power).toBe(990);
+  });
+
+  it("no mezcla las versiones de dos proyectos ni acepta otros identificadores", async () => {
+    const [one, two] = [await idOf("gd1-tauramena"), await idOf("rio-de-piedras")];
+    const { revisionId } = await getEntry(actor, "proyecto", two);
+    await expect(getProjectPreview(actor, one, revisionId)).rejects.toMatchObject({ code: "no_encontrado" });
+    await expect(getProjectPreview(actor, "../x", revisionId)).rejects.toMatchObject({ code: "no_encontrado" });
+  });
+
+  it("la vista previa y los indicadores exigen el permiso", async () => {
+    const id = await idOf("rio-de-piedras");
+    const { revisionId } = await getEntry(actor, "proyecto", id);
+    await expect(getProjectPreview(client, id, revisionId)).rejects.toMatchObject({ code: "sin_permiso" });
+    await expect(getProjectReport(client)).rejects.toMatchObject({ code: "sin_permiso" });
+  });
+
+  it("los indicadores no cuentan los proyectos ocultos", async () => {
+    const id = await idOf("rio-de-piedras");
+    const before = await getProjectReport(actor);
+    await setEntryHidden(actor, "proyecto", id, true);
+    const after = await getProjectReport(actor);
+    await setEntryHidden(actor, "proyecto", id, false);
+
+    expect(after.indicators.total).toBe(before.indicators.total - 1);
+    expect(after.completed.map((project) => project.slug)).not.toContain("rio-de-piedras");
+    expect(before.indicators.completedPower.kWp - after.indicators.completedPower.kWp).toBeCloseTo(5.68);
+    expect(after.indicators.completedPower.kW).toBe(before.indicators.completedPower.kW);
+    expect(await getProjectReport(actor)).toEqual(before);
   });
 });
