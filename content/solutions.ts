@@ -1,7 +1,7 @@
 // Líneas de servicio. Fuente: brochure 2026 y sitio anterior (docs/brief.md §4).
 // Los "incluye" salen del alcance real de los proyectos del portafolio.
 
-import type { ProjectKind } from "./projects";
+import type { ProjectKind } from "@/lib/projects";
 
 export type SolutionLine = {
   id: string;

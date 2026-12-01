@@ -5,16 +5,20 @@ import { ArrowUpRightIcon } from "lucide-react";
 import { CountUp } from "@/components/motion/count-up";
 import { Container } from "@/components/primitives/container";
 import { img } from "@/content/media";
-import { getProject, projects } from "@/content/projects";
+import { formatPower, projectIndicators, statusLabel } from "@/lib/projects";
+import { getProjects } from "@/lib/server/public-projects";
 import { cn } from "@/lib/utils";
 
 /**
  * Impacto en formato bento: fotos reales + cifras del portafolio.
- * Todas las cifras salen de content/projects.ts (brochure).
+ * El total, los estados y las potencias se actualizan con los proyectos publicados.
+ * La suma de potencias no se muestra: falta que la empresa apruebe la regla (plan, D5).
  */
-export function HomeImpact() {
-  const tauramena = getProject("gd1-tauramena");
-  const mani = getProject("gd-bess-mani");
+export async function HomeImpact() {
+  const projects = await getProjects();
+  const { total } = projectIndicators(projects);
+  const tauramena = projects.find((project) => project.slug === "gd1-tauramena");
+  const mani = projects.find((project) => project.slug === "gd-bess-mani");
   const park = img("tauramena-filas");
   const render = img("mani-completo");
   const rural = img("obra-rural");
@@ -33,8 +37,8 @@ export function HomeImpact() {
         </div>
 
         <div className="mt-12 grid auto-rows-[minmax(13rem,auto)] gap-4 md:grid-cols-6 lg:mt-16 lg:grid-cols-12">
-          {/* Foto grande: GD1 Tauramena */}
-          <Tile className="group md:col-span-6 lg:col-span-7 lg:row-span-2" href="/proyectos/gd1-tauramena">
+          {/* Foto grande: GD1 Tauramena. Si no está publicado, no aparece. */}
+          {tauramena && <Tile className="group md:col-span-6 lg:col-span-7 lg:row-span-2" href="/proyectos/gd1-tauramena">
             <Image
               src={park.src}
               alt={park.alt}
@@ -46,24 +50,24 @@ export function HomeImpact() {
             />
             <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/30 to-transparent" />
             <div className="relative mt-auto p-7 sm:p-9">
-              <p className="text-sm text-white/70">Generador distribuido · Culminado</p>
+              <p className="text-sm text-white/70">Generador distribuido · {statusLabel[tauramena.status]}</p>
               <p className="mt-2 flex items-baseline gap-2">
                 <CountUp
-                  value={tauramena?.powerKw ?? 990}
+                  value={tauramena.power}
                   className="font-heading text-[clamp(3.5rem,2rem+5vw,6.5rem)] leading-none font-extrabold tracking-[-0.04em] text-sun-500 [font-stretch:115%]"
                 />
-                <span className="font-mono text-xl text-white/80">kW</span>
+                <span className="font-mono text-xl text-white/80">{formatPower(tauramena).unit}</span>
               </p>
-              <p className="mt-3 font-heading text-2xl font-bold">GD1 Tauramena</p>
+              <p className="mt-3 font-heading text-2xl font-bold">{tauramena.name}</p>
             </div>
-          </Tile>
+          </Tile>}
 
           {/* Portafolio */}
           <Tile className="justify-between bg-sun-500 p-7 text-navy-950 md:col-span-3 lg:col-span-5">
             <p className="text-sm font-semibold">Proyectos en el portafolio</p>
             <div className="flex items-end justify-between gap-4">
               <CountUp
-                value={projects.length}
+                value={total}
                 className="font-heading text-[clamp(4rem,2.5rem+5vw,7rem)] leading-none font-extrabold tracking-[-0.04em] [font-stretch:115%]"
               />
               <p className="max-w-[14rem] pb-2 text-sm leading-snug font-medium">
@@ -72,8 +76,8 @@ export function HomeImpact() {
             </div>
           </Tile>
 
-          {/* Maní: render */}
-          <Tile className="group md:col-span-3 lg:col-span-5" href="/proyectos/gd-bess-mani">
+          {/* Maní: render. La unidad MWp está por confirmar: su ficha dice kW (plan, D5). */}
+          {mani && <Tile className="group md:col-span-3 lg:col-span-5" href="/proyectos/gd-bess-mani">
             <Image
               src={render.src}
               alt={render.alt}
@@ -85,16 +89,16 @@ export function HomeImpact() {
             />
             <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-950/95 to-navy-950/10" />
             <div className="relative mt-auto p-7">
-              <p className="text-sm text-white/70">GD + BESS Maní · En desarrollo</p>
+              <p className="text-sm text-white/70">{mani.name} · {statusLabel[mani.status]}</p>
               <p className="mt-1 flex items-baseline gap-2">
                 <CountUp
-                  value={(mani?.powerKw ?? 6000) / 1000}
+                  value={mani.power / 1000}
                   className="font-heading text-6xl leading-none font-extrabold tracking-[-0.04em] text-white [font-stretch:115%]"
                 />
                 <span className="font-mono text-lg text-sun-500">MWp</span>
               </p>
             </div>
-          </Tile>
+          </Tile>}
 
           {/* Vida útil (dato de la empresa, diciembre de 2026) */}
           <Tile className="justify-between border border-white/10 bg-navy-900 p-7 md:col-span-2 lg:col-span-4">

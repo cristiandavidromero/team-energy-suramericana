@@ -10,9 +10,9 @@ import { BillsTable } from "@/components/results/bills-table";
 import { ExampleNotice } from "@/components/content/example-notice";
 import { ResultMetrics } from "@/components/results/result-metrics";
 import { resultsPage } from "@/content/results";
-import { getProject } from "@/content/projects";
 import { formatReviewed } from "@/lib/content-files";
 import { getResults, type Result } from "@/lib/results";
+import { getProject } from "@/lib/server/public-projects";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/resultados" },
@@ -64,8 +64,8 @@ export default function ResultsPage() {
   );
 }
 
-function ResultCase({ result }: { result: Result }) {
-  const project = result.proyecto ? getProject(result.proyecto) : undefined;
+async function ResultCase({ result }: { result: Result }) {
+  const project = result.proyecto ? await getProject(result.proyecto) : undefined;
   const pairs = result.comparaciones.length;
 
   return (

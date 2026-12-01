@@ -1,6 +1,7 @@
 import Link from "next/link";
 
-import { formatPower, projects, statusLabel } from "@/content/projects";
+import { formatPower, statusLabel } from "@/lib/projects";
+import { getProjects } from "@/lib/server/public-projects";
 import { cn } from "@/lib/utils";
 
 const dot: Record<string, string> = {
@@ -13,8 +14,8 @@ const dot: Record<string, string> = {
  * Cinta de proyectos en movimiento continuo (estilo tablero de planta).
  * Se pausa al pasar el mouse o con foco; sin movimiento con reduced motion.
  */
-export function ProjectTicker({ className }: { className?: string }) {
-  const items = projects.map((p) => {
+export async function ProjectTicker({ className }: { className?: string }) {
+  const items = (await getProjects()).map((p) => {
     const power = formatPower(p);
     return { ...p, power: `${power.value} ${power.unit}` };
   });

@@ -1,14 +1,15 @@
 import type { MetadataRoute } from "next";
 
-import { projects } from "@/content/projects";
 import { getChapters } from "@/lib/academia";
 import { getProducts } from "@/lib/catalog";
 import { getCourses } from "@/lib/courses";
 import { getResults } from "@/lib/results";
 import { getVideos } from "@/lib/videos";
+import { getProjects } from "@/lib/server/public-projects";
 import { siteUrl } from "@/lib/site-url";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const projects = await getProjects();
   // El ejemplo de desarrollo no cuenta: la página solo existe con casos reales.
   const hasResults = getResults().some((result) => !result.example);
   const pages = [

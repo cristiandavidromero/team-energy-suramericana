@@ -1,14 +1,7 @@
 import Link from "next/link";
 
-import {
-  kindLabel,
-  projectKinds,
-  projectStatuses,
-  projects,
-  statusLabel,
-  type ProjectKind,
-  type ProjectStatus,
-} from "@/content/projects";
+import { projectKinds, projectStatuses } from "@/lib/cms/project-data";
+import { kindLabel, statusLabel, type Project, type ProjectKind, type ProjectStatus } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
 export type ProjectFilterState = {
@@ -25,7 +18,7 @@ function hrefFor(next: ProjectFilterState) {
 }
 
 /** Filtros como enlaces: el estado vive en la URL y se puede compartir. */
-export function ProjectFilters({ filters }: { filters: ProjectFilterState }) {
+export function ProjectFilters({ projects, filters }: { projects: Project[]; filters: ProjectFilterState }) {
   const groups = [
     {
       label: "Estado",

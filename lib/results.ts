@@ -2,8 +2,6 @@ import path from "node:path";
 
 import { z } from "zod";
 
-import { getProject } from "@/content/projects";
-
 import { assertPublicFile, baseFields, cachedInProduction, readContentFile, readContentFolder } from "./content-files";
 
 // Comparaciones de facturas de content/resultados/*.md. Guía de edición: content/resultados/_LEEME.md
@@ -41,10 +39,10 @@ const resultSchema = z
   .strictObject({
     ...baseFields,
     titulo: text,
-    /** Ficha del proyecto en content/projects.ts. */
+    /** Dirección de un proyecto. Solo se enlaza si está publicado. */
     proyecto: z
       .string()
-      .refine((slug) => getProject(slug) !== undefined, "no existe un proyecto con ese nombre")
+      .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "use la dirección del proyecto, por ejemplo hotel-villamizar")
       .optional(),
     autorizacion_cliente: z.boolean(),
     /** Día en que el sistema empezó a operar. */

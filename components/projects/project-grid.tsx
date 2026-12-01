@@ -1,7 +1,6 @@
 import Link from "next/link";
 
-import { projectCover } from "@/content/media";
-import type { Project } from "@/content/projects";
+import type { Project } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
 import { ProjectPlate } from "./project-plate";
@@ -36,7 +35,7 @@ export function ProjectGrid({ projects, className, headingLevel = "h2" }: Projec
             project={project}
             linked
             headingLevel={headingLevel}
-            cover={projectCover(project.slug)}
+            cover={project.gallery[0]}
             className="w-full"
           />
         </li>

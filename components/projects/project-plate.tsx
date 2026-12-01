@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { formatPower, formatPowerMw, kindLabel, statusLabel, type Project } from "@/content/projects";
+import { formatPower, formatPowerMega, kindLabel, statusLabel, type Project } from "@/lib/projects";
 import { Rivets } from "@/components/primitives/rivets";
 import { cn } from "@/lib/utils";
 
@@ -36,7 +36,7 @@ export function ProjectPlate({
   cover,
 }: ProjectPlateProps) {
   const power = formatPower(project);
-  const mw = formatPowerMw(project.powerKw);
+  const mw = formatPowerMega(project);
   const kind = project.kinds.at(0);
 
   return (

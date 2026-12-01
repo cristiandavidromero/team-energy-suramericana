@@ -30,7 +30,7 @@ type Entry = typeof contentEntry.$inferSelect;
 type Revision = typeof contentRevision.$inferSelect;
 
 /** Número fijo que identifica este bloqueo en PostgreSQL (ver user-lock.ts). */
-const CONTENT_LOCK = 730_002;
+export const CONTENT_LOCK = 730_002;
 
 const notFound = () => new ServiceError("no_encontrado", "El contenido no existe.");
 const changed = () =>
@@ -238,7 +238,7 @@ type NewRevision<K extends ContentType> = {
   assetIds: string[];
 };
 
-async function insertRevision<K extends ContentType>(tx: Executor, input: NewRevision<K>) {
+export async function insertRevision<K extends ContentType>(tx: Executor, input: NewRevision<K>) {
   const { type, entryId, data, authorId, restoredFrom, assetIds } = input;
   const [last] = await tx
     .select({ number: max(contentRevision.number) })

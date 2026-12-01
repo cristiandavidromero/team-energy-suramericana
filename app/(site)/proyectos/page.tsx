@@ -6,11 +6,12 @@ import { PageHeader } from "@/components/primitives/page-header";
 import { Container } from "@/components/primitives/container";
 import { ProjectFilters, type ProjectFilterState } from "@/components/projects/project-filters";
 import { ProjectGrid } from "@/components/projects/project-grid";
-import { isProjectKind, isProjectStatus, projects } from "@/content/projects";
 import { buttonVariants } from "@/components/ui/button";
 import { projectsIntro } from "@/content/home";
 import { resultsPage } from "@/content/results";
+import { isProjectKind, isProjectStatus, type Project } from "@/lib/projects";
 import { getResults } from "@/lib/results";
+import { getProjects } from "@/lib/server/public-projects";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/proyectos" },
@@ -19,7 +20,9 @@ export const metadata: Metadata = {
     "Portafolio de proyectos solares fotovoltaicos de TEAM ENERGY SURAMÉRICA: generación distribuida, sistemas on grid, híbridos y diseño de ingeniería.",
 };
 
-export default function ProjectsPage({ searchParams }: PageProps<"/proyectos">) {
+export default async function ProjectsPage({ searchParams }: PageProps<"/proyectos">) {
+  const projects = await getProjects();
+
   return (
     <>
       <PageHeader
@@ -36,8 +39,8 @@ export default function ProjectsPage({ searchParams }: PageProps<"/proyectos">) 
       <section aria-label="Portafolio" className="bg-paper py-14 sm:py-20">
         <Container size="wide">
           {/* El shell estático muestra todo el portafolio; el filtro llega con la URL. */}
-          <Suspense fallback={<FilteredProjects filters={{}} />}>
-            <FilteredProjectsFromUrl searchParams={searchParams} />
+          <Suspense fallback={<FilteredProjects projects={projects} filters={{}} />}>
+            <FilteredProjectsFromUrl projects={projects} searchParams={searchParams} />
           </Suspense>
         </Container>
       </section>
@@ -47,8 +50,10 @@ export default function ProjectsPage({ searchParams }: PageProps<"/proyectos">) 
 }
 
 async function FilteredProjectsFromUrl({
+  projects,
   searchParams,
 }: {
+  projects: Project[];
   searchParams: PageProps<"/proyectos">["searchParams"];
 }) {
   const params = await searchParams;
@@ -56,17 +61,17 @@ async function FilteredProjectsFromUrl({
     estado: isProjectStatus(params.estado) ? params.estado : undefined,
     tipo: isProjectKind(params.tipo) ? params.tipo : undefined,
   };
-  return <FilteredProjects filters={filters} />;
+  return <FilteredProjects projects={projects} filters={filters} />;
 }
 
-function FilteredProjects({ filters }: { filters: ProjectFilterState }) {
+function FilteredProjects({ projects, filters }: { projects: Project[]; filters: ProjectFilterState }) {
   const list = projects.filter(
     (p) => (!filters.estado || p.status === filters.estado) && (!filters.tipo || p.kinds.includes(filters.tipo)),
   );
 
   return (
     <>
-      <ProjectFilters filters={filters} />
+      <ProjectFilters projects={projects} filters={filters} />
       <p className="mt-8 text-sm text-muted-foreground" role="status">
         {list.length === projects.length
           ? `${list.length} proyectos`

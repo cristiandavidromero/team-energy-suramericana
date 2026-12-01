@@ -8,8 +8,9 @@ import { Section, SectionHeader } from "@/components/primitives/section";
 import { ProcessTimeline } from "@/components/sections/process-timeline";
 import { process } from "@/content/home";
 import { audienceImages, img } from "@/content/media";
-import { formatPower, projects } from "@/content/projects";
 import { audiences, solutionLines, solutionsPage } from "@/content/solutions";
+import { formatPower } from "@/lib/projects";
+import { getProjects } from "@/lib/server/public-projects";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/soluciones" },
@@ -18,7 +19,9 @@ export const metadata: Metadata = {
     "Ingeniería fotovoltaica, suministro e instalación, legalización, mantenimiento, almacenamiento BESS y parques solares para empresas, fincas e industrias.",
 };
 
-export default function SolutionsPage() {
+export default async function SolutionsPage() {
+  const projects = await getProjects();
+
   return (
     <>
       <PageHeader

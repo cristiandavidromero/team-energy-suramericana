@@ -4,11 +4,11 @@ import { Section, SectionHeader } from "@/components/primitives/section";
 import { ProjectPlate } from "@/components/projects/project-plate";
 import { buttonVariants } from "@/components/ui/button";
 import { projectsIntro } from "@/content/home";
-import { projectCover } from "@/content/media";
-import { featuredProjects, projects } from "@/content/projects";
+import { getProjects } from "@/lib/server/public-projects";
 
-export function HomeProjects() {
-  const [lead, ...rest] = featuredProjects;
+export async function HomeProjects() {
+  const projects = await getProjects();
+  const [lead, ...rest] = projects.filter((project) => project.featured);
 
   return (
     <Section tone="navy" aria-labelledby="proyectos">
@@ -30,12 +30,12 @@ export function HomeProjects() {
             project={lead}
             size="lg"
             linked
-            cover={projectCover(lead.slug)}
+            cover={lead.gallery[0]}
             className="md:col-span-2 lg:col-span-3"
           />
         )}
         {rest.map((project) => (
-          <ProjectPlate key={project.slug} project={project} linked cover={projectCover(project.slug)} />
+          <ProjectPlate key={project.slug} project={project} linked cover={project.gallery[0]} />
         ))}
       </div>
     </Section>
