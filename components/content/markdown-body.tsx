@@ -4,7 +4,7 @@ import Markdown, { defaultUrlTransform, type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { Diagram } from "@/components/academia/diagrams";
-import { DIAGRAM_PREFIX, diagramNames, headingId, isDiagram } from "@/lib/cms/markdown";
+import { DIAGRAM_PREFIX, diagramNames, headingId, isDiagram, PHOTO_PREFIX } from "@/lib/cms/markdown";
 import { assertPublicFile } from "@/lib/content-files";
 import { usesCms } from "@/lib/server/site-content";
 import { youtubeId } from "@/lib/youtube";
@@ -46,11 +46,17 @@ function Media({ src, alt }: { src: string; alt: string }) {
     return <YouTubeEmbed id={videoId} title={alt} className="my-10" />;
   }
 
-  // Las fotos que se suben al CMS están en /medios/.
-  if (!src.startsWith("/media/") && !(usesCms() && src.startsWith("/medios/"))) {
+  // Foto de la biblioteca: `resolveMarkdown` ya comprobó que existe.
+  if (src.startsWith(PHOTO_PREFIX)) return <Photo src={src.slice(PHOTO_PREFIX.length)} alt={alt} />;
+
+  if (!src.startsWith("/media/")) {
     return invalid(`"${src}" no es válido. Use una foto de /media/, un video de YouTube o un diagrama.`);
   }
   if (!usesCms()) assertPublicFile(src);
+  return <Photo src={src} alt={alt} />;
+}
+
+function Photo({ src, alt }: { src: string; alt: string }) {
   return (
     <Image
       src={src}
@@ -126,7 +132,9 @@ export function MarkdownBody({ markdown }: { markdown: string }) {
       <Markdown
         remarkPlugins={[remarkGfm]}
         components={components}
-        urlTransform={(url) => (url.startsWith(DIAGRAM_PREFIX) ? url : defaultUrlTransform(url))}
+        urlTransform={(url) => 
+          url.startsWith(DIAGRAM_PREFIX) || url.startsWith(PHOTO_PREFIX) ? url : defaultUrlTransform(url)
+        }
       >
         {markdown}
       </Markdown>

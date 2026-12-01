@@ -31,15 +31,18 @@ type MarkdownInputProps = {
 export function MarkdownInput({ id, label, value, maxLength, onChange, context }: MarkdownInputProps) {
   const [panel, setPanel] = useState<Panel>();
   const [video, setVideo] = useState({ url: "", alt: "" });
-  // Lugar del cursor. Si no se ha usado el texto, lo nuevo va al final.
-  const cursor = useRef<number | undefined>(undefined);
+  // Si todavía no se ha usado el texto, lo nuevo va al final.
+  const used = useRef(false);
   const issues = value ? markdownIssues(value) : [];
   const validVideo = youtubeId(video.url) !== undefined && video.alt.trim() !== "";
 
   /** Agrega una línea aparte, sin cortar el párrafo donde está el cursor. */
   function insert(block: string) {
+    // El cuadro de texto recuerda el lugar del cursor aunque pierda el foco.
+    const box = document.getElementById(id);
+    const cursor = used.current && box instanceof HTMLTextAreaElement ? box.selectionEnd : undefined;
     onChange((text) => {
-      const at = Math.min(cursor.current ?? text.length, text.length);
+      const at = Math.min(cursor ?? text.length, text.length);
       const lineEnd = text.indexOf("\n", at);
       const end = lineEnd === -1 ? text.length : lineEnd;
       const before = text.slice(0, end).trimEnd();
@@ -65,10 +68,8 @@ export function MarkdownInput({ id, label, value, maxLength, onChange, context }
   return (
     <div
       className="flex flex-col gap-4"
-      onSelect={(event) => {
-        if (event.target instanceof HTMLTextAreaElement && event.target.id === id) {
-          cursor.current = event.target.selectionEnd;
-        }
+      onFocus={(event) => {
+        if (event.target.id === id) used.current = true;
       }}
     >
       <TextInput

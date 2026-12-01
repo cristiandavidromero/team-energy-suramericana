@@ -145,6 +145,10 @@ const MISSING: Partial<Record<Field["kind"], string>> = {
   clip: "elija un video",
 };
 
+/** "Cargo: escriba el texto" → "Persona 2, Cargo: escriba el texto". */
+const inside = (place: string, issues: FieldIssue[]) =>
+  issues.map((issue) => ({ ...issue, message: `${place}, ${issue.message}` }));
+
 function fieldIssues(field: Field, value: unknown, path: Path): FieldIssue[] {
   const required = !("optional" in field && field.optional);
   switch (field.kind) {
@@ -166,13 +170,18 @@ function fieldIssues(field: Field, value: unknown, path: Path): FieldIssue[] {
           ? [{ path, message: `${field.label}: agregue al menos ${min === 1 ? "un elemento" : `${min} elementos`}` }]
           : [];
       items.forEach((item, index) => {
-        if (field.kind === "list") issues.push(...findIssues(field.fields, item as AnyValues, [...path, index]));
+        if (field.kind === "list") {
+          const found = findIssues(field.fields, item as AnyValues, [...path, index]);
+          issues.push(...inside(`${field.item} ${index + 1}`, found));
+        }
         else if (!item) issues.push({ path: [...path, index], message: `${field.item} ${index + 1}: escriba el texto o quítelo` });
       });
       return issues;
     }
     case "group":
-      return !required && isEmpty(field, value) ? [] : findIssues(field.fields, value as AnyValues, path);
+      return !required && isEmpty(field, value)
+        ? []
+        : inside(field.label, findIssues(field.fields, value as AnyValues, path));
     case "photo": {
       if (value && !(value as PhotoRef).alt) {
         return [{ path, message: `${field.label}: describa la foto para quienes usan lector de pantalla` }];

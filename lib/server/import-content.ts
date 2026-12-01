@@ -257,8 +257,12 @@ async function hasEntries(tx: Executor, type: ContentType) {
   return row !== undefined;
 }
 
-/** Los campos opcionales que faltan y los que están en `undefined` son lo mismo. */
-const plain = (value: unknown): unknown => JSON.parse(JSON.stringify(value ?? null));
+/**
+ * Para comparar: los campos opcionales que faltan y los que están en
+ * `undefined` son lo mismo, y las fotos del texto se comparan sin su marca.
+ */
+const plain = (value: unknown): unknown =>
+  JSON.parse(JSON.stringify(value ?? null).replaceAll(`](${PHOTO_PREFIX}/`, "](/"));
 
 function assertSame(label: string, actual: unknown, expected: unknown) {
   if (!isDeepStrictEqual(plain(actual), plain(expected))) {

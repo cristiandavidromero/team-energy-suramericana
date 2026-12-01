@@ -44,12 +44,16 @@ export function markdownPhotoIds(body: string): string[] {
   return [...new Set(ids)];
 }
 
-/** Cambia las referencias a fotos por su dirección en el sitio. */
+/**
+ * Agrega la dirección de cada foto de la biblioteca: foto:código pasa a ser
+ * foto:/medios/…. El sitio solo muestra las fotos con esta marca, sin importar
+ * dónde estén guardadas. Las que no existen se quitan.
+ */
 export function resolveMarkdown(body: string, photoUrl: (assetId: string) => string | undefined) {
   return body.replace(IMAGE, (image, alt: string, src: string) => {
     if (!src.startsWith(PHOTO_PREFIX)) return image;
     const url = photoUrl(src.slice(PHOTO_PREFIX.length));
-    return url ? `![${alt}](${url})` : "";
+    return url ? `![${alt}](${PHOTO_PREFIX}${url})` : "";
   });
 }
 

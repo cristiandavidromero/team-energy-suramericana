@@ -12,6 +12,7 @@ import { singleTypes } from "@/lib/cms/type-names";
 import { formatPhone, whatsappUrl } from "@/lib/company";
 import type { Actor } from "@/lib/server/access";
 import {
+  countPending,
   createEntry,
   getEntry,
   listEntries,
@@ -21,8 +22,10 @@ import {
   setEntryHidden,
   submitForReview,
 } from "@/lib/server/content";
+import { getContentPreview } from "@/lib/server/content-preview";
 import { closeDb, getDb } from "@/lib/server/db";
 import { importContent } from "@/lib/server/import-content";
+import { listProjectOptions } from "@/lib/server/project-admin";
 import { currentProject, getChapters, getNews, getProducts, getResults, getTestimonials } from "@/lib/server/site-collections";
 import { findRedirect, getSection, readPublishedEntries } from "@/lib/server/site-content";
 
@@ -35,11 +38,15 @@ const code = (value: string) => expect.objectContaining({ code: value });
 
 let actor: Actor;
 let editor: Actor;
+let publisher: Actor;
+let client: Actor;
 let fromFiles: Record<string, unknown>;
 
 beforeAll(async () => {
   actor = (await signedIn(["editor", "publicador"])).actor;
   editor = (await signedIn(["editor"])).actor;
+  publisher = (await signedIn(["publicador"])).actor;
+  client = (await signedIn(["cliente"])).actor;
   fromFiles = {};
   for (const type of singleTypes) fromFiles[type] = await getSection(type);
   await importContent();
@@ -98,6 +105,33 @@ describe("secciones fijas", () => {
     await expect(setEntryHidden(actor, "empresa", id, true)).rejects.toEqual(code("conflicto"));
     await expect(moveEntry(actor, "empresa", id, "subir")).rejects.toEqual(code("conflicto"));
     expect(await listEntries(actor, "empresa")).toHaveLength(1);
+  });
+
+  it("el editor no publica, el publicador no edita y un cliente no ve nada", async () => {
+    const [{ id }] = await listEntries(editor, "calculadora");
+    const entry = await getEntry(editor, "calculadora", id);
+    const { revisionId } = await saveDraft(editor, "calculadora", id, entry.revisionId, { ...entry.data, tarifa: 950 });
+    await submitForReview(editor, "calculadora", id, revisionId);
+    expect((await countPending(editor)).get("calculadora")).toBe(1);
+    await expect(publishEntry(editor, "calculadora", id, revisionId)).rejects.toEqual(code("sin_permiso"));
+    await expect(saveDraft(publisher, "calculadora", id, revisionId, entry.data)).rejects.toEqual(code("sin_permiso"));
+    for (const read of [
+      () => countPending(client),
+      () => listEntries(client, "calculadora"),
+      () => getEntry(client, "calculadora", id),
+      () => getContentPreview(client, "calculadora", id, revisionId),
+      () => listProjectOptions(client),
+    ]) {
+      await expect(read()).rejects.toEqual(code("sin_permiso"));
+    }
+
+    // Hasta publicarlo, el sitio no cambia. La vista previa tampoco muestra los datos internos.
+    expect((await getSection("calculadora")).tarifa).toBe(900);
+    const preview = await getContentPreview(publisher, "calculadora", id, revisionId);
+    expect(preview.item.data).toMatchObject({ tarifa: 950, fuente: "", fecha_fuente: "", motivo: "" });
+    await publishEntry(publisher, "calculadora", id, revisionId);
+    expect((await getSection("calculadora")).tarifa).toBe(950);
+    expect((await countPending(editor)).get("calculadora")).toBeUndefined();
   });
 
   it("un identificador de otro tipo no sirve", async () => {

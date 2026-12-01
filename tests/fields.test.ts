@@ -74,6 +74,10 @@ describe("campos", () => {
       "fotos.0.foto",
       "fotos.0.peso",
     ]);
+    // Cada mensaje dice en qué elemento está el problema.
+    expect(findIssues(fields, data).map((issue) => issue.message)).toEqual(
+      expect.arrayContaining(["Dato, Unidad: escriba el texto", "Foto 1, Peso: escriba un número"]),
+    );
     // Un grupo opcional puede quedar vacío, y 0 cuenta como un número escrito.
     const complete = { ...emptyValues(fields), nombre: "Hola", puntos: ["uno"], precio: 0 };
     expect(findIssues(fields, complete)).toEqual([]);
@@ -132,7 +136,7 @@ describe("datos para el sitio", () => {
     const data = { ...emptyValues(fields), texto: `![Una](foto:${PHOTO})`, fotos: [{ foto: { assetId: PHOTO, alt: "Una" }, peso: 1 }] };
     const result = toPublic(fields, data, assets);
     expect(result.fotos[0].foto).toEqual({ src: "/medios/a.webp", alt: "Una", ...size });
-    expect(result.texto).toBe("![Una](/medios/a.webp)");
+    expect(result.texto).toBe("![Una](foto:/medios/a.webp)");
     const missing = { ...data, fotos: [{ foto: { assetId: OTHER, alt: "" }, peso: 1 }] };
     expect(() => toPublic(fields, missing, assets)).toThrow(OTHER);
   });
@@ -169,7 +173,7 @@ describe("texto con formato", () => {
     const body = `![Una](foto:${PHOTO})\n\n![Dos](foto:${OTHER})\n\n![Tres](diagrama:tipos)`;
     expect(markdownPhotoIds(body)).toEqual([PHOTO, OTHER]);
     expect(resolveMarkdown(body, (id) => (id === PHOTO ? "/medios/a.webp" : undefined))).toBe(
-      "![Una](/medios/a.webp)\n\n\n\n![Tres](diagrama:tipos)",
+      "![Una](foto:/medios/a.webp)\n\n\n\n![Tres](diagrama:tipos)",
     );
   });
 });
