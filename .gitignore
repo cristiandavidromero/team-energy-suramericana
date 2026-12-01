@@ -44,3 +44,6 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# Base de datos local y correos de prueba
+/.local

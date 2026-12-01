@@ -4,13 +4,29 @@ import { Resend } from "resend";
 import { site } from "@/content/site";
 
 import { rateLimit } from "./rate-limit";
+import { isPlatformConfigured } from "./server/db";
+import { clientIp, consumeLimit } from "./server/limits";
 
 // Código común de los formularios del sitio (contacto y cursos). Solo se usa en el servidor.
 
-/** Máximo 5 envíos cada 10 minutos por IP y por formulario. */
+const FORM_LIMIT = 5;
+const FORM_WINDOW = 10 * 60 * 1000;
+
+/**
+ * Máximo 5 envíos cada 10 minutos por IP y por formulario. El conteo está en la
+ * base, así que es el mismo en todos los servidores. Si la base no está
+ * configurada o falla, se usa la memoria de este servidor para no perder solicitudes.
+ */
 export async function withinFormLimit(form: string) {
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  return rateLimit(`${form}:${ip}`, 5, 10 * 60 * 1000).ok;
+  const key = `formulario:${form}:${clientIp(await headers())}`;
+  if (isPlatformConfigured()) {
+    try {
+      return await consumeLimit(key, FORM_LIMIT, FORM_WINDOW);
+    } catch (error) {
+      console.error("[formularios] No se pudo usar el límite de la base:", error);
+    }
+  }
+  return rateLimit(key, FORM_LIMIT, FORM_WINDOW).ok;
 }
 
 /** Archivo adjunto; `content` va en base64. */

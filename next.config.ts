@@ -16,6 +16,20 @@ const nextConfig: NextConfig = {
       bodySizeLimit: 4_300_000,
     },
   },
+  async headers() {
+    const security = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "same-origin" },
+      { key: "X-Frame-Options", value: "DENY" },
+      { key: "X-Robots-Tag", value: "noindex, nofollow" },
+      {
+        key: "Content-Security-Policy",
+        value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+      },
+    ];
+    // Páginas privadas y API: no se pueden mostrar dentro de otro sitio ni aparecer en buscadores.
+    return ["/admin/:path*", "/acceso/:path*", "/api/:path*"].map((source) => ({ source, headers: security }));
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -148,10 +148,20 @@ docs/brief.md
 - **Nunca stock.** Un proyecto sin fotos no muestra galería.
 - **Fotos por proyecto:** la prueba de cada asignación está en `docs/fotos-proyectos.md`. No asignar fotos sin prueba (brochure, GPS, letrero o confirmación de la empresa). Las imágenes sacadas del brochure están en `assets/brochure/` y se declaran en el manifiesto con `local: true`.
 
-## Plataforma: CMS, portal de clientes y referidos (en planeación)
+## Plataforma: CMS, portal de clientes y referidos (fase 1 en revisión)
 
-- **Plan:** `docs/plan-plataforma.md`. Está **por aprobar**; no empezar una fase sin la aprobación del usuario.
-- **Propuesta:** mismo proyecto de Next.js, Neon PostgreSQL con Drizzle, Better Auth, Vercel Blob (público y privado) y API REST solo donde haga falta.
+- **Plan:** `docs/plan-plataforma.md`, aprobado el 1 de diciembre de 2026. **Cada fase necesita la aprobación del usuario antes de empezar la siguiente.**
+- **Guía técnica:** `docs/base-de-datos.md`. Léala antes de cambiar la base, el acceso o los permisos.
+- **Fase 1 (lista en local, por aprobar):** ingreso en `/acceso`, panel en `/admin` (usuarios, auditoría y cuenta propia), API `/api/v1` y límites de los formularios en la base. Falta probar Neon y los correos reales.
+- **Reglas del código:**
+  - Cada servicio de `lib/server/` empieza con `authorize`. Los cambios de usuarios toman antes `lockUserManagement` y la auditoría se guarda en la misma transacción.
+  - Una tabla nueva necesita permisos en otra migración y en las pruebas. Nunca cambie una migración ya aplicada.
+  - Las rutas nuevas de Better Auth quedan cerradas hasta agregarlas a `allowedAuthRoutes`. Revise el código de Better Auth antes de actualizarlo.
+  - Las páginas privadas llevan `export const instant = false` y `requirePage`. El layout no las protege.
+  - En la API, `await connection()` va fuera del `try`: si se captura la señal de Next, queda guardado un error como respuesta fija.
+- **Pruebas:** `npm test` usa un PostgreSQL temporal. Debe pasar antes de cerrar cada fase.
+- **Base local:** `npm run db:local` (déjelo abierto). En desarrollo, los correos de acceso quedan en `.local/correos`.
+- **Arquitectura:** mismo proyecto de Next.js, Neon PostgreSQL con Drizzle, Better Auth, Vercel Blob (público y privado) y API REST solo donde haga falta.
 - **Mientras tanto:** el contenido se sigue editando en los archivos de texto. Cada sección cambia al CMS cuando termina su migración.
 - **Reglas fijas:** nunca usar datos reales fuera de producción ni en el repositorio público; no activar referidos sin condiciones aprobadas; no tocar el DNS de teamenergysuramerica.com sin autorización expresa.
 
@@ -364,4 +374,8 @@ npx vercel env add RESEND_API_KEY production   # agrega una variable (luego rede
 npm run dev     # desarrollo
 npm run build   # compilación de producción (debe pasar antes de cerrar hito)
 npm run lint
+npm test             # seguridad de la plataforma (PostgreSQL temporal)
+npm run db:local     # base local de desarrollo
+npm run db:generate  # migración a partir de db/schema.ts
+npm run db:migrate   # aplica las migraciones
 ```

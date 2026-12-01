@@ -4,3 +4,5 @@ docs
 assets
 .claude
 *.log
+.local
+tests

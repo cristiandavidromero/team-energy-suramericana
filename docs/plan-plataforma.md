@@ -3,7 +3,7 @@
 Administrador de contenidos (CMS), portal de clientes **Mi Team Energy** y programa de referidos.
 
 - **Fecha:** 1 de diciembre de 2026
-- **Estado:** propuesta para aprobar. No se ha programado nada ni se han creado cuentas o servicios.
+- **Estado:** aprobado el 1 de diciembre de 2026. La fase 0 está lista, excepto hacer privado el repositorio (D3, recomendado). **La fase 1 está lista en local y espera la aprobación del usuario.** Todavía usa una base local en lugar de Neon (D4). No se han creado cuentas ni contratado servicios.
 - **Documento interno:** no subir al repositorio público de GitHub.
 
 ## 1. Resumen
@@ -349,10 +349,10 @@ Se usarán datos ficticios y servicios de correo simulados. Las pruebas reales e
 
 | N.º | Decisión | Recomendación | Antes de |
 | --- | --- | --- | --- |
-| D1 | Aprobar el plan y el orden | Aprobar la fase 1 primero | Fase 1 |
+| D1 | Aprobar el plan y el orden | **Aprobado** el 1 de diciembre de 2026 | Fase 1 |
 | D2 | ¿Falta la funcionalidad 6? | Confirmar; no frena la base segura | Fase 2 |
 | D3 | Hacer privado el repositorio | Sí, antes de empezar | Fase 1 |
-| D4 | Base de desarrollo | Neon gratis con datos ficticios | Fase 1 |
+| D4 | Base de desarrollo | Neon gratis con datos ficticios. **Mientras tanto:** PostgreSQL 17 local (`embedded-postgres`) | Probar Neon antes de la fase 2 |
 | D5 | Indicadores y potencia de Maní | Separar kW y kWp, y verificar la ficha técnica | Fase 2 |
 | D6 | Personas y permisos del equipo | Mínimo dos administradores; para comisiones, tres personas | Fase 2; comisiones, fase 6 |
 | D7 | Vercel comercial | Pro, a nombre de la empresa; el sitio actual ya lo necesita | Lo antes posible |
