@@ -5,6 +5,12 @@ import { usePathname } from "next/navigation";
 
 type AdminNavProps = { items: { label: string; href: string }[] };
 
+/** "page" es la página actual; "true", una página dentro de esa sección. */
+function current(pathname: string, href: string) {
+  if (pathname === href) return "page";
+  return href !== "/admin" && pathname.startsWith(`${href}/`) ? "true" : undefined;
+}
+
 export function AdminNav({ items }: AdminNavProps) {
   const pathname = usePathname();
 
@@ -15,8 +21,8 @@ export function AdminNav({ items }: AdminNavProps) {
           <li key={item.href} className="shrink-0">
             <Link
               href={item.href}
-              aria-current={pathname === item.href ? "page" : undefined}
-              className="flex min-h-11 items-center rounded-sm px-4 font-medium text-white/75 transition-colors hover:bg-white/8 hover:text-white aria-[current=page]:bg-white/10 aria-[current=page]:text-sun-500"
+              aria-current={current(pathname, item.href)}
+              className="flex min-h-11 items-center rounded-sm px-4 font-medium text-white/75 transition-colors hover:bg-white/8 hover:text-white aria-[current]:bg-white/10 aria-[current]:text-sun-500"
             >
               {item.label}
             </Link>

@@ -28,7 +28,7 @@ const nextConfig: NextConfig = {
       },
     ];
     // Páginas privadas y API: no se pueden mostrar dentro de otro sitio ni aparecer en buscadores.
-    return ["/admin/:path*", "/acceso/:path*", "/api/:path*"].map((source) => ({ source, headers: security }));
+    return ["/admin/:path*", "/acceso/:path*", "/vista-previa/:path*", "/api/:path*"].map((source) => ({ source, headers: security }));
   },
   turbopack: {
     rules: {

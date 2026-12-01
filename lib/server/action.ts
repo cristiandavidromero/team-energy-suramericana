@@ -4,16 +4,17 @@ import { z } from "zod";
 
 import { ServiceError, type ServiceErrorCode } from "./errors";
 
-export type ActionResult = { ok: true } | { ok: false; code: ServiceErrorCode | "error"; message: string };
+export type ActionResult<T = unknown> =
+  | { ok: true; data: T }
+  | { ok: false; code: ServiceErrorCode | "error"; message: string };
 
 /**
  * Convierte los errores esperados en un mensaje para la persona. Los
  * inesperados quedan en los registros y no muestran detalles.
  */
-export async function toActionResult(run: () => Promise<unknown>): Promise<ActionResult> {
+export async function toActionResult<T>(run: () => Promise<T>): Promise<ActionResult<T>> {
   try {
-    await run();
-    return { ok: true };
+    return { ok: true, data: await run() };
   } catch (error) {
     if (error instanceof ServiceError) return { ok: false, code: error.code, message: error.message };
     if (error instanceof z.ZodError) {

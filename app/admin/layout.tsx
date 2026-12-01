@@ -19,6 +19,8 @@ export const metadata: Metadata = {
 
 const sections: { label: string; href: string; permission: Permission }[] = [
   { label: "Inicio", href: "/admin", permission: "panel.entrar" },
+  { label: "Proyectos", href: "/admin/proyectos", permission: "contenido.ver" },
+  { label: "Fotos y videos", href: "/admin/archivos", permission: "contenido.ver" },
   { label: "Usuarios", href: "/admin/usuarios", permission: "usuarios.ver" },
   { label: "Auditoría", href: "/admin/auditoria", permission: "auditoria.ver" },
   { label: "Mi cuenta", href: "/admin/cuenta", permission: "panel.entrar" },
