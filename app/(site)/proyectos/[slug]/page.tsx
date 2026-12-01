@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/proyectos/[slug]"
   const { slug } = await params;
   const project = getProject(slug);
   if (!project) return {};
-  const power = formatPower(project.powerKw);
+  const power = formatPower(project);
   return {
     title: `${project.name}: ${power.value} ${power.unit}`,
     description: project.scope,
@@ -63,7 +63,7 @@ async function ProjectDetail({ params }: { params: PageProps<"/proyectos/[slug]"
   const project = getProject(slug);
   if (!project) notFound();
 
-  const power = formatPower(project.powerKw);
+  const power = formatPower(project);
   const mw = formatPowerMw(project.powerKw);
   const gallery = projectGalleries[project.slug];
   const projectVideo = projectVideos[project.slug];
@@ -76,7 +76,9 @@ async function ProjectDetail({ params }: { params: PageProps<"/proyectos/[slug]"
   const specs = [
     { label: "Potencia", value: `${power.value} ${power.unit}${mw ? ` (${mw.replace(" ", " ")})` : ""}`, mono: true },
     { label: "Estado", value: statusLabel[project.status] },
-    { label: "Tipo", value: kindLabel[project.kind] },
+    ...(project.kinds.length > 0
+      ? [{ label: "Tipo", value: project.kinds.map((kind) => kindLabel[kind]).join(" / ") }]
+      : []),
   ];
 
   return (

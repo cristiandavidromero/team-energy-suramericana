@@ -146,7 +146,7 @@ docs/brief.md
 - Uso en componentes: `img(id)` con `next/image` (`placeholder="blur"`). La galería de proyecto está en `components/media/project-gallery.tsx` y el video del hero en `components/media/hero-video.tsx` (pausa con botón y con `prefers-reduced-motion`).
 - Los videos largos o institucionales van a YouTube o Vimeo (embebidos). Si el peso total crece mucho, se mueven a Vercel Blob.
 - **Nunca stock.** Un proyecto sin fotos no muestra galería.
-- Las fotos de `CEREBROS MARKETING` no se atribuyen a ningún proyecto con nombre.
+- **Fotos por proyecto:** la prueba de cada asignación está en `docs/fotos-proyectos.md`. No asignar fotos sin prueba (brochure, GPS, letrero o confirmación de la empresa). Las imágenes sacadas del brochure están en `assets/brochure/` y se declaran en el manifiesto con `local: true`.
 
 ## Hitos
 

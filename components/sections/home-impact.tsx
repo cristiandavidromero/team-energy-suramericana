@@ -28,7 +28,7 @@ export function HomeImpact() {
             Energía que ya está generando en los Llanos.
           </h2>
           <p className="max-w-md text-lead text-white/65">
-            Del diseño de 6 MWp a la puesta en marcha de 1 MW: ingeniería propia, de Casanare para Colombia.
+            Del diseño de 6 MWp a la puesta en marcha de 990&nbsp;kW: ingeniería propia, de Casanare para Colombia.
           </p>
         </div>
 
@@ -49,7 +49,7 @@ export function HomeImpact() {
               <p className="text-sm text-white/70">Generador distribuido · Culminado</p>
               <p className="mt-2 flex items-baseline gap-2">
                 <CountUp
-                  value={tauramena?.powerKw ?? 1000}
+                  value={tauramena?.powerKw ?? 990}
                   className="font-heading text-[clamp(3.5rem,2rem+5vw,6.5rem)] leading-none font-extrabold tracking-[-0.04em] text-sun-500 [font-stretch:115%]"
                 />
                 <span className="font-mono text-xl text-white/80">kW</span>
@@ -96,15 +96,14 @@ export function HomeImpact() {
             </div>
           </Tile>
 
-          {/* Ahorro a largo plazo */}
+          {/* Vida útil (dato de la empresa, diciembre de 2026) */}
           <Tile className="justify-between border border-white/10 bg-navy-900 p-7 md:col-span-2 lg:col-span-4">
-            <p className="text-sm text-white/65">Ahorro de un sistema solar</p>
+            <p className="text-sm text-white/65">Vida útil mínima de un sistema solar</p>
             <div>
               <p className="flex items-baseline gap-2">
-                <span className="font-heading text-6xl font-extrabold text-sun-500">+</span>
                 <CountUp
-                  value={20}
-                  className="font-heading text-7xl leading-none font-extrabold tracking-[-0.04em] [font-stretch:115%]"
+                  value={25}
+                  className="font-heading text-7xl text-sun-500 leading-none font-extrabold tracking-[-0.04em] [font-stretch:115%]"
                 />
                 <span className="font-heading text-2xl font-bold">años</span>
               </p>

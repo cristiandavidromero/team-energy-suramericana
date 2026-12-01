@@ -47,5 +47,14 @@
   "obra\\cubiertas-urbanas-poster.webp": "{\"src\":\"CEREBROS MARKETING/DJI_0900.MP4\",\"at\":10,\"hdr\":false}",
   "equipo\\presentacion-1080.mp4": "{\"clips\":[{\"src\":\"CEREBROS MARKETING/C3523.MP4\"},{\"src\":\"CEREBROS MARKETING/C3524.MP4\"}],\"height\":1080,\"audio\":true,\"hdr\":true,\"crf\":31}",
   "equipo\\presentacion-720.mp4": "{\"clips\":[{\"src\":\"CEREBROS MARKETING/C3523.MP4\"},{\"src\":\"CEREBROS MARKETING/C3524.MP4\"}],\"height\":720,\"audio\":true,\"hdr\":true,\"crf\":27}",
-  "equipo\\presentacion-poster.webp": "{\"src\":\"CEREBROS MARKETING/C3523.MP4\",\"at\":1.5,\"hdr\":true}"
+  "equipo\\presentacion-poster.webp": "{\"src\":\"CEREBROS MARKETING/C3523.MP4\",\"at\":1.5,\"hdr\":true}",
+  "hero\\team-energy-1080.mp4": "{\"clips\":[\"../../6. TEAMENERGY.mp4\",0,28.7],\"height\":1080,\"audio\":false,\"hdr\":false,\"crf\":34}",
+  "hero\\team-energy-720.mp4": "{\"clips\":[\"../../6. TEAMENERGY.mp4\",0,28.7],\"height\":720,\"audio\":false,\"hdr\":false,\"crf\":31}",
+  "hero\\team-energy-poster.webp": "{\"src\":\"../../6. TEAMENERGY.mp4\",\"at\":0,\"hdr\":false}",
+  "proyectos\\hotel-villamizar\\paneles.webp": "{\"src\":\"assets/brochure/hotel-villamizar.jpg\",\"maxWidth\":2400,\"q\":80}",
+  "proyectos\\hotel-herblan\\paneles.webp": "{\"src\":\"assets/brochure/hotel-herblan.jpg\",\"maxWidth\":2400,\"q\":80}",
+  "proyectos\\hotel-herblan\\fachada.webp": "{\"src\":\"assets/brochure/hotel-herblan-fachada.jpg\",\"maxWidth\":2400,\"q\":80}",
+  "proyectos\\alcaldia-la-esperanza\\cubierta.webp": "{\"src\":\"assets/brochure/alcaldia-la-esperanza.jpg\",\"maxWidth\":2400,\"q\":80}",
+  "proyectos\\impresion-digital\\paneles.webp": "{\"src\":\"assets/brochure/impresion-digital.jpg\",\"maxWidth\":2400,\"q\":80}",
+  "proyectos\\eco-sun\\plano.webp": "{\"src\":\"assets/brochure/eco-sun-plano.jpg\",\"maxWidth\":2400,\"q\":80}"
 }

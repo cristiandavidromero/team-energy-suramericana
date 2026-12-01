@@ -42,7 +42,7 @@ export function ProjectFilters({ filters }: { filters: ProjectFilterState }) {
       options: projectKinds.map((value) => ({
         value,
         label: kindLabel[value],
-        count: projects.filter((p) => p.kind === value).length,
+        count: projects.filter((p) => p.kinds.includes(value)).length,
       })),
     },
   ];
@@ -60,7 +60,8 @@ export function ProjectFilters({ filters }: { filters: ProjectFilterState }) {
                   Todos
                 </FilterLink>
               </li>
-              {group.options.map((option) => (
+              {/* Solo opciones con proyectos */}
+              {group.options.filter((option) => option.count > 0).map((option) => (
                 <li key={option.value}>
                   <FilterLink
                     href={hrefFor({ ...filters, [group.key]: option.value })}

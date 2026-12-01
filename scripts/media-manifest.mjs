@@ -95,12 +95,6 @@ export const images = [
     alt: "Paneles solares instalados sobre varias cubiertas de una edificación urbana",
   },
   {
-    id: "obra-urbana-3",
-    src: "CEREBROS MARKETING/DJI_0910.JPG",
-    out: "obra/cubiertas-urbanas-3.webp",
-    alt: "Vista aérea de módulos fotovoltaicos distribuidos en cubiertas metálicas",
-  },
-  {
     id: "obra-urbana-cenital",
     src: "CEREBROS MARKETING/DJI_0915.JPG",
     out: "obra/cubiertas-urbanas-cenital.webp",
@@ -118,30 +112,6 @@ export const images = [
     out: "obra/cubierta-rural-3.webp",
     alt: "Paneles solares sobre teja roja en una finca, con potrero al fondo",
   },
-  {
-    id: "obra-planta-2",
-    src: "CEREBROS MARKETING/DJI_0917.JPG",
-    out: "obra/planta-rural-2.webp",
-    alt: "Instalación en planta rural con vista a la sabana",
-  },
-  {
-    id: "obra-comercial",
-    src: "CEREBROS MARKETING/dji_fly_20260120_104813_0_1768924093296_photo_low_quality.jpg",
-    out: "obra/cubierta-comercial.webp",
-    alt: "Arreglo de paneles solares sobre la cubierta de un local comercial",
-  },
-  {
-    id: "obra-comercial-2",
-    src: "CEREBROS MARKETING/dji_fly_20260120_105057_0_1768924257685_photo_low_quality.jpg",
-    out: "obra/cubierta-comercial-2.webp",
-    alt: "Vista aérea de paneles solares sobre cubiertas comerciales en zona urbana",
-  },
-  {
-    id: "obra-comercial-3",
-    src: "CEREBROS MARKETING/dji_fly_20260120_105121_0_1768924281435_photo_low_quality.jpg",
-    out: "obra/cubierta-comercial-3.webp",
-    alt: "Dos arreglos de paneles solares sobre cubiertas de teja roja",
-  },
 
   {
     id: "dji-0907",
@@ -150,58 +120,54 @@ export const images = [
     alt: "Paneles solares sobre cubiertas metálicas, vista aérea",
   },
   {
-    id: "dji-0908",
-    src: "CEREBROS MARKETING/DJI_0908.JPG",
-    out: "obra/dji-0908.webp",
-    alt: "Módulos fotovoltaicos en varias cubiertas de la edificación",
-  },
-  {
     id: "dji-0911",
     src: "CEREBROS MARKETING/DJI_0911.JPG",
     out: "obra/dji-0911.webp",
     alt: "Detalle aéreo de arreglos de paneles sobre cubiertas",
   },
+
+  // Imágenes por proyecto del brochure 2026, pág. 5 (assets/brochure)
   {
-    id: "dji-0912",
-    src: "CEREBROS MARKETING/DJI_0912.JPG",
-    out: "obra/dji-0912.webp",
-    alt: "Arreglos de paneles solares sobre la cubierta, vista cenital",
+    id: "villamizar-paneles",
+    src: "assets/brochure/hotel-villamizar.jpg",
+    local: true,
+    out: "proyectos/hotel-villamizar/paneles.webp",
+    alt: "Paneles solares instalados en la cubierta del Hotel Villamizar",
   },
   {
-    id: "dji-0916",
-    src: "CEREBROS MARKETING/DJI_0916.JPG",
-    out: "obra/dji-0916.webp",
-    alt: "Vista cenital de la edificación con paneles solares en sus cubiertas",
+    id: "herblan-paneles",
+    src: "assets/brochure/hotel-herblan.jpg",
+    local: true,
+    out: "proyectos/hotel-herblan/paneles.webp",
+    alt: "Paneles solares sobre la cubierta azul del Hotel Herblan",
   },
   {
-    id: "dji-0929",
-    src: "CEREBROS MARKETING/DJI_0929.JPG",
-    out: "obra/dji-0929.webp",
-    alt: "Sistema solar sobre cubierta de teja en zona rural",
+    id: "herblan-fachada",
+    src: "assets/brochure/hotel-herblan-fachada.jpg",
+    local: true,
+    out: "proyectos/hotel-herblan/fachada.webp",
+    alt: "Fachada del Hotel Herblan con su letrero iluminado",
   },
   {
-    id: "dji-0939",
-    src: "CEREBROS MARKETING/DJI_0939.JPG",
-    out: "obra/dji-0939.webp",
-    alt: "Vista aérea de la planta con paneles solares y su entorno rural",
+    id: "esperanza-cubierta",
+    src: "assets/brochure/alcaldia-la-esperanza.jpg",
+    local: true,
+    out: "proyectos/alcaldia-la-esperanza/cubierta.webp",
+    alt: "Vista aérea de los paneles solares en la cubierta azul de la Alcaldía de La Esperanza",
   },
   {
-    id: "fly-105032",
-    src: "CEREBROS MARKETING/dji_fly_20260120_105032_0_1768924232433_photo_low_quality.jpg",
-    out: "obra/fly-105032.webp",
-    alt: "Vista cenital de cubiertas con paneles solares en el casco urbano",
+    id: "impresion-paneles",
+    src: "assets/brochure/impresion-digital.jpg",
+    local: true,
+    out: "proyectos/impresion-digital/paneles.webp",
+    alt: "Paneles solares sobre estructura inclinada en la cubierta de Impresión Digital",
   },
   {
-    id: "fly-105048",
-    src: "CEREBROS MARKETING/dji_fly_20260120_105048_0_1768924248028_photo_low_quality.jpg",
-    out: "obra/fly-105048.webp",
-    alt: "Paneles solares sobre cubierta de teja roja, vista aérea",
-  },
-  {
-    id: "fly-105119",
-    src: "CEREBROS MARKETING/dji_fly_20260120_105119_0_1768924279152_photo_low_quality.jpg",
-    out: "obra/fly-105119.webp",
-    alt: "Arreglos de paneles solares sobre cubiertas de teja roja",
+    id: "eco-sun-plano",
+    src: "assets/brochure/eco-sun-plano.jpg",
+    local: true,
+    out: "proyectos/eco-sun/plano.webp",
+    alt: "Vista general del plano de canalización del proyecto ECO SUN",
   },
 
   // Equipo
@@ -228,12 +194,14 @@ export const images = [
 export const videos = [
   {
     id: "hero",
-    src: "GD Tauramena/org_ba4dabce62c4eefa_1789936680000.mp4",
-    out: "hero/tauramena",
-    // Segundos a usar del original
+    // Está en la raíz de recursosTeamEnergy, dos niveles arriba de la carpeta de origen.
+    src: "../../6. TEAMENERGY.mp4",
+    out: "hero/team-energy",
+    // Pieza editada completa. El póster es el primer cuadro, para que no se note el arranque.
     start: 0,
-    duration: 13.5,
-    posterAt: 0.4,
+    duration: 28.7,
+    posterAt: 0,
+    crf: { 1080: 34, 720: 31 },
   },
   {
     id: "tauramena-montaje",

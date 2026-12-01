@@ -15,7 +15,7 @@ const dot: Record<string, string> = {
  */
 export function ProjectTicker({ className }: { className?: string }) {
   const items = projects.map((p) => {
-    const power = formatPower(p.powerKw);
+    const power = formatPower(p);
     return { ...p, power: `${power.value} ${power.unit}` };
   });
 

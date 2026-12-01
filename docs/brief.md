@@ -40,7 +40,7 @@ Proporción: 60 % paper/blanco, 30 % navy, 10 % sun. El rojo casi no aparece.
 **Elemento firma**
 
 - **Retícula de celdas solares**: líneas finas en diagonal como la cuadrícula del círculo del logo, usada como textura de fondo en secciones navy y como máscara de reveal en imágenes.
-- **Fichas técnicas** para cada proyecto: etiqueta mono, potencia gigante (`1.000 kW`), estado con indicador (Culminado / En trámites / En desarrollo), alcance.
+- **Fichas técnicas** para cada proyecto: etiqueta mono, potencia gigante (`990 kW`), estado con indicador (Culminado / En trámites / En desarrollo), alcance.
 - El **rayo** del logo como único motivo gráfico de acento (separadores, cursor de progreso del proceso).
 
 **Movimiento (Motion, antes Framer Motion)**
@@ -73,10 +73,10 @@ Las páginas antiguas "Soluciones Solares", "Servicios" y "Parques Solares" se f
 ### Inicio — secciones en orden
 
 1. **Hero** con video de obra. H1: "Más control sobre la energía de su empresa." Sub: "Energía solar fotovoltaica para empresas, fincas e industrias." CTAs: "Solicitar evaluación energética" (primario) y "Ver proyectos".
-2. **Franja de cifras** (contadores): kW en portafolio, proyectos, años de retorno/ahorro "+20 años". [CONFIRMAR cifras]
+2. **Franja de cifras** (contadores): kW en portafolio, proyectos, vida útil mínima de un sistema solar: 25 años (dato de la empresa, diciembre de 2026; el brochure dice "ahorro por más de 20 años"). [CONFIRMAR cifras]
 3. **Por qué energía solar** — 4 beneficios: Costos predecibles, Independencia energética, Sostenibilidad, Rentabilidad comprobada. + bloque "Contexto actual" con datos UPME 2022–2030 (−10 %, 1.688 PJ, 87,22 MtCO₂, −3,27 %/año) citando la fuente.
 4. **Soluciones integrales** — 6 servicios: Diagnóstico energético, Diseño e ingeniería, Suministro de equipos, Instalación especializada, Puesta en marcha, Acompañamiento técnico.
-5. **Proyectos destacados** — 3–4 fichas técnicas (GD1 Tauramena 1 MW, ECO SUN 3,5 MW, GD + BESS Maní 6 MWp, Colegio Politécnico).
+5. **Proyectos destacados** — 3–4 fichas técnicas (GD1 Tauramena 990 kW, ECO SUN 3,5 MW, GD + BESS Maní 6 MWp, Colegio Politécnico).
 6. **Proceso** en 7 pasos: Evaluación → Propuesta → Ingeniería → Instalación → Pruebas → Entrega → Legalización.
 7. **Entidades con las que articulamos** (logos del brochure). [CONFIRMAR lista y permisos de uso]
 8. **Garantías**: Calidad garantizada · Instalación profesional · Acompañamiento continuo.
@@ -127,15 +127,15 @@ Líneas adicionales: Almacenamiento BESS · Parques solares / generación distri
 |---|---|---|---|
 | GD + BESS Maní | Diseño detallado de sistema solar de generación distribuida de 6 MWp | En desarrollo | 6.000 kW |
 | ECO SUN | Diseño integral FV (diseño eléctrico, estudio de cargas, SPT, protección contra descargas atmosféricas, memorias de cálculo, unifilares, radicación y acompañamiento ante OR) | Culminado | 3.500 kW |
-| GD1 Tauramena | Instalación, trámites, pruebas y puesta en marcha de generador distribuido | Culminado | 1.000 kW |
+| GD1 Tauramena | Instalación, trámites, pruebas y puesta en marcha de generador distribuido | Culminado | 990 kW (dato de la empresa, diciembre de 2026; el brochure dice 1.000 kW) |
 | Colegio Politécnico | Ingeniería, suministro, instalación, trámites, pruebas y puesta en marcha on grid | Culminado | 32 kW |
-| Hotel Villamizar | Ingeniería, suministro, instalación, trámites, pruebas y puesta en marcha on grid | En trámites | 25 kW |
-| Hotel Herblan | Ingeniería, suministro, instalación, trámites, pruebas y puesta en marcha on grid | En trámites | 25 kW |
-| Alcaldía de La Esperanza | Ingeniería, suministro, instalación, trámites, pruebas y puesta en marcha on grid | En trámites | 12,96 kW |
-| Impresión Digital | Ingeniería, suministro, instalación, trámites, pruebas y puesta en marcha on grid | En trámites | 10 kW |
-| Río de Piedras | Sistema híbrido 5,2 kWp, inversor SRNE 5 kW, 2 baterías litio SRNE 100 Ah | Culminado | 2,5 kW [CONFIRMAR: 5,2 kWp vs 2,5 kW] |
+| Hotel Villamizar | Ingeniería, suministro, instalación, trámites, pruebas y puesta en marcha on grid | Culminado | 25 kW |
+| Hotel Herblan | Ingeniería, suministro, instalación, trámites, pruebas y puesta en marcha on grid | Culminado | 25 kW |
+| Alcaldía de La Esperanza | Ingeniería, suministro, instalación, trámites, pruebas y puesta en marcha on grid | Culminado | 12,96 kW |
+| Impresión Digital | Ingeniería, suministro, instalación, trámites, pruebas y puesta en marcha on grid | Culminado | 10 kW |
+| Río de Piedras | Sistema híbrido 5,68 kWp, inversor SRNE 5 kW, 2 baterías litio SRNE 100 Ah | Culminado | 5,68 kWp (dato de la empresa, diciembre de 2026; el brochure dice 2,5 kW y 5,2 kWp) |
 
-Suma del portafolio: ≈ 10,6 MW. Culminados: ≈ 4,5 MW. [CONFIRMAR cómo se quiere comunicar: "más de 10 MW en ingeniería y ejecución"]
+Suma del portafolio: ≈ 10,6 MW. Culminados: ≈ 4,6 MW (estados actualizados por la empresa en diciembre de 2026). [CONFIRMAR cómo se quiere comunicar: "más de 10 MW en ingeniería y ejecución"]
 
 Falta por proyecto: ubicación (municipio), año, fotos, sector (público / hotelero / industrial / agro).
 

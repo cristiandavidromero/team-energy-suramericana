@@ -51,7 +51,7 @@ async function FilteredProjectsFromUrl({
 
 function FilteredProjects({ filters }: { filters: ProjectFilterState }) {
   const list = projects.filter(
-    (p) => (!filters.estado || p.status === filters.estado) && (!filters.tipo || p.kind === filters.tipo),
+    (p) => (!filters.estado || p.status === filters.estado) && (!filters.tipo || p.kinds.includes(filters.tipo)),
   );
 
   return (
