@@ -149,11 +149,11 @@ docs/brief.md
 - **Nunca stock.** Un proyecto sin fotos no muestra galería.
 - **Fotos por proyecto:** la prueba de cada asignación está en `docs/fotos-proyectos.md`. No asignar fotos sin prueba (brochure, GPS, letrero o confirmación de la empresa). Las imágenes sacadas del brochure están en `assets/brochure/` y se declaran en el manifiesto con `local: true`.
 
-## Plataforma: CMS, portal de clientes y referidos (fase 3 por aprobar)
+## Plataforma: CMS, portal de clientes y referidos (fase 4 en curso)
 
 - **Plan:** `docs/plan-plataforma.md`, aprobado el 1 de diciembre de 2026. **Cada fase necesita la aprobación del usuario antes de empezar la siguiente.**
 - **Guías:** `docs/base-de-datos.md` (técnica; léala antes de cambiar la base, el acceso, los permisos, el CMS o la caché), `docs/guia-cms.md` (manual del equipo) y `docs/inventario-textos.md` (dónde se edita cada texto).
-- **Fase 3 (terminada en local, por aprobar):** todo el contenido acordado se edita en `/admin/contenido`, con vista previa en `/vista-previa/[type]/[id]/[revision]`. Hay 12 secciones fijas y 8 colecciones, contando los proyectos. Noticias, testimonios y personas del equipo son nuevos y **no tienen contenido: nunca lo invente**. En este computador, `CMS_CONTENT=1` hace que todo salga de la base local. Sin esa variable, sale de `content/`, que también es el origen de `npm run cms:importar`. Pruebe con una base temporal: **no borre la local, puede tener la cuenta del usuario**. Faltan la capacitación, Neon, Vercel Blob, las fichas en PDF y probar la caché en Vercel.
+- **Fase 3 (aprobada, solo en local):** todo el contenido acordado se edita en `/admin/contenido`, con vista previa en `/vista-previa/[type]/[id]/[revision]`. Hay 12 secciones fijas y 8 colecciones, contando los proyectos. Noticias, testimonios y personas del equipo son nuevos y **no tienen contenido: nunca lo invente**. En este computador, `CMS_CONTENT=1` hace que todo salga de la base local. Sin esa variable, sale de `content/`, que también es el origen de `npm run cms:importar`. Pruebe con una base temporal: **no borre la local, puede tener la cuenta del usuario**. Faltan la capacitación, Neon, Vercel Blob, las fichas en PDF y probar la caché en Vercel.
 - **Fase 2 (aprobada, solo en local):** `/admin/proyectos`, con su propio editor, orden e indicadores, y la biblioteca en `/admin/archivos`.
 - **Pendiente de la empresa (D5):** unidad de Maní (6.000 kW o 6 MWp) y qué proyectos suman potencia. ECO SUN (3.500 kW) está culminado, pero fue un diseño. **No mostrar la suma al público sin aprobación.**
 - **Fase 1 (aprobada):** ingreso en `/acceso`, panel en `/admin` (usuarios, auditoría y cuenta propia), API `/api/v1` y límites de los formularios en la base. Falta probar Neon y los correos reales.

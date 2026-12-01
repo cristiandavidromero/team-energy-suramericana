@@ -142,8 +142,36 @@ describe("base de datos", () => {
       content_revision_media: "INSERT,SELECT",
       invitation: "INSERT,SELECT,UPDATE",
       media_asset: "INSERT,SELECT,UPDATE",
+      // En el portal, los cambios se permiten por columna (siguiente prueba).
+      client_project: "INSERT,SELECT",
+      organization: "INSERT,SELECT",
+      organization_member: "DELETE,INSERT,SELECT",
+      project_assignment: "DELETE,INSERT,SELECT",
+      project_file: "INSERT,SELECT",
+      project_file_access: "INSERT,SELECT",
+      project_record: "INSERT,SELECT",
+      project_stage: "DELETE,INSERT,SELECT",
       rate_counter: all,
       user_role: "DELETE,INSERT,SELECT",
+    });
+  });
+
+  it("en el portal, ninguna columna que define el dueño se puede cambiar", async () => {
+    const columns = await asClient(ownerUrl, async (client) => {
+      const { rows } = await client.query<{ t: string; c: string }>(
+        `select c.relname t, string_agg(a.attname, ',' order by a.attname) c
+         from pg_attribute a join pg_class c on c.oid = a.attrelid,
+           lateral aclexplode(a.attacl) x
+         where x.grantee = 'team_energy_app'::regrole and x.privilege_type = 'UPDATE' group by 1`,
+      );
+      return Object.fromEntries(rows.map(({ t, c }) => [t, c]));
+    });
+    expect(columns).toEqual({
+      client_project: "data,name,schedule_visible_at,schema_version,updated_at,version,visible_at",
+      organization: "name,suspended_at",
+      project_file: "status,visible_at",
+      project_record: "archived_at,data,schema_version,stage_id,updated_at,version,visible_at",
+      project_stage: "actual_end,actual_start,name,planned_end,planned_start,position,progress,weight",
     });
   });
 });
@@ -417,17 +445,17 @@ describe("invitaciones", () => {
 
 describe("permisos", () => {
   it("cada rol tiene solo los permisos acordados", () => {
-    const admin = ["auditoria.ver", "panel.entrar", "usuarios.gestionar", "usuarios.ver"];
+    const admin = ["auditoria.ver", "clientes.gestionar", "panel.entrar", "usuarios.gestionar", "usuarios.ver"];
     const staff = ["panel.entrar"];
     const expected: Record<(typeof roleNames)[number], string[]> = {
       administrador: admin,
       editor: ["archivos.gestionar", "contenido.editar", "contenido.ver", ...staff],
       publicador: ["contenido.publicar", "contenido.ver", ...staff],
-      gestor_proyectos: staff,
+      gestor_proyectos: [...staff, "proyectos_privados.gestionar"],
       comercial: staff,
       finanzas: staff,
       soporte: staff,
-      cliente: [],
+      cliente: ["portal.entrar"],
       referidor: [],
     };
     for (const role of roleNames) expect([...permissionsFor([role])].sort(), role).toEqual(expected[role]);

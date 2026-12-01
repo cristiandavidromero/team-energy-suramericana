@@ -14,9 +14,9 @@ export default async function Page() {
 
   return (
     <>
-      <h1 className="font-heading text-3xl font-bold tracking-tight">Su cuenta no tiene acceso al panel</h1>
+      <h1 className="font-heading text-3xl font-bold tracking-tight">Su cuenta no tiene acceso</h1>
       <p className="mt-4 mb-6 leading-relaxed text-muted-foreground">
-        Si lo necesita, pídale a un administrador que le asigne un rol.
+        Si lo necesita, escríbale a su contacto en Team Energy.
       </p>
       <SignOutButton />
     </>

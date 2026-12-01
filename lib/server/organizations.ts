@@ -1,0 +1,363 @@
+import "server-only";
+
+import { and, asc, eq, gt, inArray, isNull, sql } from "drizzle-orm";
+import { z } from "zod";
+
+import {
+  authUser,
+  clientProject,
+  invitation,
+  organization,
+  organizationMember,
+  projectAssignment,
+  projectStage,
+  userRole,
+} from "@/db/schema";
+import { emptyValues } from "@/lib/cms/fields";
+import { PORTAL_SCHEMA_VERSION, projectInfoFields } from "@/lib/portal/record-types";
+import { initialStages } from "@/lib/portal/schedule";
+
+import { authorize, type Actor } from "./access";
+import { recordAudit } from "./audit";
+import { getDb, type Executor } from "./db";
+import { ServiceError } from "./errors";
+import { createInvitation, deliverOrCancel } from "./invitations";
+import { lockUserManagement } from "./user-lock";
+
+// Empresas, sus usuarios y los gestores de cada proyecto. Este permiso no deja
+// ver los datos ni los documentos de los proyectos: para eso hay que ser gestor
+// y estar asignado (ver managed-projects.ts).
+
+const name = (message: string) =>
+  z.string().trim().min(2, message).max(120, "Use máximo 120 caracteres.");
+const organizationName = name("Escriba el nombre de la empresa.");
+const projectName = name("Escriba el nombre del proyecto.");
+
+const memberSchema = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email("Escriba un correo válido.")),
+  name: z.string().trim().min(2, "Escriba el nombre.").max(80, "Use máximo 80 caracteres."),
+});
+
+const missing = () => new ServiceError("no_encontrado", "La empresa o el proyecto no existe.");
+
+function requireId(value: string) {
+  const id = z.uuid().safeParse(value);
+  if (!id.success) throw missing();
+  return id.data;
+}
+
+/**
+ * Cambio de empresas o accesos: de uno en uno, con permiso e identidad
+ * confirmada. Usa el mismo turno que los cambios de usuarios.
+ */
+async function manage<T>(actor: Actor, change: (tx: Executor) => Promise<T>) {
+  return getDb().transaction(async (tx) => {
+    await lockUserManagement(tx);
+    await authorize(tx, actor, "clientes.gestionar", { confirmed: true });
+    return change(tx);
+  });
+}
+
+async function findOrganization(tx: Executor, organizationId: string) {
+  const [row] = await tx.select().from(organization).where(eq(organization.id, requireId(organizationId)));
+  if (!row) throw missing();
+  return row;
+}
+
+/* ---------- Lectura ---------- */
+
+export async function listOrganizations(actor: Actor) {
+  return getDb().transaction(async (tx) => {
+    await authorize(tx, actor, "clientes.gestionar");
+    return tx
+      .select({
+        id: organization.id,
+        name: organization.name,
+        suspendedAt: organization.suspendedAt,
+        members: sql<number>`(select count(*)::int from ${organizationMember} m where m.organization_id = ${organization}.id)`,
+        projects: sql<number>`(select count(*)::int from ${clientProject} p where p.organization_id = ${organization}.id)`,
+      })
+      .from(organization)
+      .orderBy(asc(sql`lower(${organization.name})`));
+  });
+}
+
+/** Una empresa, sus usuarios, sus proyectos y sus gestores. Sin datos de los proyectos. */
+export async function getOrganization(actor: Actor, organizationId: string) {
+  return getDb().transaction(async (tx) => {
+    await authorize(tx, actor, "clientes.gestionar");
+    const { id, name: currentName, suspendedAt } = await findOrganization(tx, organizationId);
+
+    const members = await tx
+      .select({ id: authUser.id, name: authUser.name, email: authUser.email, blockedAt: authUser.blockedAt })
+      .from(organizationMember)
+      .innerJoin(authUser, eq(authUser.id, organizationMember.userId))
+      .where(eq(organizationMember.organizationId, id))
+      .orderBy(asc(authUser.name), asc(authUser.id));
+
+    const invitations = await tx
+      .select({ id: invitation.id, name: invitation.name, email: invitation.email, expiresAt: invitation.expiresAt })
+      .from(invitation)
+      .where(
+        and(
+          eq(invitation.organizationId, id),
+          isNull(invitation.acceptedAt),
+          isNull(invitation.revokedAt),
+          gt(invitation.expiresAt, sql`now()`),
+        ),
+      )
+      .orderBy(asc(invitation.createdAt));
+
+    const projects = await tx
+      .select({ id: clientProject.id, name: clientProject.name, visibleAt: clientProject.visibleAt })
+      .from(clientProject)
+      .where(eq(clientProject.organizationId, id))
+      .orderBy(asc(clientProject.name), asc(clientProject.id));
+    const assigned =
+      projects.length > 0
+        ? await tx
+            .select({ projectId: projectAssignment.projectId, userId: projectAssignment.userId })
+            .from(projectAssignment)
+            .where(inArray(projectAssignment.projectId, projects.map((project) => project.id)))
+        : [];
+
+    // También los que perdieron el rol, para poder quitarlos.
+    const assignedIds = new Set(assigned.map((row) => row.userId));
+    const people = await tx
+      .select({ id: authUser.id, name: authUser.name, blockedAt: authUser.blockedAt, role: userRole.role })
+      .from(authUser)
+      .leftJoin(userRole, and(eq(userRole.userId, authUser.id), eq(userRole.role, "gestor_proyectos")))
+      .orderBy(asc(authUser.name), asc(authUser.id));
+    const managers = people
+      .map(({ role, blockedAt, ...person }) => ({ ...person, active: role !== null && blockedAt === null }))
+      .filter((person) => person.active || assignedIds.has(person.id));
+
+    return {
+      id,
+      name: currentName,
+      suspended: suspendedAt !== null,
+      members: members.map(({ blockedAt, ...member }) => ({ ...member, blocked: blockedAt !== null })),
+      invitations,
+      managers,
+      projects: projects.map(({ visibleAt, ...project }) => ({
+        ...project,
+        visible: visibleAt !== null,
+        managerIds: assigned.filter((row) => row.projectId === project.id).map((row) => row.userId),
+      })),
+    };
+  });
+}
+
+/* ---------- Empresas ---------- */
+
+/** Se compara aquí porque, según su configuración, la base no reconoce las mayúsculas con tilde. */
+const nameKey = (value: string) => value.normalize("NFC").replace(/\s+/g, " ").trim().toLowerCase();
+
+export async function createOrganization(actor: Actor, input: string) {
+  const value = organizationName.parse(input);
+  return manage(actor, async (tx) => {
+    const names = await tx.select({ name: organization.name }).from(organization);
+    if (names.some((row) => nameKey(row.name) === nameKey(value))) {
+      throw new ServiceError("conflicto", "Ya hay una empresa con ese nombre.");
+    }
+    const [created] = await tx
+      .insert(organization)
+      .values({ name: value })
+      .onConflictDoNothing()
+      .returning({ id: organization.id });
+    if (!created) throw new ServiceError("conflicto", "Ya hay una empresa con ese nombre.");
+    await recordAudit(tx, {
+      actorId: actor.userId,
+      action: "empresa.creada",
+      entityType: "empresa",
+      entityId: created.id,
+      details: { nombre: value },
+    });
+    return created;
+  });
+}
+
+/** Al suspenderla, sus usuarios dejan de ver los proyectos de inmediato. No borra nada. */
+export async function setOrganizationSuspended(actor: Actor, organizationId: string, suspended: boolean) {
+  await manage(actor, async (tx) => {
+    const current = await findOrganization(tx, organizationId);
+    if ((current.suspendedAt !== null) === suspended) return;
+    await tx
+      .update(organization)
+      .set({ suspendedAt: suspended ? sql`now()` : null })
+      .where(eq(organization.id, current.id));
+    await recordAudit(tx, {
+      actorId: actor.userId,
+      action: suspended ? "empresa.suspendida" : "empresa.reactivada",
+      entityType: "empresa",
+      entityId: current.id,
+    });
+  });
+}
+
+/* ---------- Usuarios de la empresa ---------- */
+
+/**
+ * Da acceso a una persona. Si ya tiene cuenta, la agrega de inmediato; si no, le
+ * envía una invitación. Devuelve lo que hizo.
+ */
+export async function addMember(actor: Actor, organizationId: string, input: z.input<typeof memberSchema>) {
+  const data = memberSchema.parse(input);
+  const created = await manage(actor, async (tx) => {
+    const { id } = await findOrganization(tx, organizationId);
+    const [user] = await tx
+      .select({ id: authUser.id, blockedAt: authUser.blockedAt })
+      .from(authUser)
+      .where(eq(authUser.email, data.email));
+    if (!user) {
+      return createInvitation(tx, { ...data, roles: ["cliente"], organizationId: id }, actor.userId);
+    }
+    if (user.id === actor.userId) {
+      throw new ServiceError("sin_permiso", "No puede cambiar su propio acceso. Pídaselo a otro administrador.");
+    }
+    if (user.blockedAt) throw new ServiceError("conflicto", "Esa cuenta está bloqueada.");
+
+    const [added] = await tx
+      .insert(organizationMember)
+      .values({ organizationId: id, userId: user.id })
+      .onConflictDoNothing()
+      .returning({ userId: organizationMember.userId });
+    if (!added) throw new ServiceError("conflicto", "Esa persona ya está en la empresa.");
+    await tx.insert(userRole).values({ userId: user.id, role: "cliente" }).onConflictDoNothing();
+    await recordAudit(tx, {
+      actorId: actor.userId,
+      action: "empresa.usuario_agregado",
+      entityType: "empresa",
+      entityId: id,
+      details: { usuario: user.id },
+    });
+    return undefined;
+  });
+
+  if (!created) return { invited: false };
+  await deliverOrCancel(created);
+  return { invited: true };
+}
+
+/** Quita a una persona de la empresa. Su cuenta sigue, pero deja de ver estos proyectos. */
+export async function removeMember(actor: Actor, organizationId: string, userId: string) {
+  await manage(actor, async (tx) => {
+    const { id } = await findOrganization(tx, organizationId);
+    const [removed] = await tx
+      .delete(organizationMember)
+      .where(and(eq(organizationMember.organizationId, id), eq(organizationMember.userId, userId)))
+      .returning({ userId: organizationMember.userId });
+    if (!removed) throw new ServiceError("no_encontrado", "Esa persona no está en la empresa.");
+
+    // Sin empresas, ya no necesita el rol.
+    const [other] = await tx
+      .select({ id: organizationMember.organizationId })
+      .from(organizationMember)
+      .where(eq(organizationMember.userId, userId))
+      .limit(1);
+    if (!other) {
+      await tx.delete(userRole).where(and(eq(userRole.userId, userId), eq(userRole.role, "cliente")));
+    }
+    await recordAudit(tx, {
+      actorId: actor.userId,
+      action: "empresa.usuario_quitado",
+      entityType: "empresa",
+      entityId: id,
+      details: { usuario: userId },
+    });
+  });
+}
+
+/** Anula una invitación pendiente de esta empresa. */
+export async function revokeClientInvitation(actor: Actor, organizationId: string, invitationId: string) {
+  await manage(actor, async (tx) => {
+    const { id } = await findOrganization(tx, organizationId);
+    const [revoked] = await tx
+      .update(invitation)
+      .set({ revokedAt: sql`now()` })
+      .where(
+        and(
+          eq(invitation.id, requireId(invitationId)),
+          eq(invitation.organizationId, id),
+          isNull(invitation.acceptedAt),
+          isNull(invitation.revokedAt),
+        ),
+      )
+      .returning({ id: invitation.id });
+    if (!revoked) throw new ServiceError("no_encontrado", "La invitación ya se usó o se anuló.");
+    await recordAudit(tx, {
+      actorId: actor.userId,
+      action: "invitacion.anulada",
+      entityType: "invitacion",
+      entityId: revoked.id,
+    });
+  });
+}
+
+/* ---------- Proyectos y gestores ---------- */
+
+/** Crea el proyecto oculto, con las etapas iniciales y sin pesos. */
+export async function createClientProject(actor: Actor, organizationId: string, input: string) {
+  const value = projectName.parse(input);
+  return manage(actor, async (tx) => {
+    const { id } = await findOrganization(tx, organizationId);
+    const [created] = await tx
+      .insert(clientProject)
+      .values({
+        organizationId: id,
+        name: value,
+        schemaVersion: PORTAL_SCHEMA_VERSION,
+        data: emptyValues(projectInfoFields),
+      })
+      .returning({ id: clientProject.id });
+    await tx
+      .insert(projectStage)
+      .values(initialStages.map((stage, position) => ({ projectId: created.id, position, name: stage })));
+    await recordAudit(tx, {
+      actorId: actor.userId,
+      action: "proyecto_privado.creado",
+      entityType: "proyecto_privado",
+      entityId: created.id,
+      details: { nombre: value, empresa: id },
+    });
+    return created;
+  });
+}
+
+/** Asigna o quita a un gestor. Al quitarlo, pierde el acceso de inmediato. */
+export async function setProjectManager(actor: Actor, projectId: string, userId: string, assigned: boolean) {
+  await manage(actor, async (tx) => {
+    const id = requireId(projectId);
+    const [project] = await tx.select({ id: clientProject.id }).from(clientProject).where(eq(clientProject.id, id));
+    if (!project) throw missing();
+
+    if (assigned) {
+      const [manager] = await tx
+        .select({ id: authUser.id })
+        .from(authUser)
+        .innerJoin(userRole, eq(userRole.userId, authUser.id))
+        .where(and(eq(authUser.id, userId), eq(userRole.role, "gestor_proyectos"), isNull(authUser.blockedAt)));
+      if (!manager) {
+        throw new ServiceError("datos_invalidos", "Esa persona no está activa o no es gestora de proyectos.");
+      }
+    }
+    const changed = assigned
+      ? await tx
+          .insert(projectAssignment)
+          .values({ projectId: id, userId })
+          .onConflictDoNothing()
+          .returning({ userId: projectAssignment.userId })
+      : await tx
+          .delete(projectAssignment)
+          .where(and(eq(projectAssignment.projectId, id), eq(projectAssignment.userId, userId)))
+          .returning({ userId: projectAssignment.userId });
+    if (changed.length === 0) return;
+    await recordAudit(tx, {
+      actorId: actor.userId,
+      action: assigned ? "proyecto_privado.gestor_asignado" : "proyecto_privado.gestor_quitado",
+      entityType: "proyecto_privado",
+      entityId: id,
+      details: { usuario: userId },
+    });
+  });
+}

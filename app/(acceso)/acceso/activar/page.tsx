@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { SignOutButton } from "@/components/access/sign-out-button";
@@ -13,12 +14,20 @@ export const instant = false;
 export default async function Page() {
   const access = await getCurrentAccess();
   if (!access) redirect("/acceso");
-  if (access.strong) redirect("/admin");
+  if (access.strong) redirect("/acceso/entrar");
 
   return (
     <>
       <h1 className="mb-8 font-heading text-3xl font-bold tracking-tight">Verificación en dos pasos</h1>
       <TwoFactorSetup />
+      {/* Para los clientes es opcional: pueden volver sin activarla. */}
+      {access.portal && (
+        <p className="mt-6 text-center">
+          <Link href="/mi-team-energy/cuenta" className="underline underline-offset-4 hover:text-sun-300">
+            Volver sin activarla
+          </Link>
+        </p>
+      )}
       <SignOutButton className="mt-6 text-center" />
     </>
   );

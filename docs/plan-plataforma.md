@@ -3,7 +3,7 @@
 Administrador de contenidos (CMS), portal de clientes **Mi Team Energy** y programa de referidos.
 
 - **Fecha:** 1 de diciembre de 2026
-- **Estado:** aprobado el 1 de diciembre de 2026. La fase 0 está lista, excepto hacer privado el repositorio (D3, recomendado). **Las fases 1 y 2 están aprobadas. La fase 3 está terminada en local y espera su aprobación; falta hacer la capacitación.** Vea `docs/guia-cms.md` y `docs/inventario-textos.md`. Todavía usa una base y archivos locales en lugar de Neon (D4) y Vercel Blob. No se han creado cuentas ni contratado servicios.
+- **Estado:** aprobado el 1 de diciembre de 2026. La fase 0 está lista, excepto hacer privado el repositorio (D3, recomendado). **Las fases 1, 2 y 3 están aprobadas (falta la capacitación del CMS). La fase 4 está en curso, solo en local.** Vea `docs/guia-cms.md` y `docs/inventario-textos.md`. Todavía usa una base y archivos locales en lugar de Neon (D4) y Vercel Blob. No se han creado cuentas ni contratado servicios.
 - **Documento interno:** no subir al repositorio público de GitHub.
 
 ## 1. Resumen

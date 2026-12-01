@@ -41,7 +41,7 @@ export function TwoFactorSetup() {
       <div role="status" className="flex flex-col gap-6">
         <h2 className="text-title">Guarde sus códigos de recuperación</h2>
         <BackupCodes codes={setup.backupCodes} />
-        <Button size="lg" onClick={() => window.location.replace("/admin")}>
+        <Button size="lg" onClick={() => window.location.replace("/acceso/entrar")}>
           Ya los guardé. Continuar
         </Button>
       </div>

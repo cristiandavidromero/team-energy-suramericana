@@ -5,9 +5,9 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { authAccount, authUser, invitation, userRole } from "@/db/schema";
+import { authAccount, authUser, invitation, organizationMember, userRole } from "@/db/schema";
 import { passwordSchema } from "@/lib/password-policy";
-import { staffRoles } from "@/lib/roles";
+import { staffRoles, type Role } from "@/lib/roles";
 
 import { authorize, type Actor } from "./access";
 import { accountUrl, sendAccountEmail } from "./account-email";
@@ -40,11 +40,16 @@ const hashToken = (token: string) => createHash("sha256").update(token).digest("
 
 const pending = and(isNull(invitation.acceptedAt), isNull(invitation.revokedAt));
 
-async function createInvitation(
-  tx: Executor,
-  input: z.output<typeof inviteSchema>,
-  invitedBy: string | null,
-) {
+type NewInvitation = {
+  email: string;
+  name: string;
+  roles: Role[];
+  /** Solo para clientes. La base exige que vaya con el rol "cliente" y sin otros. */
+  organizationId?: string;
+};
+
+/** Se llama con `lockUserManagement` y el permiso ya comprobado. */
+export async function createInvitation(tx: Executor, input: NewInvitation, invitedBy: string | null) {
   const [existing] = await tx.select({ id: authUser.id }).from(authUser).where(eq(authUser.email, input.email));
   if (existing) throw new ServiceError("conflicto", "Esa persona ya tiene una cuenta.");
 
@@ -61,6 +66,7 @@ async function createInvitation(
       email: input.email,
       name: input.name,
       roles: input.roles,
+      organizationId: input.organizationId,
       tokenHash: hashToken(token),
       expiresAt: sql`now() + ${INVITATION_HOURS} * interval '1 hour'`,
       invitedBy,
@@ -72,7 +78,11 @@ async function createInvitation(
     action: "invitacion.creada",
     entityType: "invitacion",
     entityId: created.id,
-    details: { correo: input.email, roles: input.roles },
+    details: {
+      correo: input.email,
+      roles: input.roles,
+      ...(input.organizationId ? { empresa: input.organizationId } : {}),
+    },
   });
   return { id: created.id, token, email: input.email };
 }
@@ -97,7 +107,11 @@ export async function inviteUser(actor: Actor, input: InviteInput) {
     await authorize(tx, actor, "usuarios.gestionar", { confirmed: true });
     return createInvitation(tx, data, actor.userId);
   });
+  await deliverOrCancel(created);
+}
 
+/** Envía el enlace. Si falla, anula la invitación y lo informa. */
+export async function deliverOrCancel(created: Awaited<ReturnType<typeof createInvitation>>) {
   try {
     await deliverInvitation(created);
   } catch (error) {
@@ -204,7 +218,13 @@ export async function acceptInvitation(input: z.input<typeof acceptSchema>) {
       .update(invitation)
       .set({ acceptedAt: sql`now()` })
       .where(usable)
-      .returning({ id: invitation.id, email: invitation.email, roles: invitation.roles, invitedBy: invitation.invitedBy });
+      .returning({
+        id: invitation.id,
+        email: invitation.email,
+        roles: invitation.roles,
+        invitedBy: invitation.invitedBy,
+        organizationId: invitation.organizationId,
+      });
     if (!accepted) throw invalid();
 
     const userId = crypto.randomUUID();
@@ -223,6 +243,10 @@ export async function acceptInvitation(input: z.input<typeof acceptSchema>) {
       password: passwordHash,
     });
     await tx.insert(userRole).values(accepted.roles.map((role) => ({ userId, role })));
+    // La empresa sale de la invitación guardada, nunca de lo que envía el navegador.
+    if (accepted.organizationId) {
+      await tx.insert(organizationMember).values({ organizationId: accepted.organizationId, userId });
+    }
     await recordAudit(tx, {
       actorId: userId,
       action: "invitacion.aceptada",
@@ -232,6 +256,7 @@ export async function acceptInvitation(input: z.input<typeof acceptSchema>) {
         invitacion: accepted.id,
         roles: accepted.roles,
         invitadoPor: accepted.invitedBy,
+        ...(accepted.organizationId ? { empresa: accepted.organizationId } : {}),
       },
     });
     return { email: accepted.email };

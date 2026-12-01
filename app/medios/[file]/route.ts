@@ -1,3 +1,4 @@
+import { streamFile } from "@/lib/server/file-stream";
 import { openLocalMedia } from "@/lib/server/media-storage";
 
 /**
@@ -28,23 +29,6 @@ export async function GET(request: Request, { params }: RouteContext<"/medios/[f
   headers.set("Content-Length", String(end - start + 1));
   if (range) headers.set("Content-Range", `bytes ${start}-${end}/${size}`);
 
-  // El archivo se cierra cuando termina o se cancela la descarga.
-  const stream = file.createReadStream({ start, end });
-  const body = new ReadableStream<Uint8Array>({
-    start(controller) {
-      stream.on("data", (chunk) => {
-        controller.enqueue(new Uint8Array(chunk as Buffer));
-        if ((controller.desiredSize ?? 0) <= 0) stream.pause();
-      });
-      stream.on("end", () => controller.close());
-      stream.on("error", (error) => controller.error(error));
-    },
-    pull() {
-      stream.resume();
-    },
-    cancel() {
-      stream.destroy();
-    },
-  });
+  const body = streamFile(file, { start, end });
   return new Response(body, { status: range ? 206 : 200, headers });
 }

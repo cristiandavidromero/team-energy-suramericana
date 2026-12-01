@@ -3,6 +3,8 @@ import {
   bigint,
   boolean,
   check,
+  date,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -11,11 +13,14 @@ import {
   primaryKey,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 
 import { contentTypes } from "../lib/cms/type-names";
+import { fileStatuses, recordKinds } from "../lib/portal/kinds";
 import { roleNames } from "../lib/roles";
 
 // Tablas de la plataforma. Después de un cambio: `npm run db:generate`, revise el SQL y `npm run db:migrate`.
@@ -149,6 +154,8 @@ export const invitation = pgTable(
     email: text("email").notNull(),
     name: text("name").notNull(),
     roles: roleEnum("roles").array().notNull(),
+    /** Solo en las invitaciones de clientes: la empresa a la que entra la persona. */
+    organizationId: uuid("organization_id").references((): AnyPgColumn => organization.id, { onDelete: "restrict" }),
     /** Solo se guarda el hash: con la base no se puede reconstruir el enlace. */
     tokenHash: text("token_hash").notNull().unique(),
     expiresAt: moment("expires_at").notNull(),
@@ -165,6 +172,11 @@ export const invitation = pgTable(
       .where(sql`${t.acceptedAt} is null and ${t.revokedAt} is null`),
     check("invitation_email_lower", sql`${t.email} = lower(${t.email})`),
     check("invitation_roles_not_empty", sql`cardinality(${t.roles}) > 0`),
+    // Una invitación es del equipo o de un cliente, nunca de los dos.
+    check(
+      "invitation_client_organization",
+      sql`(${t.organizationId} is not null) = ('cliente' = any(${t.roles})) and (${t.organizationId} is null or cardinality(${t.roles}) = 1)`,
+    ),
   ],
 );
 
@@ -319,6 +331,204 @@ export const contentRevisionMedia = pgTable(
   (t) => [
     primaryKey({ columns: [t.revisionId, t.assetId] }),
     index("content_revision_media_asset_idx").on(t.assetId),
+  ],
+);
+
+/* ---------- Portal de clientes ---------- */
+
+// Los datos de cada cliente quedan separados: todo depende de un proyecto, y el
+// proyecto, de una sola empresa. Las relaciones compuestas (project_id + id)
+// impiden mezclar proyectos. Los permisos de drizzle/*_permisos_portal.sql no
+// dejan cambiar el dueño de un registro.
+
+export const organization = pgTable(
+  "organization",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    createdAt: moment("created_at").notNull().defaultNow(),
+    /** Con fecha, sus usuarios no pueden ver nada. No se borra. */
+    suspendedAt: moment("suspended_at"),
+  },
+  (t) => [uniqueIndex("organization_name_idx").on(sql`lower(${t.name})`)],
+);
+
+export const organizationMember = pgTable(
+  "organization_member",
+  {
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "restrict" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => authUser.id, { onDelete: "restrict" }),
+    addedAt: moment("added_at").notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.organizationId, t.userId] }),
+    index("organization_member_user_idx").on(t.userId),
+  ],
+);
+
+/** Proyecto privado de un cliente. No tiene relación con el portafolio público. */
+export const clientProject = pgTable(
+  "client_project",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organizationId: uuid("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "restrict" }),
+    name: text("name").notNull(),
+    schemaVersion: integer("schema_version").notNull(),
+    data: jsonb("data").$type<unknown>().notNull(),
+    /** Cambia con cada guardado de los datos o las etapas, para no pisar el cambio de otra persona. */
+    version: integer("version").notNull().default(1),
+    /** Vacío: el cliente no ve el proyecto. */
+    visibleAt: moment("visible_at"),
+    /** Vacío: el cliente no ve las etapas ni el avance. */
+    scheduleVisibleAt: moment("schedule_visible_at"),
+    createdAt: moment("created_at").notNull().defaultNow(),
+    updatedAt: moment("updated_at").notNull().defaultNow(),
+  },
+  (t) => [index("client_project_organization_idx").on(t.organizationId)],
+);
+
+/** Gestores que pueden trabajar en cada proyecto. También necesitan el rol. */
+export const projectAssignment = pgTable(
+  "project_assignment",
+  {
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => clientProject.id, { onDelete: "restrict" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => authUser.id, { onDelete: "restrict" }),
+    assignedAt: moment("assigned_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.projectId, t.userId] }), index("project_assignment_user_idx").on(t.userId)],
+);
+
+export const projectStage = pgTable(
+  "project_stage",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => clientProject.id, { onDelete: "restrict" }),
+    position: integer("position").notNull(),
+    name: text("name").notNull(),
+    /** Porcentaje del proyecto. Para mostrar el avance, deben sumar 100. */
+    weight: integer("weight").notNull().default(0),
+    progress: integer("progress").notNull().default(0),
+    plannedStart: date("planned_start", { mode: "string" }),
+    plannedEnd: date("planned_end", { mode: "string" }),
+    actualStart: date("actual_start", { mode: "string" }),
+    actualEnd: date("actual_end", { mode: "string" }),
+  },
+  (t) => [
+    unique("project_stage_project_key").on(t.projectId, t.id),
+    check("project_stage_weight", sql`${t.weight} between 0 and 100`),
+    check("project_stage_progress", sql`${t.progress} between 0 and 100`),
+    check("project_stage_finished", sql`(${t.progress} = 100) = (${t.actualEnd} is not null)`),
+  ],
+);
+
+export const recordKindEnum = pgEnum("project_record_kind", recordKinds);
+
+/** Documento, trámite, certificación, equipo, garantía o foto de un proyecto privado. */
+export const projectRecord = pgTable(
+  "project_record",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => clientProject.id, { onDelete: "restrict" }),
+    kind: recordKindEnum("kind").notNull(),
+    schemaVersion: integer("schema_version").notNull(),
+    data: jsonb("data").$type<unknown>().notNull(),
+    /** Solo en las fotos, y siempre del mismo proyecto. */
+    stageId: uuid("stage_id"),
+    version: integer("version").notNull().default(1),
+    /** Lo nuevo empieza oculto. */
+    visibleAt: moment("visible_at"),
+    /** Se archiva, no se borra. */
+    archivedAt: moment("archived_at"),
+    createdAt: moment("created_at").notNull().defaultNow(),
+    updatedAt: moment("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    unique("project_record_project_key").on(t.projectId, t.id),
+    index("project_record_kind_idx").on(t.projectId, t.kind),
+    foreignKey({
+      name: "project_record_stage_fk",
+      columns: [t.projectId, t.stageId],
+      foreignColumns: [projectStage.projectId, projectStage.id],
+    }),
+    check("project_record_photo_stage", sql`${t.stageId} is null or ${t.kind} = 'foto'`),
+    check("project_record_archived_hidden", sql`${t.archivedAt} is null or ${t.visibleAt} is null`),
+  ],
+);
+
+export const fileStatusEnum = pgEnum("project_file_status", fileStatuses);
+/** `local`: solo desarrollo; `blob`: almacén privado de Vercel. */
+export const privateStorageEnum = pgEnum("private_storage", ["local", "blob"]);
+
+/** Versión de un archivo privado. Las anteriores se conservan. */
+export const projectFile = pgTable(
+  "project_file",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id").notNull(),
+    recordId: uuid("record_id").notNull(),
+    /** 1, 2, 3… dentro de cada registro. */
+    number: integer("number").notNull(),
+    /** Nombre para descargarlo, ya limpio. */
+    name: text("name").notNull(),
+    contentType: text("content_type").notNull(),
+    bytes: integer("bytes").notNull(),
+    sha256: text("sha256").notNull(),
+    storage: privateStorageEnum("storage").notNull(),
+    /** Identificador al azar en el almacén. Nunca se muestra. */
+    storageKey: text("storage_key").notNull().unique(),
+    status: fileStatusEnum("status").notNull().default("cuarentena"),
+    /** Lo nuevo empieza oculto, aunque el registro sea visible. */
+    visibleAt: moment("visible_at"),
+    uploadedBy: text("uploaded_by")
+      .notNull()
+      .references(() => authUser.id, { onDelete: "restrict" }),
+    createdAt: moment("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    unique("project_file_project_key").on(t.projectId, t.id),
+    uniqueIndex("project_file_number_idx").on(t.recordId, t.number),
+    foreignKey({
+      name: "project_file_record_fk",
+      columns: [t.projectId, t.recordId],
+      foreignColumns: [projectRecord.projectId, projectRecord.id],
+    }),
+    check("project_file_visible_available", sql`${t.visibleAt} is null or ${t.status} = 'disponible'`),
+    check("project_file_size", sql`${t.bytes} > 0`),
+  ],
+);
+
+/** Quién recibió cada archivo privado y cuándo. Solo se puede agregar. */
+export const projectFileAccess = pgTable(
+  "project_file_access",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    occurredAt: moment("occurred_at").notNull().defaultNow(),
+    projectId: uuid("project_id").notNull(),
+    fileId: uuid("file_id").notNull(),
+    /** Sin relación a propósito: el registro no depende de la cuenta. */
+    userId: text("user_id").notNull(),
+  },
+  (t) => [
+    index("project_file_access_file_idx").on(t.fileId),
+    foreignKey({
+      name: "project_file_access_file_fk",
+      columns: [t.projectId, t.fileId],
+      foreignColumns: [projectFile.projectId, projectFile.id],
+    }),
   ],
 );
 

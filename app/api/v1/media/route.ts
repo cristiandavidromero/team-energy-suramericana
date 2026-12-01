@@ -2,39 +2,11 @@ import { MAX_UPLOAD_BYTES } from "@/lib/cms/media-limits";
 import { handleApi } from "@/lib/server/api";
 import { ServiceError } from "@/lib/server/errors";
 import { authorizeUpload, listMedia, uploadImage, uploadVideo } from "@/lib/server/media";
+import { readLimitedForm } from "@/lib/server/read-form";
 
 /** Biblioteca de fotos y videos del sitio. */
 export function GET(request: Request) {
   return handleApi(request, (actor) => listMedia(actor));
-}
-
-const tooLarge = () => new ServiceError("datos_invalidos", "Los archivos pesan demasiado.");
-
-/** Lee el cuerpo sin pasar del límite, aunque la solicitud no diga cuánto pesa. */
-async function readLimited(request: Request) {
-  if (Number(request.headers.get("content-length") ?? 0) > MAX_UPLOAD_BYTES) throw tooLarge();
-  const reader = request.body?.getReader();
-  if (!reader) throw new ServiceError("datos_invalidos", "Falta el archivo.");
-
-  const chunks: Uint8Array<ArrayBuffer>[] = [];
-  let total = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > MAX_UPLOAD_BYTES) {
-      await reader.cancel();
-      throw tooLarge();
-    }
-    chunks.push(new Uint8Array(value));
-  }
-  return new Response(new Blob(chunks), {
-    headers: { "content-type": request.headers.get("content-type") ?? "" },
-  })
-    .formData()
-    .catch(() => {
-      throw new ServiceError("datos_invalidos", "No pudimos leer el archivo.");
-    });
 }
 
 async function fileBytes(form: FormData, name: string) {
@@ -49,7 +21,7 @@ async function fileBytes(form: FormData, name: string) {
 export function POST(request: Request) {
   return handleApi(request, async (actor) => {
     await authorizeUpload(actor);
-    const form = await readLimited(request);
+    const form = await readLimitedForm(request, MAX_UPLOAD_BYTES);
     const details = {
       name: String(form.get("nombre") ?? ""),
       defaultAlt: String(form.get("descripcion") ?? ""),

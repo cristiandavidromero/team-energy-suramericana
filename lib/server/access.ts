@@ -3,7 +3,7 @@ import "server-only";
 import { and, eq, gt, sql } from "drizzle-orm";
 
 import { authSession, authUser, userRole } from "@/db/schema";
-import { permissionsFor, type Permission, type Role } from "@/lib/roles";
+import { isStaffRole, permissionsFor, type Permission, type Role } from "@/lib/roles";
 
 import type { Executor } from "./db";
 import { ServiceError } from "./errors";
@@ -25,6 +25,13 @@ export type Access = {
   strong: boolean;
   /** Confirmó su identidad hace poco. */
   confirmed: boolean;
+  /** Tiene activa la verificación en dos pasos. Para los clientes es opcional. */
+  twoFactorEnabled: boolean;
+  /**
+   * Puede usar el portal. Solo con la contraseña, si no tiene roles del equipo
+   * ni activó el segundo factor. En los demás casos, la sesión debe ser fuerte.
+   */
+  portal: boolean;
 };
 
 /** Estado actual de la sesión, o `undefined` si venció, se cerró o la cuenta está bloqueada. */
@@ -54,15 +61,19 @@ export async function loadAccess(executor: Executor, actor: Actor): Promise<Acce
   if (!first || first.blockedAt) return undefined;
 
   const roles = rows.flatMap((row) => (row.role ? [row.role] : []));
+  const permissions = permissionsFor(roles);
   const strong = first.twoFactorEnabled && first.twoFactorAt !== null;
+  const passwordIsEnough = !first.twoFactorEnabled && !roles.some(isStaffRole);
   return {
     ...actor,
     name: first.name,
     email: first.email,
     roles,
-    permissions: permissionsFor(roles),
+    permissions,
     strong,
     confirmed: strong && first.confirmed,
+    twoFactorEnabled: first.twoFactorEnabled,
+    portal: permissions.has("portal.entrar") && (strong || passwordIsEnough),
   };
 }
 
@@ -84,6 +95,27 @@ export async function authorize(
   }
   if (options.confirmed && !access.confirmed) {
     throw new ServiceError("confirmar_identidad", "Confirme su identidad para continuar.");
+  }
+  return access;
+}
+
+/**
+ * Igual que `authorize`, para el portal de clientes. Solo permite entrar: cada
+ * servicio también comprueba que los datos sean de la empresa de la persona.
+ */
+export async function authorizePortal(executor: Executor, actor: Actor): Promise<Access> {
+  const access = await loadAccess(executor, actor);
+  if (!access) throw new ServiceError("sin_sesion", "Su sesión terminó. Ingrese de nuevo.");
+  if (!access.portal) throw new ServiceError("sin_permiso", "No tiene permiso para hacer esto.");
+  return access;
+}
+
+/** Para la propia cuenta: personas del equipo y clientes. */
+export async function authorizeAccount(executor: Executor, actor: Actor): Promise<Access> {
+  const access = await loadAccess(executor, actor);
+  if (!access) throw new ServiceError("sin_sesion", "Su sesión terminó. Ingrese de nuevo.");
+  if (!access.portal && !(access.strong && access.permissions.has("panel.entrar"))) {
+    throw new ServiceError("sin_permiso", "No tiene permiso para hacer esto.");
   }
   return access;
 }

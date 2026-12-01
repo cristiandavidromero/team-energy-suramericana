@@ -12,7 +12,7 @@ export const staffRoles = [
   "soporte",
 ] as const;
 
-/** Los roles externos se podrán asignar cuando existan sus portales (fases 4 y 6). */
+/** "cliente" se asigna al invitar a una persona a su empresa. "referidor", en la fase 6. */
 export const externalRoles = ["cliente", "referidor"] as const;
 
 export const roleNames = [...staffRoles, ...externalRoles] as const;
@@ -42,6 +42,12 @@ export const permissions = [
   "contenido.editar",
   "contenido.publicar",
   "archivos.gestionar",
+  /** Empresas, sus usuarios y la asignación de proyectos. No permite ver los datos de los proyectos. */
+  "clientes.gestionar",
+  /** Solo los proyectos privados que la persona tiene asignados. */
+  "proyectos_privados.gestionar",
+  /** Portal del cliente. Los datos dependen de su empresa. */
+  "portal.entrar",
 ] as const;
 
 export type Permission = (typeof permissions)[number];
@@ -49,15 +55,15 @@ export type Permission = (typeof permissions)[number];
 const staffBase: readonly Permission[] = ["panel.entrar"];
 
 const rolePermissions: Record<Role, readonly Permission[]> = {
-  administrador: [...staffBase, "usuarios.ver", "usuarios.gestionar", "auditoria.ver"],
+  administrador: [...staffBase, "usuarios.ver", "usuarios.gestionar", "auditoria.ver", "clientes.gestionar"],
   editor: [...staffBase, "contenido.ver", "contenido.editar", "archivos.gestionar"],
   // Publica lo que otra persona preparó. Para editar también necesita el rol de Editor.
   publicador: [...staffBase, "contenido.ver", "contenido.publicar"],
-  gestor_proyectos: staffBase,
+  gestor_proyectos: [...staffBase, "proyectos_privados.gestionar"],
   comercial: staffBase,
   finanzas: staffBase,
   soporte: staffBase,
-  cliente: [],
+  cliente: ["portal.entrar"],
   referidor: [],
 };
 

@@ -4,7 +4,7 @@ import { and, desc, eq, gt, ne, sql } from "drizzle-orm";
 
 import { authSession } from "@/db/schema";
 
-import { authorize, type Actor } from "./access";
+import { authorize, authorizeAccount, type Actor } from "./access";
 import { recordAudit } from "./audit";
 import { getAuth } from "./auth";
 import { getDb } from "./db";
@@ -14,7 +14,7 @@ import { consumeLimit, resetLimit } from "./limits";
 /** Sesiones abiertas de la propia cuenta, sin sus claves. */
 export async function listOwnSessions(actor: Actor) {
   return getDb().transaction(async (tx) => {
-    await authorize(tx, actor, "panel.entrar");
+    await authorizeAccount(tx, actor);
     const rows = await tx
       .select({
         id: authSession.id,
@@ -32,7 +32,7 @@ export async function listOwnSessions(actor: Actor) {
 /** Cierra las demás sesiones de la propia cuenta. */
 export async function closeOtherSessions(actor: Actor) {
   return getDb().transaction(async (tx) => {
-    await authorize(tx, actor, "panel.entrar");
+    await authorizeAccount(tx, actor);
     const closed = await tx
       .delete(authSession)
       .where(and(eq(authSession.userId, actor.userId), ne(authSession.id, actor.sessionId)))

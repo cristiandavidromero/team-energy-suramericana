@@ -32,6 +32,13 @@ function isOwnOrigin(request: Request) {
  * siempre con el mismo formato. Los errores inesperados no muestran detalles.
  */
 export async function handleApi(request: Request, run: (actor: Actor) => Promise<unknown>) {
+  return handleApiResponse(request, async (actor) =>
+    Response.json({ data: await run(actor) }, { headers: privateHeaders }),
+  );
+}
+
+/** Igual, cuando la respuesta no es JSON, como un archivo. */
+export async function handleApiResponse(request: Request, run: (actor: Actor) => Promise<Response>) {
   // Fuera del `try`: Next usa una excepción para no generar la respuesta al
   // compilar. Si se captura, guardaría un error como respuesta fija.
   await connection();
@@ -39,8 +46,7 @@ export async function handleApi(request: Request, run: (actor: Actor) => Promise
     if (request.method !== "GET" && !isOwnOrigin(request)) {
       throw new ServiceError("sin_permiso", "Origen no permitido.");
     }
-    const data = await run(await requireActor(request.headers));
-    return Response.json({ data }, { headers: privateHeaders });
+    return await run(await requireActor(request.headers));
   } catch (error) {
     if (error instanceof ServiceError) {
       return Response.json(

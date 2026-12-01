@@ -33,10 +33,26 @@ export const getCurrentAccess = cache(async (): Promise<Access | undefined> => {
 export async function requirePage(permission: Permission = "panel.entrar"): Promise<Access> {
   const access = await getCurrentAccess();
   if (!access) redirect("/acceso");
+  if (!access.permissions.has("panel.entrar")) redirect("/acceso/entrar");
   if (!access.strong) redirect("/acceso/activar");
-  if (!access.permissions.has("panel.entrar")) redirect("/acceso/sin-permiso");
   if (!access.permissions.has(permission)) notFound();
   return access;
+}
+
+/** Para las páginas de /mi-team-energy. Los servicios también comprueban de quién son los datos. */
+export async function requirePortalPage(): Promise<Access> {
+  const access = await getCurrentAccess();
+  if (!access) redirect("/acceso");
+  if (!access.permissions.has("portal.entrar")) redirect("/acceso/entrar");
+  if (!access.portal) redirect("/acceso/activar");
+  return access;
+}
+
+/** Página que le corresponde a cada persona después de ingresar. */
+export function homeFor(access: Access): string {
+  if (access.permissions.has("panel.entrar")) return access.strong ? "/admin" : "/acceso/activar";
+  if (access.permissions.has("portal.entrar")) return access.portal ? "/mi-team-energy" : "/acceso/activar";
+  return "/acceso/sin-permiso";
 }
 
 /** Para las Server Actions y la API: no redirige, responde con un error. */

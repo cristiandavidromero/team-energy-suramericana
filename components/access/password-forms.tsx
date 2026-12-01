@@ -84,7 +84,7 @@ export function AcceptInvitationForm() {
   if (done) {
     return (
       <Done title="Su cuenta está lista">
-        Ingrese con su correo y su nueva contraseña. Después, active la verificación en dos pasos.
+        Ingrese con su correo y su nueva contraseña.
       </Done>
     );
   }

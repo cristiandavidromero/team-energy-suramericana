@@ -37,8 +37,8 @@ export function LoginForm() {
       } else if (result.data.twoFactorRedirect) {
         goTo("codigo");
       } else {
-        // Primer ingreso: falta activar el segundo factor.
-        window.location.replace("/acceso/activar");
+        // El servidor decide: portal, panel o activar el segundo factor.
+        window.location.replace("/acceso/entrar");
         return;
       }
     } else {
@@ -49,7 +49,7 @@ export function LoginForm() {
           : await authPost("/two-factor/verify-backup-code", { code });
       if (result.ok) {
         // Carga completa, para no reutilizar páginas de otra sesión.
-        window.location.replace("/admin");
+        window.location.replace("/acceso/entrar");
         return;
       }
       setError(result.message);
