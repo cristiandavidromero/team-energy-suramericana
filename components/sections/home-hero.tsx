@@ -21,7 +21,7 @@ export function HomeHero() {
       aria-labelledby="hero-title"
       className="relative isolate flex min-h-[min(calc(100svh-4rem),64rem)] flex-col overflow-hidden bg-navy-950 text-white sm:min-h-[min(calc(100svh-4.5rem),64rem)]"
     >
-      {/* Video de obra real: GD1 Tauramena */}
+      {/* Video de la empresa: amanecer, paneles y vistas aéreas */}
       <Image
         src={heroVideo.poster}
         alt=""
@@ -95,7 +95,7 @@ export function HomeHero() {
           </div>
         </div>
 
-        <div className={cn("mt-16 flex items-end justify-between gap-6 lg:mt-20", enter, "delay-1000")}>
+        <div className={cn("mt-16 flex items-center gap-10 lg:mt-20", enter, "delay-1000")}>
           <ol aria-label="Alcance de nuestros proyectos" className="hidden gap-8 text-sm text-white/70 md:flex">
             {hero.pillars.map((pillar, i) => (
               <li key={pillar} className="flex items-center gap-3">
@@ -107,12 +107,6 @@ export function HomeHero() {
             ))}
           </ol>
           <div className="flex items-center gap-5">
-            <Link
-              href={`/proyectos/${heroVideo.projectSlug}`}
-              className="text-sm text-white/70 underline-offset-4 hover:text-white hover:underline"
-            >
-              En video: {heroVideo.caption}
-            </Link>
             <a
               href="#impacto"
               aria-label="Ir a la siguiente sección"

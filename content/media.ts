@@ -2,7 +2,6 @@
 // Los archivos y sus dimensiones vienen de media.generated.ts (npm run media).
 
 import { mediaImages, mediaVideos } from "./media.generated";
-import { formatPower, getProject } from "./projects";
 
 export type MediaImageId = keyof typeof mediaImages;
 export type MediaImage = (typeof mediaImages)[MediaImageId];
@@ -11,16 +10,8 @@ export function img(id: MediaImageId): MediaImage {
   return mediaImages[id];
 }
 
-const heroProject = getProject("gd1-tauramena");
-const heroPower = heroProject ? formatPower(heroProject.powerKw) : undefined;
-
-export const heroVideo = {
-  ...mediaVideos.hero,
-  projectSlug: "gd1-tauramena",
-  caption: heroProject
-    ? `Parque solar ${heroProject.name}, ${heroPower?.value} ${heroPower?.unit}`
-    : "Parque solar GD1 Tauramena",
-};
+/** Video de fondo del Inicio. No se atribuye a un proyecto: el video no indica cuál es. */
+export const heroVideo = mediaVideos.hero;
 
 type Gallery = { images: MediaImageId[]; note?: string };
 
@@ -40,13 +31,15 @@ export const projectGalleries: Partial<Record<string, Gallery>> = {
     note: "Renders del diseño. El proyecto está en desarrollo.",
   },
 
-  "eco-sun": { images: ["obra-planta", "obra-planta-2", "dji-0939"] },
-  "colegio-politecnico": { images: ["obra-urbana-2", "obra-urbana", "obra-urbana-cenital"] },
-  "hotel-villamizar": { images: ["obra-urbana-3", "dji-0911", "dji-0916"] },
-  "hotel-herblan": { images: ["dji-0907", "dji-0908", "dji-0912"] },
-  "alcaldia-la-esperanza": { images: ["fly-105032", "fly-105048", "fly-105119"] },
-  "impresion-digital": { images: ["obra-comercial", "obra-comercial-2", "obra-comercial-3"] },
-  "rio-de-piedras": { images: ["obra-rural-2", "obra-rural", "obra-rural-3", "dji-0929"] },
+  "colegio-politecnico": {
+    images: ["obra-urbana-2", "obra-urbana", "dji-0907", "dji-0911", "obra-urbana-cenital"],
+  },
+  "rio-de-piedras": { images: ["obra-rural", "obra-rural-2", "obra-rural-3", "obra-planta"] },
+  "eco-sun": { images: ["eco-sun-plano"], note: "Plano del diseño: vista general de la canalización." },
+  "hotel-villamizar": { images: ["villamizar-paneles"] },
+  "hotel-herblan": { images: ["herblan-paneles", "herblan-fachada"] },
+  "alcaldia-la-esperanza": { images: ["esperanza-cubierta"] },
+  "impresion-digital": { images: ["impresion-paneles"] },
 };
 
 type ProjectVideo = { id: keyof typeof mediaVideos; title: string; caption: string };
@@ -70,7 +63,7 @@ export const homeVideos: { id: keyof typeof mediaVideos; title: string; caption:
   {
     id: "tauramena-vuelo",
     title: "Vuelo sobre GD1 Tauramena",
-    caption: "Generador distribuido de 1 MW en operación.",
+    caption: "Generador distribuido de 990 kW en operación.",
   },
   {
     id: "tauramena-montaje",

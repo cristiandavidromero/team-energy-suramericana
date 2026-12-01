@@ -41,7 +41,8 @@ const remember = (output, signature) => {
 };
 
 for (const img of images) {
-  const input = path.join(source, img.src);
+  // `local`: el origen está dentro del proyecto (p. ej. assets/brochure).
+  const input = path.join(img.local ? root : source, img.src);
   const output = path.join(outDir, img.out);
   fs.mkdirSync(path.dirname(output), { recursive: true });
 
@@ -81,7 +82,7 @@ for (const vid of videos) {
   const base = path.join(outDir, vid.out);
   fs.mkdirSync(path.dirname(base), { recursive: true });
 
-  const crfFor = { 1080: 31, 720: 27 };
+  const crfFor = { 1080: 31, 720: 27, ...vid.crf };
   for (const height of heights) {
     const output = `${base}-${height}.mp4`;
     const vSignature = JSON.stringify({ clips: vid.srcs ?? [vid.src, vid.start, vid.duration], height, audio: !!vid.audio, hdr: !!vid.hdr, crf: crfFor[height] });

@@ -34,8 +34,9 @@ export function ProjectPlate({
   linked = false,
   cover,
 }: ProjectPlateProps) {
-  const power = formatPower(project.powerKw);
+  const power = formatPower(project);
   const mw = formatPowerMw(project.powerKw);
+  const kind = project.kinds.at(0);
 
   return (
     <article
@@ -88,7 +89,7 @@ export function ProjectPlate({
             project.name
           )}
         </Heading>
-        <p className="text-sm text-white/55">{kindLabel[project.kind]}</p>
+        {kind && <p className="text-sm text-white/55">{kindLabel[kind]}</p>}
       </header>
 
       <div

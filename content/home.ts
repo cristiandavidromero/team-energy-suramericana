@@ -39,7 +39,7 @@ export const whySolar = {
     },
     {
       title: "Rentabilidad comprobada",
-      text: "Retorno de inversión en el corto plazo y ahorro por más de 20 años.",
+      text: "Retorno de inversión en el corto plazo y una vida útil mínima de 25 años.",
     },
   ],
   context: {

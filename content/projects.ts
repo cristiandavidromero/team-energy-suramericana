@@ -1,5 +1,4 @@
 // Portafolio de proyectos. Fuente: brochure 2026 (docs/brief.md §4).
-// Faltan por proyecto: ubicación, año, sector y fotos (Hito 4).
 
 export type ProjectStatus = "culminado" | "en-tramites" | "en-desarrollo";
 
@@ -13,7 +12,10 @@ export type Project = {
   status: ProjectStatus;
   /** Potencia en kW, como figura en el brochure. */
   powerKw: number;
-  kind: ProjectKind;
+  /** Unidad que se muestra con la potencia; por defecto, kW. */
+  powerUnit?: "kW" | "kWp";
+  /** Tipos del proyecto. El primero se muestra en la placa y en la ficha; vacío si no está definido. */
+  kinds: ProjectKind[];
   featured?: boolean;
   /** Notas técnicas adicionales. */
   details?: string;
@@ -42,7 +44,7 @@ export const projects: Project[] = [
     scope: "Diseño detallado de sistema solar de generación distribuida de 6 MWp llamado GD Maní.",
     status: "en-desarrollo",
     powerKw: 6000,
-    kind: "generacion-distribuida",
+    kinds: ["generacion-distribuida", "diseno"],
     featured: true,
   },
   {
@@ -52,17 +54,17 @@ export const projects: Project[] = [
       "Diseño integral de sistema fotovoltaico: diseño eléctrico, estudio de cargas, diseño SPT, sistema contra descargas atmosféricas, memorias de cálculo, diagramas unifilares, radicación y acompañamiento ante el operador de red.",
     status: "culminado",
     powerKw: 3500,
-    kind: "diseno",
+    kinds: [],
     featured: true,
   },
   {
     slug: "gd1-tauramena",
     name: "GD1 Tauramena",
     scope:
-      "Instalación, trámites, pruebas y puesta en marcha de sistema solar fotovoltaico como generador distribuido de 1 MW.",
+      "Instalación, trámites, pruebas y puesta en marcha de sistema solar fotovoltaico como generador distribuido de 990 kW.",
     status: "culminado",
-    powerKw: 1000,
-    kind: "generacion-distribuida",
+    powerKw: 990,
+    kinds: ["generacion-distribuida"],
     featured: true,
   },
   {
@@ -71,40 +73,40 @@ export const projects: Project[] = [
     scope: FULL_SCOPE,
     status: "culminado",
     powerKw: 32,
-    kind: "on-grid",
+    kinds: ["on-grid"],
     featured: true,
   },
   {
     slug: "hotel-villamizar",
     name: "Hotel Villamizar",
     scope: FULL_SCOPE,
-    status: "en-tramites",
+    status: "culminado",
     powerKw: 25,
-    kind: "on-grid",
+    kinds: ["on-grid"],
   },
   {
     slug: "hotel-herblan",
     name: "Hotel Herblan",
     scope: FULL_SCOPE,
-    status: "en-tramites",
+    status: "culminado",
     powerKw: 25,
-    kind: "on-grid",
+    kinds: ["on-grid"],
   },
   {
     slug: "alcaldia-la-esperanza",
     name: "Alcaldía de La Esperanza",
     scope: FULL_SCOPE,
-    status: "en-tramites",
+    status: "culminado",
     powerKw: 12.96,
-    kind: "on-grid",
+    kinds: ["on-grid"],
   },
   {
     slug: "impresion-digital",
     name: "Impresión Digital",
     scope: FULL_SCOPE,
-    status: "en-tramites",
+    status: "culminado",
     powerKw: 10,
-    kind: "on-grid",
+    kinds: ["on-grid"],
   },
   {
     slug: "rio-de-piedras",
@@ -112,10 +114,11 @@ export const projects: Project[] = [
     scope:
       "Ingeniería, suministro, instalación, trámites, pruebas y puesta en marcha de sistema solar fotovoltaico híbrido.",
     details:
-      "5,2 kWp en paneles solares, 1 inversor SRNE de 5 kW y 2 baterías de litio SRNE de 100 Ah.",
+      "5,68 kWp en paneles solares, 1 inversor SRNE de 5 kW y 2 baterías de litio SRNE de 100 Ah.",
     status: "culminado",
-    powerKw: 2.5,
-    kind: "hibrido",
+    powerKw: 5.68,
+    powerUnit: "kWp",
+    kinds: ["hibrido"],
   },
 ];
 
@@ -138,9 +141,9 @@ export function isProjectKind(value: unknown): value is ProjectKind {
 
 const nf = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 2 });
 
-/** Potencia legible: kW con separador colombiano (6.000 kW, 12,96 kW). */
-export function formatPower(kw: number) {
-  return { value: nf.format(kw), unit: "kW" };
+/** Potencia legible con separador colombiano y su unidad (6.000 kW, 5,68 kWp). */
+export function formatPower({ powerKw, powerUnit = "kW" }: Pick<Project, "powerKw" | "powerUnit">) {
+  return { value: nf.format(powerKw), unit: powerUnit };
 }
 
 /** Equivalencia en MW para potencias de 1.000 kW en adelante. */

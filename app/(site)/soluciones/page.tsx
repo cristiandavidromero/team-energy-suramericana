@@ -46,7 +46,7 @@ export default function SolutionsPage() {
       <Section aria-label="Líneas de servicio" className="pt-6! sm:pt-10!">
         <div className="divide-y divide-border">
           {solutionLines.map((line) => {
-            const related = projects.filter((p) => line.relatedKinds.includes(p.kind)).slice(0, 3);
+            const related = projects.filter((p) => p.kinds.some((kind) => line.relatedKinds.includes(kind))).slice(0, 3);
             return (
               <article
                 key={line.id}
@@ -78,7 +78,7 @@ export default function SolutionsPage() {
                     <h3 className="text-sm font-semibold">En nuestro portafolio</h3>
                     <ul className="mt-4 flex flex-col divide-y divide-border rounded-md border border-border">
                       {related.map((project) => {
-                        const power = formatPower(project.powerKw);
+                        const power = formatPower(project);
                         return (
                           <li key={project.slug}>
                             <Link
