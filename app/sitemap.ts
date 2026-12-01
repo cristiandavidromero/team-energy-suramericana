@@ -1,17 +1,21 @@
 import type { MetadataRoute } from "next";
 
-import { getChapters } from "@/lib/academia";
-import { getProducts } from "@/lib/catalog";
-import { getCourses } from "@/lib/courses";
-import { getResults } from "@/lib/results";
-import { getVideos } from "@/lib/videos";
 import { getProjects } from "@/lib/server/public-projects";
+import { getChapters, getCourses, getNews, getProducts, getResults, getVideos } from "@/lib/server/site-collections";
 import { siteUrl } from "@/lib/site-url";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const projects = await getProjects();
+  const [projects, products, courses, chapters, videos, results, news] = await Promise.all([
+    getProjects(),
+    getProducts(),
+    getCourses(),
+    getChapters(),
+    getVideos(),
+    getResults(),
+    getNews(),
+  ]);
   // El ejemplo de desarrollo no cuenta: la página solo existe con casos reales.
-  const hasResults = getResults().some((result) => !result.example);
+  const hasResults = results.some((result) => !result.example);
   const pages = [
     { path: "", priority: 1 },
     { path: "/soluciones", priority: 0.9 },
@@ -20,7 +24,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/academia", priority: 0.8 },
     { path: "/academia/articulos", priority: 0.8 },
     { path: "/academia/cursos", priority: 0.8 },
-    ...(getVideos().length > 0 ? [{ path: "/academia/videos", priority: 0.7 }] : []),
+    ...(videos.length > 0 ? [{ path: "/academia/videos", priority: 0.7 }] : []),
+    ...(news.length > 0 ? [{ path: "/noticias", priority: 0.7 }] : []),
     ...(hasResults ? [{ path: "/resultados", priority: 0.8 }] : []),
     { path: "/nosotros", priority: 0.7 },
     { path: "/contacto", priority: 0.8 },
@@ -37,13 +42,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: p.featured ? 0.7 : 0.5,
     })),
-    ...getProducts().map((product) => ({
+    ...products.map((product) => ({
       url: `${siteUrl}/catalogo/${product.slug}`,
       lastModified: product.revisado,
       changeFrequency: "monthly" as const,
       priority: 0.8,
     })),
-    ...getCourses()
+    ...courses
       .filter((course) => !course.example)
       .map((course) => ({
         url: `${siteUrl}/academia/cursos/${course.slug}`,
@@ -51,11 +56,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: "weekly" as const,
         priority: 0.8,
       })),
-    ...getChapters().map((chapter) => ({
+    ...chapters.map((chapter) => ({
       url: `${siteUrl}/academia/articulos/${chapter.slug}`,
       lastModified: chapter.reviewed,
       changeFrequency: "monthly" as const,
       priority: 0.7,
+    })),
+    ...news.map(({ slug, data }) => ({
+      url: `${siteUrl}/noticias/${slug}`,
+      lastModified: data.fecha,
+      changeFrequency: "yearly" as const,
+      priority: 0.5,
     })),
   ];
 }

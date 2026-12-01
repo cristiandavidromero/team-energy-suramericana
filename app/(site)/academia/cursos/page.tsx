@@ -1,31 +1,34 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { ExampleNotice } from "@/components/content/example-notice";
+import { ExampleNotice, exampleText } from "@/components/content/example-notice";
 import { TrainingForm } from "@/components/courses/training-form";
 import { PageHeader } from "@/components/primitives/page-header";
 import { Section, SectionHeader } from "@/components/primitives/section";
 import { buttonVariants } from "@/components/ui/button";
-import { coursesPage } from "@/content/academy";
 import { formatCoursePrice } from "@/lib/course-format";
-import { cachedToday, getCourses, isOpen, type Course } from "@/lib/courses";
+import { cachedToday, isOpen, type Course } from "@/lib/courses";
+import { pageMetadata } from "@/lib/page-metadata";
+import { getCourses } from "@/lib/server/site-collections";
+import { getSection } from "@/lib/server/site-content";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/academia/cursos" },
-  title: coursesPage.title,
-  description: coursesPage.description,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/academia/cursos", (await getSection("pagina_academia")).cursos.buscadores);
+}
 
 export default async function CoursesPage() {
-  const courses = getCourses();
-  const today = await cachedToday();
-  const { interest } = coursesPage;
+  const [courses, today, { cursos: content }, company] = await Promise.all([
+    getCourses(),
+    cachedToday(),
+    getSection("pagina_academia"),
+    getSection("empresa"),
+  ]);
 
   return (
     <>
       <PageHeader
-        title={coursesPage.title}
-        lead={coursesPage.lead}
+        title={content.titulo}
+        lead={content.texto}
         crumbs={[
           { label: "Inicio", href: "/" },
           { label: "Academia", href: "/academia" },
@@ -35,7 +38,7 @@ export default async function CoursesPage() {
 
       <Section aria-label="Cursos">
         {courses.some((course) => course.example) && (
-          <ExampleNotice>{coursesPage.example}</ExampleNotice>
+          <ExampleNotice>{exampleText.curso}</ExampleNotice>
         )}
         {courses.length > 0 ? (
           <ul className="divide-y divide-border border-y border-border">
@@ -46,7 +49,7 @@ export default async function CoursesPage() {
             ))}
           </ul>
         ) : (
-          <p className="max-w-2xl text-lead">{coursesPage.empty}</p>
+          <p className="max-w-2xl text-lead">{content.vacio}</p>
         )}
       </Section>
 
@@ -54,12 +57,12 @@ export default async function CoursesPage() {
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
           <SectionHeader
             id="solicitar-titulo"
-            title={interest.title}
-            lead={interest.text}
+            title={content.solicitud.titulo}
+            lead={content.solicitud.texto}
             className="lg:col-span-5"
           />
           <div className="lg:col-span-7">
-            <TrainingForm />
+            <TrainingForm company={company} />
           </div>
         </div>
       </Section>

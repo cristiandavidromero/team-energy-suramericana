@@ -1,6 +1,12 @@
 import { TriangleAlertIcon } from "lucide-react";
 
 /** Aviso de contenido ficticio. Solo aparece en desarrollo. */
+/** Solo con los archivos y en desarrollo. Nunca sale en internet. */
+export const exampleText = {
+  resultado: "Ejemplo con datos ficticios. Solo se ve en este computador para revisar el diseño; no sale en internet.",
+  curso: "Curso de ejemplo con datos ficticios. Solo se ve en este computador para revisar el diseño; no sale en internet.",
+};
+
 export function ExampleNotice({ children }: { children: React.ReactNode }) {
   return (
     <p

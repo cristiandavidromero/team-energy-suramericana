@@ -71,7 +71,7 @@ export const homeFields = defineFields({
     clientes: group("Recuadro de clientes", { texto: line("Texto", 80), foto: photo("Foto") }),
     calculadora: line("Texto del enlace a la calculadora", 80),
   }),
-  calculadora: group("Introducción de la calculadora", titleAndText),
+  calculadora: group("Introducción de la calculadora", { etiqueta: line("Texto pequeño", 80), ...titleAndText }),
   contexto: group("Por qué energía solar", {
     titulo: line("Título"),
     problema: paragraph("Problema", 300),
@@ -80,7 +80,10 @@ export const homeFields = defineFields({
     cifras: group("Cifras", {
       titulo: line("Título"),
       filas: list("Cifras", "Cifra", { valor: line("Valor", 30), texto: line("Qué mide") }, { maxItems: 8 }),
-      fuente: line("Fuente", 200, { help: "Es obligatoria: ninguna cifra se publica sin su fuente." }),
+      fuente_corta: line("Fuente, versión corta", 80),
+      fuente: line("Fuente completa", 200, {
+        help: "Es obligatoria. Si cambia las cifras, revise las dos fuentes.",
+      }),
     }),
   }),
   publicos: group("Tipos de cliente", { etiqueta: line("Texto pequeño", 80), titulo: line("Título") }),
@@ -94,6 +97,7 @@ export const homeFields = defineFields({
     }),
   }),
   videos: group("Videos", {
+    etiqueta: line("Texto pequeño", 80),
     ...titleAndText,
     lista: list("Videos", "Video", { video: clip("Video"), titulo: line("Título"), texto: line("Texto debajo", 200) }, { maxItems: 6 }),
   }),
@@ -140,6 +144,7 @@ export const aboutFields = defineFields({
   valores: list("Valores", "Valor", titleAndText, { maxItems: 8 }),
   video: group("Video de presentación", { video: clip("Video"), titulo: line("Título"), nota: line("Nota debajo", 80) }),
   foto_equipo: photo("Foto del equipo"),
+  titulo_equipo: line("Título del equipo", 100),
   frase_equipo: paragraph("Frase del equipo", 250),
   equipo: list("Personas del equipo", "Persona", {
     nombre: line("Nombre", 80),
@@ -158,6 +163,7 @@ export const contactFields = defineFields({
   titulo: line("Título"),
   texto: paragraph("Introducción"),
   foto: photo("Foto"),
+  pie_foto: line("Texto debajo de la foto", 120),
   buscadores: seo,
 });
 
@@ -218,6 +224,7 @@ export const calculatorFields = defineFields({
   tarifa: number("Tarifa de referencia", 100, 5_000, { unit: "COP/kWh" }),
   cobertura: number("Cobertura inicial", 10, 100, { integer: true, unit: "%" }),
   horas_sol: number("Horas solares pico", 2, 8, { unit: "horas al día" }),
+  lugar: line("Lugar de referencia de las horas solares", 60),
   rendimiento: number("Rendimiento del sistema", 0.5, 1, { help: "Entre 0,5 y 1. Por ejemplo, 0,8 es el 80 %." }),
   panel: number("Potencia de un panel", 100, 1_000, { integer: true, unit: "W" }),
   area: number("Área por kWp", 2, 20, { unit: "m²" }),

@@ -21,7 +21,6 @@ import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-import { whatsappUrl } from "@/content/site";
 import { BILL_FIELD } from "@/lib/bill-files";
 import {
   contactSchema,
@@ -37,7 +36,8 @@ const initialState: ContactFormState = { status: "idle" };
 /** Mensaje automático del catálogo, sin cambios. */
 const QUOTE_PATTERN = /^Quiero cotizar este producto: .{1,80}\.$/;
 
-export function ContactForm() {
+/** `whatsapp`: enlace con el mensaje inicial de la empresa. */
+export function ContactForm({ whatsapp }: { whatsapp: string }) {
   const [files, setFiles] = useState<File[]>([]);
   const [preparing, setPreparing] = useState(false);
   const [state, action, pending] = useActionState(
@@ -135,7 +135,7 @@ export function ContactForm() {
           <AlertDescription>
             {state.message}{" "}
             {!state.fieldErrors && (
-              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer">
+              <a href={whatsapp} target="_blank" rel="noopener noreferrer">
                 Escribir por WhatsApp
               </a>
             )}
@@ -320,7 +320,7 @@ export function ContactForm() {
             {pending ? "Enviando solicitud…" : "Enviar solicitud"}
           </Button>
           <a
-            href={whatsappUrl()}
+            href={whatsapp}
             target="_blank"
             rel="noopener noreferrer"
             className={buttonVariants({ variant: "ghost", size: "lg" })}

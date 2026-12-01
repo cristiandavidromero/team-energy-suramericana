@@ -7,32 +7,34 @@ import { Container } from "@/components/primitives/container";
 import { ProjectFilters, type ProjectFilterState } from "@/components/projects/project-filters";
 import { ProjectGrid } from "@/components/projects/project-grid";
 import { buttonVariants } from "@/components/ui/button";
-import { projectsIntro } from "@/content/home";
-import { resultsPage } from "@/content/results";
 import { isProjectKind, isProjectStatus, type Project } from "@/lib/projects";
-import { getResults } from "@/lib/results";
+import { getResults } from "@/lib/server/site-collections";
+import { pageMetadata } from "@/lib/page-metadata";
 import { getProjects } from "@/lib/server/public-projects";
+import { getSection } from "@/lib/server/site-content";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/proyectos" },
-  title: "Proyectos",
-  description:
-    "Portafolio de proyectos solares fotovoltaicos de TEAM ENERGY SURAMÉRICA: generación distribuida, sistemas on grid, híbridos y diseño de ingeniería.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/proyectos", (await getSection("pagina_proyectos")).buscadores);
+}
 
 export default async function ProjectsPage({ searchParams }: PageProps<"/proyectos">) {
-  const projects = await getProjects();
+  const [projects, content, results, resultsPage] = await Promise.all([
+    getProjects(),
+    getSection("pagina_proyectos"),
+    getResults(),
+    getSection("pagina_resultados"),
+  ]);
 
   return (
     <>
       <PageHeader
-        title={projectsIntro.title}
-        lead={projectsIntro.lead}
+        title={content.titulo}
+        lead={content.texto}
         crumbs={[{ label: "Inicio", href: "/" }, { label: "Proyectos" }]}
       >
-        {getResults().length > 0 && (
+        {results.length > 0 && (
           <Link href="/resultados" className={buttonVariants({ variant: "inverse", size: "lg", className: "mt-8" })}>
-            {resultsPage.link}
+            {resultsPage.enlace}
           </Link>
         )}
       </PageHeader>

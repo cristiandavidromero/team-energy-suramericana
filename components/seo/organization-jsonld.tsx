@@ -1,42 +1,38 @@
 import { site } from "@/content/site";
+import type { Company } from "@/lib/company";
 import { siteUrl } from "@/lib/site-url";
 
 /** Datos estructurados de la empresa (schema.org) para buscadores. */
-export function OrganizationJsonLd() {
-  const { contact } = site;
+export function OrganizationJsonLd({ company }: { company: Company }) {
+  const { direccion } = company;
   const data = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     "@id": `${siteUrl}/#empresa`,
     name: site.legalName,
     alternateName: site.name,
-    description: site.description,
+    description: company.descripcion,
     url: siteUrl,
     logo: `${siteUrl}/icon.png`,
     image: `${siteUrl}/opengraph-image.png`,
-    telephone: contact.phoneE164,
-    email: contact.email,
+    telephone: company.telefono,
+    email: company.correo,
     address: {
       "@type": "PostalAddress",
-      streetAddress: contact.address.street,
-      addressLocality: contact.address.city,
-      addressRegion: contact.address.region,
+      streetAddress: direccion.calle,
+      addressLocality: direccion.ciudad,
+      addressRegion: direccion.departamento,
       addressCountry: "CO",
     },
     areaServed: { "@type": "Country", name: "Colombia" },
-    knowsAbout: [
-      "Energía solar fotovoltaica",
-      "Generación distribuida",
-      "Almacenamiento de energía BESS",
-      "Parques solares",
-    ],
-    sameAs: site.social.map((s) => s.href),
+    knowsAbout: company.temas,
+    sameAs: company.redes.map(({ enlace }) => enlace),
   };
 
   return (
     <script
       type="application/ld+json"
-      // Contenido controlado (sin datos del usuario); se escapa "<" por seguridad.
+      // El equipo edita estos datos en el CMS: se escapa "<" para que no puedan cerrar la etiqueta.
       dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
     />
   );

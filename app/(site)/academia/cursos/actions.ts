@@ -1,9 +1,9 @@
 "use server";
 
-import { coursesPage } from "@/content/academy";
 import { formatDateRange } from "@/lib/course-format";
-import { getCourse, isOpen, todayInBogota, type Course } from "@/lib/courses";
+import { isOpen, todayInBogota, type Course } from "@/lib/courses";
 import { sendFormEmail, withinFormLimit } from "@/lib/form-email";
+import { getCourses } from "@/lib/server/site-collections";
 import {
   enrollmentSchema,
   interestSchema,
@@ -42,8 +42,11 @@ export async function submitTraining(
   // No se confía en la página: el curso debe existir y seguir abierto al enviar.
   let course: Course | undefined;
   if (formData.has("curso")) {
-    course = getCourse(String(formData.get("curso")));
-    if (!course || !isOpen(course, todayInBogota())) return fail(coursesPage.enrollment.closed);
+    const slug = String(formData.get("curso"));
+    course = (await getCourses()).find((item) => item.slug === slug);
+    if (!course || !isOpen(course, todayInBogota())) {
+      return fail("Las inscripciones de este curso están cerradas.");
+    }
   }
 
   const parsed = (course ? enrollmentSchema : interestSchema).safeParse(values);

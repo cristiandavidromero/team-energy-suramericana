@@ -3,10 +3,10 @@ import Link from "next/link";
 import { Section, SectionHeader } from "@/components/primitives/section";
 import { ProjectPlate } from "@/components/projects/project-plate";
 import { buttonVariants } from "@/components/ui/button";
-import { projectsIntro } from "@/content/home";
 import { getProjects } from "@/lib/server/public-projects";
+import type { PublicData } from "@/lib/server/site-content";
 
-export async function HomeProjects() {
+export async function HomeProjects({ intro }: { intro: PublicData["pagina_proyectos"] }) {
   const projects = await getProjects();
   const [lead, ...rest] = projects.filter((project) => project.featured);
 
@@ -15,7 +15,7 @@ export async function HomeProjects() {
       <div aria-hidden className="absolute inset-0 -z-10 texture-cells" />
 
       <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-        <SectionHeader id="proyectos" title={projectsIntro.title} lead={projectsIntro.lead} />
+        <SectionHeader id="proyectos" title={intro.titulo} lead={intro.texto} />
         <Link
           href="/proyectos"
           className={buttonVariants({ variant: "inverse", size: "lg", className: "self-start lg:self-auto" })}

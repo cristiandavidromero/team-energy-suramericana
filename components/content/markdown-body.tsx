@@ -4,13 +4,12 @@ import Markdown, { defaultUrlTransform, type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { Diagram } from "@/components/academia/diagrams";
-import { diagramNames, type DiagramName } from "@/lib/academia";
-import { assertPublicFile, headingId } from "@/lib/content-files";
+import { DIAGRAM_PREFIX, diagramNames, headingId, isDiagram } from "@/lib/cms/markdown";
+import { assertPublicFile } from "@/lib/content-files";
+import { usesCms } from "@/lib/server/site-content";
 import { youtubeId } from "@/lib/youtube";
 
 import { YouTubeEmbed } from "./youtube-embed";
-
-const DIAGRAM_PREFIX = "diagrama:";
 
 type HastNode = { type: string; value?: string; tagName?: string; children?: HastNode[] };
 
@@ -19,18 +18,25 @@ function textOf(node: HastNode | undefined): string {
   return node.value ?? (node.children ?? []).map(textOf).join("");
 }
 
-function isDiagram(name: string): name is DiagramName {
-  return (diagramNames as readonly string[]).includes(name);
+/**
+ * Con los archivos, un error detiene la compilación y se corrige antes de
+ * publicar. El CMS revisa el texto antes; si algo falla, solo se omite la
+ * imagen, para no dejar fuera de servicio una página publicada.
+ */
+function invalid(message: string) {
+  if (!usesCms()) throw new Error(message);
+  console.error("[contenido]", message);
+  return null;
 }
 
 /** `![descripción](origen)`: diagrama, video de YouTube o foto propia. */
 function Media({ src, alt }: { src: string; alt: string }) {
-  if (!alt) throw new Error(`Falta la descripción de "${src}". Escríbala entre los corchetes: ![descripción](...)`);
+  if (!alt) return invalid(`Falta la descripción de "${src}". Escríbala entre los corchetes: ![descripción](...)`);
 
   if (src.startsWith(DIAGRAM_PREFIX)) {
     const name = src.slice(DIAGRAM_PREFIX.length);
     if (!isDiagram(name)) {
-      throw new Error(`No existe el diagrama "${name}". Opciones: ${diagramNames.join(", ")}.`);
+      return invalid(`No existe el diagrama "${name}". Opciones: ${diagramNames.join(", ")}.`);
     }
     return <Diagram name={name} label={alt} />;
   }
@@ -40,10 +46,11 @@ function Media({ src, alt }: { src: string; alt: string }) {
     return <YouTubeEmbed id={videoId} title={alt} className="my-10" />;
   }
 
-  if (!src.startsWith("/media/")) {
-    throw new Error(`"${src}" no es válido. Use una foto de /media/, un video de YouTube o un diagrama.`);
+  // Las fotos que se suben al CMS están en /medios/.
+  if (!src.startsWith("/media/") && !(usesCms() && src.startsWith("/medios/"))) {
+    return invalid(`"${src}" no es válido. Use una foto de /media/, un video de YouTube o un diagrama.`);
   }
-  assertPublicFile(src);
+  if (!usesCms()) assertPublicFile(src);
   return (
     <Image
       src={src}

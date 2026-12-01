@@ -32,18 +32,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   alternates: { canonical: "/" },
   title: {
-    default: `${site.name} | Energía solar fotovoltaica para empresas, fincas e industrias`,
+    default: site.name,
     template: `%s | ${site.name}`,
   },
-  description: site.description,
   applicationName: site.name,
-  openGraph: {
-    type: "website",
-    locale: site.locale,
-    siteName: site.name,
-    title: site.name,
-    description: site.description,
-  },
   formatDetection: { telephone: false },
 };
 

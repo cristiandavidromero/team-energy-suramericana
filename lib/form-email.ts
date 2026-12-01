@@ -74,7 +74,7 @@ ${filled
 
   const { error } = await new Resend(apiKey).emails.send({
     from: process.env.CONTACT_FROM_EMAIL ?? "Sitio web TEAM ENERGY <onboarding@resend.dev>",
-    to: process.env.CONTACT_TO_EMAIL ?? site.contact.email,
+    to: process.env.CONTACT_TO_EMAIL ?? site.formsEmail,
     replyTo,
     subject,
     text,

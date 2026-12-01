@@ -123,16 +123,6 @@ export function assertPublicFile(src: string) {
   }
 }
 
-/** Convierte un subtítulo en ancla: "¿Qué es un excedente?" → "que-es-un-excedente". */
-export function headingId(text: string) {
-  return text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
 const dateFormat = new Intl.DateTimeFormat("es-CO", { dateStyle: "long", timeZone: "UTC" });
 
 /** "2026-12-01" → "1 de diciembre de 2026". */

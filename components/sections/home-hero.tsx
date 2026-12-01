@@ -5,9 +5,8 @@ import { ArrowDownIcon } from "lucide-react";
 import { HeroVideo } from "@/components/media/hero-video";
 import { Container } from "@/components/primitives/container";
 import { buttonVariants } from "@/components/ui/button";
-import { hero } from "@/content/home";
-import { heroVideo } from "@/content/media";
 import { site } from "@/content/site";
+import type { PublicData } from "@/lib/server/site-content";
 import { cn } from "@/lib/utils";
 
 import { ProjectTicker } from "./project-ticker";
@@ -15,29 +14,35 @@ import { ProjectTicker } from "./project-ticker";
 const enter =
   "animate-in fade-in slide-in-from-bottom-4 fill-mode-both duration-1000 ease-out-quart motion-reduce:animate-none";
 
-export function HomeHero() {
+export function HomeHero({ content }: { content: PublicData["pagina_inicio"]["portada"] }) {
+  const { lineas, video } = content;
+
   return (
     <section
       aria-labelledby="hero-title"
       className="relative isolate flex min-h-[min(calc(100svh-4rem),64rem)] flex-col overflow-hidden bg-navy-950 text-white sm:min-h-[min(calc(100svh-4.5rem),64rem)]"
     >
       {/* Video de la empresa: amanecer, paneles y vistas aéreas */}
-      <Image
-        src={heroVideo.poster}
-        alt=""
-        aria-hidden
-        fill
-        priority
-        sizes="100vw"
-        placeholder="blur"
-        blurDataURL={heroVideo.blurDataURL}
-        className="-z-20 object-cover"
-      />
-      <HeroVideo
-        src1080={heroVideo.src1080}
-        src720={heroVideo.src720}
-        className="absolute inset-0 -z-20 size-full object-cover"
-      />
+      {video && (
+        <>
+          <Image
+            src={video.poster}
+            alt=""
+            aria-hidden
+            fill
+            priority
+            sizes="100vw"
+            placeholder="blur"
+            blurDataURL={video.blurDataURL}
+            className="-z-20 object-cover"
+          />
+          <HeroVideo
+            src1080={video.src1080}
+            src720={video.src720}
+            className="absolute inset-0 -z-20 size-full object-cover"
+          />
+        </>
+      )}
       {/* Velo: navy denso a la izquierda, luz de sol arriba a la derecha */}
       <div
         aria-hidden
@@ -56,18 +61,18 @@ export function HomeHero() {
               <span className="absolute inset-0 animate-pulse-ring rounded-full bg-sun-500" />
               <span className="relative size-2 rounded-full bg-sun-500" />
             </span>
-            {hero.kicker}
+            {content.etiqueta}
           </p>
 
           <h1
             id="hero-title"
-            aria-label={hero.title}
+            aria-label={lineas.join(" ")}
             className="mt-6 font-heading text-[clamp(3rem,1.4rem+6.4vw,7.5rem)] leading-[0.92] font-extrabold tracking-[-0.035em] [font-stretch:115%]"
           >
-            {hero.titleLines.map((line, i) => {
-              const last = i === hero.titleLines.length - 1;
+            {lineas.map((line, i) => {
+              const last = i === lineas.length - 1;
               return (
-                <span key={line} aria-hidden className="line-mask">
+                <span key={i} aria-hidden className="line-mask">
                   <span className="line-rise" style={{ "--i": i } as React.CSSProperties}>
                     {last ? line.replace(/\.$/, "") : line}
                     {last && <span className="text-sun-500">.</span>}
@@ -77,7 +82,7 @@ export function HomeHero() {
             })}
           </h1>
 
-          <p className={cn("mt-8 max-w-xl text-lead text-white/80", enter, "delay-500")}>{hero.lead}</p>
+          <p className={cn("mt-8 max-w-xl text-lead text-white/80", enter, "delay-500")}>{content.texto}</p>
 
           <div className={cn("mt-10 flex flex-col gap-3 sm:flex-row sm:items-center", enter, "delay-700")}>
             <Link
@@ -97,12 +102,12 @@ export function HomeHero() {
 
         <div className={cn("mt-16 flex items-center gap-10 lg:mt-20", enter, "delay-1000")}>
           <ol aria-label="Alcance de nuestros proyectos" className="hidden gap-8 text-sm text-white/70 md:flex">
-            {hero.pillars.map((pillar, i) => (
-              <li key={pillar} className="flex items-center gap-3">
+            {content.etapas.map((stage, i) => (
+              <li key={i} className="flex items-center gap-3">
                 <span className="font-mono text-xs text-sun-500" aria-hidden>
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                {pillar}
+                {stage}
               </li>
             ))}
           </ol>

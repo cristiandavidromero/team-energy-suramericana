@@ -9,25 +9,29 @@ import { PageHeader } from "@/components/primitives/page-header";
 import { Rivets } from "@/components/primitives/rivets";
 import { Section, SectionHeader } from "@/components/primitives/section";
 import { buttonVariants } from "@/components/ui/button";
-import { catalogPage } from "@/content/catalog";
-import { whatsappUrl } from "@/content/site";
-import { getProducts, quoteLinks, type Product } from "@/lib/catalog";
+import type { Product } from "@/lib/catalog";
+import { quoteLinks, whatsappUrl, type Company } from "@/lib/company";
+import { pageMetadata } from "@/lib/page-metadata";
+import { getProducts } from "@/lib/server/site-collections";
+import { getSection } from "@/lib/server/site-content";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/catalogo" },
-  title: catalogPage.title,
-  description: catalogPage.description,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/catalogo", (await getSection("pagina_catalogo")).buscadores);
+}
 
-export default function CatalogPage() {
-  const products = getProducts();
-  const { help } = catalogPage;
+export default async function CatalogPage() {
+  const [products, content, company] = await Promise.all([
+    getProducts(),
+    getSection("pagina_catalogo"),
+    getSection("empresa"),
+  ]);
+  const { ayuda } = content;
 
   return (
     <>
       <PageHeader
-        title={catalogPage.title}
-        lead={catalogPage.lead}
+        title={content.titulo}
+        lead={content.texto}
         crumbs={[{ label: "Inicio", href: "/" }, { label: "Catálogo TESA" }]}
       />
 
@@ -36,7 +40,7 @@ export default function CatalogPage() {
           <ul className="flex flex-col gap-10">
             {products.map((product, i) => (
               <li key={product.slug}>
-                <ProductPlate product={product} priority={i === 0} />
+                <ProductPlate product={product} company={company} priority={i === 0} />
               </li>
             ))}
           </ul>
@@ -49,10 +53,10 @@ export default function CatalogPage() {
 
       <Section tone="paper" aria-labelledby="ayuda-catalogo">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <SectionHeader id="ayuda-catalogo" title={help.title} lead={help.text} />
+          <SectionHeader id="ayuda-catalogo" title={ayuda.titulo} lead={ayuda.texto} />
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
             <a
-              href={whatsappUrl(help.whatsapp)}
+              href={whatsappUrl(company, ayuda.whatsapp)}
               target="_blank"
               rel="noopener noreferrer"
               className={buttonVariants({ variant: "secondary", size: "lg" })}
@@ -70,7 +74,9 @@ export default function CatalogPage() {
   );
 }
 
-function ProductPlate({ product, priority }: { product: Product; priority: boolean }) {
+type ProductPlateProps = { product: Product; company: Company; priority: boolean };
+
+function ProductPlate({ product, company, priority }: ProductPlateProps) {
   const [photo] = product.fotos;
   const href = `/catalogo/${product.slug}`;
 
@@ -115,7 +121,7 @@ function ProductPlate({ product, priority }: { product: Product; priority: boole
           <ProductPrice price={product.precio} />
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <a
-              href={quoteLinks(product).whatsapp}
+              href={quoteLinks(company, product).whatsapp}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Cotizar ${product.nombre} por WhatsApp`}

@@ -3,42 +3,39 @@ import Link from "next/link";
 
 import { Container } from "@/components/primitives/container";
 import { PageHeader } from "@/components/primitives/page-header";
-import { academyPage, articlesPage, coursesPage, videosPage } from "@/content/academy";
-import { getChapters } from "@/lib/academia";
-import { getCourses } from "@/lib/courses";
-import { getVideos } from "@/lib/videos";
+import { pageMetadata } from "@/lib/page-metadata";
+import { getChapters, getCourses, getVideos } from "@/lib/server/site-collections";
+import { getSection } from "@/lib/server/site-content";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/academia" },
-  title: academyPage.title,
-  description: academyPage.description,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/academia", (await getSection("pagina_academia")).portada.buscadores);
+}
 
-export default function AcademyPage() {
+export default async function AcademyPage() {
+  const [content, videos, chapters, courses] = await Promise.all([
+    getSection("pagina_academia"),
+    getVideos(),
+    getChapters(),
+    getCourses(),
+  ]);
   const areas = [
     {
       href: "/academia/videos",
-      title: videosPage.title,
-      lead: videosPage.lead,
-      empty: videosPage.empty,
-      items: getVideos().map((video) => ({ href: `/academia/videos#${video.slug}`, label: video.titulo })),
+      content: content.videos,
+      items: videos.map((video) => ({ href: `/academia/videos#${video.slug}`, label: video.titulo })),
     },
     {
       href: "/academia/articulos",
-      title: articlesPage.title,
-      lead: articlesPage.lead,
-      empty: articlesPage.empty,
-      items: getChapters().map((chapter) => ({
+      content: content.articulos,
+      items: chapters.map((chapter) => ({
         href: `/academia/articulos/${chapter.slug}`,
         label: chapter.title,
       })),
     },
     {
       href: "/academia/cursos",
-      title: coursesPage.title,
-      lead: coursesPage.lead,
-      empty: coursesPage.empty,
-      items: getCourses()
+      content: content.cursos,
+      items: courses
         .filter((course) => !course.example)
         .map((course) => ({ href: `/academia/cursos/${course.slug}`, label: course.nombre })),
     },
@@ -47,8 +44,8 @@ export default function AcademyPage() {
   return (
     <>
       <PageHeader
-        title={academyPage.title}
-        lead={academyPage.lead}
+        title={content.portada.titulo}
+        lead={content.portada.texto}
         crumbs={[{ label: "Inicio", href: "/" }, { label: "Academia" }]}
       />
 
@@ -60,10 +57,10 @@ export default function AcademyPage() {
                 <div className="lg:col-span-7">
                   <h2 className="text-headline">
                     <Link href={area.href} className="transition-colors hover:text-sun-300">
-                      {area.title}
+                      {area.content.titulo}
                     </Link>
                   </h2>
-                  <p className="mt-5 max-w-xl text-lead text-muted-foreground">{area.lead}</p>
+                  <p className="mt-5 max-w-xl text-lead text-muted-foreground">{area.content.texto}</p>
                 </div>
                 <div className="lg:col-span-5">
                   {area.items.length > 0 ? (
@@ -81,7 +78,7 @@ export default function AcademyPage() {
                     </ul>
                   ) : (
                     <p className="border-t border-border pt-4 leading-relaxed text-muted-foreground">
-                      {area.empty}
+                      {area.content.vacio}
                     </p>
                   )}
                 </div>

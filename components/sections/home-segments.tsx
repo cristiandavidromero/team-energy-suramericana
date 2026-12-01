@@ -1,18 +1,14 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRightIcon } from "lucide-react";
 
+import { CmsPhoto } from "@/components/media/cms-photo";
+import type { ResolvedPhoto } from "@/lib/cms/fields";
 import { cn } from "@/lib/utils";
 
-export type Segment = {
-  title: string;
-  text: string;
-  image: { src: string; alt: string; blurDataURL: string };
-  bullets: string[];
-};
+export type Segment = { titulo: string; texto: string; puntos: string[]; foto: ResolvedPhoto | null };
 
 /**
  * Segmentos con pestañas numeradas (patrón ARIA tabs) y foto grande.
@@ -37,7 +33,7 @@ export function HomeSegments({ segments }: { segments: Segment[] }) {
       <div role="tablist" aria-label="Tipo de cliente" className="flex gap-2 overflow-x-auto lg:col-span-4 lg:flex-col lg:gap-0">
         {segments.map((s, i) => (
           <button
-            key={s.title}
+            key={i}
             ref={(el) => {
               tabs.current[i] = el;
             }}
@@ -60,7 +56,7 @@ export function HomeSegments({ segments }: { segments: Segment[] }) {
               {String(i + 1).padStart(2, "0")}
             </span>
             <span className="font-heading text-lg font-bold lg:text-[clamp(1.75rem,1.2rem+1.6vw,2.75rem)] lg:leading-none lg:tracking-tight">
-              {s.title}
+              {s.titulo}
             </span>
           </button>
         ))}
@@ -69,7 +65,7 @@ export function HomeSegments({ segments }: { segments: Segment[] }) {
       <div className="lg:col-span-8">
         {segments.map((s, i) => (
           <div
-            key={s.title}
+            key={i}
             id={`${base}-panel-${i}`}
             role="tabpanel"
             aria-labelledby={`${base}-tab-${i}`}
@@ -77,22 +73,18 @@ export function HomeSegments({ segments }: { segments: Segment[] }) {
             className="grid gap-6 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500 md:grid-cols-[1.3fr_1fr]"
           >
             <div className="relative aspect-[4/3] overflow-hidden rounded-3xl md:aspect-auto md:min-h-[26rem]">
-              <Image
-                src={s.image.src}
-                alt={s.image.alt}
-                fill
-                placeholder="blur"
-                blurDataURL={s.image.blurDataURL}
+              <CmsPhoto
+                photo={s.foto}
                 sizes="(min-width: 1024px) 40vw, 100vw"
                 className="object-cover"
               />
             </div>
             <div className="flex flex-col justify-between gap-8 rounded-3xl border border-white/10 bg-card p-7">
               <div>
-                <p className="text-lead text-white/85">{s.text}</p>
+                <p className="text-lead text-white/85">{s.texto}</p>
                 <ul className="mt-6 flex flex-col gap-3 text-sm text-muted-foreground">
-                  {s.bullets.map((b) => (
-                    <li key={b} className="flex gap-3">
+                  {s.puntos.map((b, j) => (
+                    <li key={j} className="flex gap-3">
                       <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-sun-500" />
                       {b}
                     </li>

@@ -8,6 +8,7 @@ import { MotionProvider } from "@/components/motion/motion-provider";
 import { ProjectView } from "@/components/projects/project-view";
 import { ServiceError } from "@/lib/server/errors";
 import { getProjectPreview } from "@/lib/server/project-admin";
+import { getSection } from "@/lib/server/site-content";
 import { requirePage } from "@/lib/server/session";
 
 export const metadata: Metadata = {
@@ -38,6 +39,7 @@ async function Preview({ params }: Pick<Props, "params">) {
     throw error;
   });
   if (!preview) notFound();
+  const [company, solutions] = await Promise.all([getSection("empresa"), getSection("pagina_soluciones")]);
 
   return (
     <MotionProvider>
@@ -45,11 +47,11 @@ async function Preview({ params }: Pick<Props, "params">) {
         Vista previa de la versión {preview.number}. El público no puede ver esta página.
         {preview.missingPower && " Falta escribir la potencia; por ahora se ve en 0."}
       </p>
-      <SiteHeader />
+      <SiteHeader company={company} />
       <main id="contenido" tabIndex={-1} className="flex-1 outline-none">
         <ProjectView project={preview.project} />
       </main>
-      <SiteFooter />
+      <SiteFooter company={company} services={solutions.lineas} />
     </MotionProvider>
   );
 }

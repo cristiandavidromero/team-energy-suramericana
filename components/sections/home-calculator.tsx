@@ -1,18 +1,28 @@
 import { Section, SectionHeader } from "@/components/primitives/section";
+import { completeSettings } from "@/lib/calculator";
+import type { PublicData } from "@/lib/server/site-content";
 
 import { SavingsCalculator } from "./savings-calculator";
 
-export function HomeCalculator() {
+type HomeCalculatorProps = {
+  intro: PublicData["pagina_inicio"]["calculadora"];
+  settings: PublicData["calculadora"];
+};
+
+export function HomeCalculator({ intro, settings }: HomeCalculatorProps) {
+  // Solo puede faltar un valor en la vista previa de un borrador.
+  const complete = completeSettings(settings);
+
   return (
     <Section id="calculadora" aria-labelledby="calculadora-title" className="scroll-mt-20">
       <SectionHeader
         id="calculadora-title"
-        kicker="Calculadora de ahorro"
-        title="¿Cuánto podría ahorrar con energía solar?"
-        lead="Mueva los controles con el valor de su factura. Le mostramos el sistema sugerido, la generación y el ahorro estimado por día, mes o año."
+        kicker={intro.etiqueta}
+        title={intro.titulo}
+        lead={intro.texto}
       />
       <div className="mt-12 lg:mt-14">
-        <SavingsCalculator />
+        {complete && <SavingsCalculator settings={complete} />}
       </div>
     </Section>
   );

@@ -12,17 +12,18 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-import { whatsappUrl } from "@/content/site";
+import { whatsappUrl, type Company } from "@/lib/company";
 import type { TrainingField, TrainingFormState } from "@/lib/training-schema";
 
 const initialState: TrainingFormState = { status: "idle" };
 
 type TrainingFormProps = {
+  company: Pick<Company, "telefono" | "mensaje_whatsapp">;
   /** Con curso es una preinscripción; sin curso, una solicitud de capacitación. */
   course?: { slug: string; name: string };
 };
 
-export function TrainingForm({ course }: TrainingFormProps) {
+export function TrainingForm({ company, course }: TrainingFormProps) {
   const [state, action, pending] = useActionState(submitTraining, initialState);
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
@@ -59,6 +60,7 @@ export function TrainingForm({ course }: TrainingFormProps) {
   const v = state.values ?? {};
   const err = state.fieldErrors ?? {};
   const whatsapp = whatsappUrl(
+    company,
     course
       ? `Hola, TEAM ENERGY. Quiero información sobre el curso: ${course.name}.`
       : "Hola, TEAM ENERGY. Quiero información sobre cursos y capacitaciones.",

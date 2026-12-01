@@ -19,8 +19,8 @@ async function main() {
   if (result.skipped.length > 0) {
     console.log(`Ya existían y no se cambiaron: ${result.skipped.join(", ")}`);
   }
-  if (process.env.CMS_PROJECTS !== "1") {
-    console.log("El sitio todavía usa los archivos. Para usar el CMS, agregue CMS_PROJECTS=1 y reinicie el sitio.");
+  if (process.env.CMS_CONTENT !== "1") {
+    console.log("El sitio todavía usa los archivos. Para usar el CMS, agregue CMS_CONTENT=1 y reinicie el sitio.");
   }
 }
 

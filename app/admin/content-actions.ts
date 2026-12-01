@@ -17,7 +17,7 @@ import {
 } from "@/lib/server/content";
 import { ServiceError } from "@/lib/server/errors";
 import { setMediaArchived, updateMedia, type MediaDetails } from "@/lib/server/media";
-import { PROJECTS_TAG } from "@/lib/server/public-projects";
+import { contentTag } from "@/lib/server/site-content";
 import { requireActor } from "@/lib/server/session";
 
 // Cada servicio comprueba la sesión, el permiso y los datos. Aquí solo se lee
@@ -36,7 +36,7 @@ async function change<T>(task: (actor: Actor) => Promise<T>) {
 async function changeSite<T>(task: (actor: Actor) => Promise<T>) {
   return change(async (actor) => {
     const result = await task(actor);
-    updateTag(PROJECTS_TAG);
+    updateTag(contentTag("proyecto"));
     return result;
   });
 }

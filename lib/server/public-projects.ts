@@ -3,25 +3,17 @@ import "server-only";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 
-import { contentEntry, contentRedirect, contentRevision, mediaAsset } from "@/db/schema";
+import { contentEntry, contentRevision, mediaAsset } from "@/db/schema";
 import { fileProjects, toProject } from "@/content/projects";
 import { readRevisionData } from "@/lib/cms/definitions";
-import { isSlug, projectAssetIds, type ProjectData } from "@/lib/cms/project-data";
+import { projectAssetIds, type ProjectData } from "@/lib/cms/project-data";
 import type { Project, ProjectClip } from "@/lib/projects";
 import { youtubeId } from "@/lib/youtube";
 
 import { getDb, type Executor } from "./db";
+import { contentTag, usesCms } from "./site-content";
 
-/** Se actualiza al publicar, ocultar o reordenar un proyecto. */
-export const PROJECTS_TAG = "proyectos";
-
-/**
- * Los proyectos tienen una sola fuente. Con CMS_PROJECTS=1 es la base: si
- * falla, hay un error y nunca se usan los archivos, que pueden estar viejos.
- */
-export function usesProjectCms() {
-  return process.env.CMS_PROJECTS === "1";
-}
+const PROJECTS_TAG = contentTag("proyecto");
 
 type Asset = typeof mediaAsset.$inferSelect;
 
@@ -91,37 +83,9 @@ async function cachedProjects() {
 const projectsFromFiles = fileProjects.map(toProject);
 
 export async function getProjects(): Promise<Project[]> {
-  return usesProjectCms() ? cachedProjects() : projectsFromFiles;
+  return usesCms() ? cachedProjects() : projectsFromFiles;
 }
 
 export async function getProject(slug: string) {
   return (await getProjects()).find((project) => project.slug === slug);
-}
-
-/** Dirección actual de un proyecto que cambió de dirección, si está visible. */
-export async function findProjectRedirect(executor: Executor, slug: string) {
-  const [row] = await executor
-    .select({ slug: contentEntry.slug })
-    .from(contentRedirect)
-    .innerJoin(contentEntry, eq(contentEntry.id, contentRedirect.entryId))
-    .where(
-      and(
-        eq(contentRedirect.type, "proyecto"),
-        eq(contentRedirect.slug, slug),
-        isNull(contentEntry.hiddenAt),
-      ),
-    );
-  return row?.slug ?? undefined;
-}
-
-async function cachedRedirect(slug: string) {
-  "use cache";
-  cacheTag(PROJECTS_TAG);
-  cacheLife("days");
-  return (await findProjectRedirect(getDb(), slug)) ?? null;
-}
-
-export async function getProjectRedirect(slug: string) {
-  // Una dirección imposible no llega a la base ni ocupa la caché.
-  return usesProjectCms() && isSlug(slug) ? cachedRedirect(slug) : null;
 }

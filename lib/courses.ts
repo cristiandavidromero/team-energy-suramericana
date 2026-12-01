@@ -50,10 +50,11 @@ export type Course = z.infer<typeof courseSchema> & {
 };
 
 /**
- * Cursos publicados, en orden. Si no hay ninguno, en desarrollo se muestra el
+ * Cursos de los archivos. Las páginas usan `getCourses` de
+ * lib/server/site-collections.ts. Si no hay ninguno, en desarrollo se muestra el
  * ejemplo ficticio; en producción la lista queda vacía.
  */
-export const getCourses = cachedInProduction((): Course[] => {
+export const getFileCourses = cachedInProduction((): Course[] => {
   const options = {
     dir: path.join(process.cwd(), "content", "cursos"),
     folder: "content/cursos",
@@ -65,10 +66,6 @@ export const getCourses = cachedInProduction((): Course[] => {
   const { slug, meta, body } = readContentFile(options, "_00-ejemplo.md");
   return [{ ...meta, slug, body, example: true }];
 });
-
-export function getCourse(slug: string) {
-  return getCourses().find((course) => course.slug === slug);
-}
 
 const bogotaDay = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/Bogota",

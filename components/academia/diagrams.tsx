@@ -1,4 +1,4 @@
-import type { DiagramName } from "@/lib/academia";
+import type { DiagramName } from "@/lib/cms/markdown";
 
 // Esquemas de la Academia, al estilo de un diagrama unifilar.
 // `ChapterCover`: versión sin texto para la portada. `Diagram`: versión con rótulos.

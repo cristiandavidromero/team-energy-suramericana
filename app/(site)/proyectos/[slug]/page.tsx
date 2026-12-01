@@ -9,10 +9,10 @@ import { Section } from "@/components/primitives/section";
 import { ProjectView } from "@/components/projects/project-view";
 import { ResultMetrics } from "@/components/results/result-metrics";
 import { buttonVariants } from "@/components/ui/button";
-import { resultsPage } from "@/content/results";
 import { formatPower } from "@/lib/projects";
-import { getResults } from "@/lib/results";
-import { getProject, getProjectRedirect, getProjects } from "@/lib/server/public-projects";
+import { getResults } from "@/lib/server/site-collections";
+import { getProject, getProjects } from "@/lib/server/public-projects";
+import { getRedirect, getSection } from "@/lib/server/site-content";
 
 // Cache Components exige al menos una ruta: si no hay proyectos, se usa una que responde "no encontrado".
 export async function generateStaticParams() {
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: PageProps<"/proyectos/[slug]"
 // instantánea entre proyectos (el slug llega con la URL).
 export default async function ProjectPage({ params }: PageProps<"/proyectos/[slug]">) {
   // No la quite. Next guarda los proyectos en la plantilla general de esta ruta.
-  // Con esta lectura, la plantilla también vence con PROJECTS_TAG. Sin ella, el
+  // Con esta lectura, la plantilla también vence al publicar u ocultar un proyecto. Sin ella, el
   // primer visitante podría ver un proyecto oculto o no encontrar uno nuevo.
   await getProjects();
 
@@ -64,13 +64,14 @@ async function ProjectDetail({ params }: { params: PageProps<"/proyectos/[slug]"
   const projects = await getProjects();
   const index = projects.findIndex((p) => p.slug === slug);
   if (index === -1) {
-    const current = await getProjectRedirect(slug);
+    const current = await getRedirect("proyecto", slug);
     if (current) permanentRedirect(`/proyectos/${current}`);
     notFound();
   }
 
   const project = projects[index];
-  const results = getResults().filter((result) => result.proyecto === project.slug);
+  const [allResults, resultsPage] = await Promise.all([getResults(), getSection("pagina_resultados")]);
+  const results = allResults.filter((result) => result.proyecto === project.slug);
   const prev = projects[index - 1];
   const next = projects[index + 1];
 
@@ -81,7 +82,7 @@ async function ProjectDetail({ params }: { params: PageProps<"/proyectos/[slug]"
       {results.length > 0 && (
         <Section tone="paper" aria-labelledby="resultados-proyecto">
           <h2 id="resultados-proyecto" className="mb-10 text-headline">
-            {resultsPage.title}
+            {resultsPage.titulo}
           </h2>
           <div className="flex flex-col gap-12">
             {results.map((result) => (
@@ -96,7 +97,7 @@ async function ProjectDetail({ params }: { params: PageProps<"/proyectos/[slug]"
               </div>
             ))}
           </div>
-          <p className="mt-8 max-w-4xl text-sm leading-relaxed text-muted-foreground">{resultsPage.caveat}</p>
+          <p className="mt-8 max-w-4xl text-sm leading-relaxed text-muted-foreground">{resultsPage.aviso}</p>
         </Section>
       )}
 

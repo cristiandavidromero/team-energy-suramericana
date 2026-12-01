@@ -1,4 +1,4 @@
-import type { SocialNetwork } from "@/content/site";
+import type { SocialNetwork } from "@/lib/company";
 
 // Trazados de Simple Icons (CC0), copiados para no cargar todo el paquete en el cliente.
 const paths = {

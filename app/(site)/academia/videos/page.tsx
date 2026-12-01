@@ -5,27 +5,27 @@ import { YouTubeEmbed } from "@/components/content/youtube-embed";
 import { PageHeader } from "@/components/primitives/page-header";
 import { Section } from "@/components/primitives/section";
 import { buttonVariants } from "@/components/ui/button";
-import { videosPage } from "@/content/academy";
-import { getVideos } from "@/lib/videos";
+import { pageMetadata } from "@/lib/page-metadata";
+import { getVideos } from "@/lib/server/site-collections";
+import { getSection } from "@/lib/server/site-content";
 
-export function generateMetadata(): Metadata {
+export async function generateMetadata(): Promise<Metadata> {
+  const { videos: content } = await getSection("pagina_academia");
   return {
-    alternates: { canonical: "/academia/videos" },
-    title: videosPage.title,
-    description: videosPage.description,
+    ...pageMetadata("/academia/videos", content.buscadores),
     // Sin videos, la página no debe salir en los buscadores.
-    robots: getVideos().length === 0 ? { index: false } : undefined,
+    robots: (await getVideos()).length === 0 ? { index: false } : undefined,
   };
 }
 
-export default function VideosPage() {
-  const videos = getVideos();
+export default async function VideosPage() {
+  const [videos, { videos: content }] = await Promise.all([getVideos(), getSection("pagina_academia")]);
 
   return (
     <>
       <PageHeader
-        title={videosPage.title}
-        lead={videosPage.lead}
+        title={content.titulo}
+        lead={content.texto}
         crumbs={[
           { label: "Inicio", href: "/" },
           { label: "Academia", href: "/academia" },
@@ -46,7 +46,7 @@ export default function VideosPage() {
           </ul>
         ) : (
           <div className="max-w-2xl">
-            <p className="text-lead">{videosPage.empty}</p>
+            <p className="text-lead">{content.vacio}</p>
             <Link
               href="/academia/articulos"
               className={buttonVariants({ variant: "outline", size: "lg", className: "mt-8" })}

@@ -5,23 +5,22 @@ import { ChapterCover } from "@/components/academia/diagrams";
 import { Container } from "@/components/primitives/container";
 import { PageHeader } from "@/components/primitives/page-header";
 import { buttonVariants } from "@/components/ui/button";
-import { articlesPage } from "@/content/academy";
-import { getChapters } from "@/lib/academia";
+import { pageMetadata } from "@/lib/page-metadata";
+import { getChapters } from "@/lib/server/site-collections";
+import { getSection } from "@/lib/server/site-content";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/academia/articulos" },
-  title: articlesPage.title,
-  description: articlesPage.description,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/academia/articulos", (await getSection("pagina_academia")).articulos.buscadores);
+}
 
-export default function ArticlesPage() {
-  const chapters = getChapters();
+export default async function ArticlesPage() {
+  const [chapters, { articulos: content }] = await Promise.all([getChapters(), getSection("pagina_academia")]);
 
   return (
     <>
       <PageHeader
-        title={articlesPage.title}
-        lead={articlesPage.lead}
+        title={content.titulo}
+        lead={content.texto}
         crumbs={[
           { label: "Inicio", href: "/" },
           { label: "Academia", href: "/academia" },

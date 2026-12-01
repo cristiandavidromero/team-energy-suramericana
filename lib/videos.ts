@@ -14,8 +14,10 @@ const videoSchema = z.strictObject({
   youtube: z.string().refine((url) => youtubeId(url) !== undefined, "debe ser el enlace de un video de YouTube"),
 });
 
-/** Videos publicados, en orden. */
-export const getVideos = cachedInProduction(() =>
+export type Video = z.infer<typeof videoSchema> & { slug: string; youtubeId: string };
+
+/** Videos de los archivos. Las páginas usan `getVideos` de lib/server/site-collections.ts. */
+export const getFileVideos = cachedInProduction((): Video[] =>
   readContentFolder({
     dir: path.join(process.cwd(), "content", "videos"),
     folder: "content/videos",

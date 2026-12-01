@@ -8,7 +8,7 @@ import { projectStatuses } from "@/lib/cms/project-data";
 import { formatPower, kindLabel, statusLabel } from "@/lib/projects";
 import { listEntries } from "@/lib/server/content";
 import { getProjectReport } from "@/lib/server/project-admin";
-import { usesProjectCms } from "@/lib/server/public-projects";
+import { usesCms } from "@/lib/server/site-content";
 import { requirePage } from "@/lib/server/session";
 
 export const metadata: Metadata = { title: "Proyectos" };
@@ -32,7 +32,7 @@ export default async function ProjectsAdminPage() {
         )}
       </div>
 
-      {!usesProjectCms() && (
+      {!usesCms() && (
         <p role="note" className="mt-8 max-w-3xl rounded-md bg-sun-500/10 p-5 leading-relaxed">
           El sitio todavía no usa este panel: lo que publique aquí no se verá hasta activarlo.
         </p>

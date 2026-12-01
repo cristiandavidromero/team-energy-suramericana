@@ -10,7 +10,8 @@ import { getEntry, moveEntry, publishEntry, saveDraft, setEntryHidden, submitFor
 import { closeDb, getDb } from "@/lib/server/db";
 import { importProjects } from "@/lib/server/import-projects";
 import { getProjectPreview, getProjectReport } from "@/lib/server/project-admin";
-import { findProjectRedirect, getProjects, readPublishedProjects } from "@/lib/server/public-projects";
+import { getProjects, readPublishedProjects } from "@/lib/server/public-projects";
+import { findRedirect } from "@/lib/server/site-content";
 
 import { signedIn } from "./helpers";
 
@@ -71,10 +72,10 @@ describe("importación", () => {
 
 describe("sitio", () => {
   it("redirige la dirección anterior, pero no hacia un proyecto oculto", async () => {
-    expect(await findProjectRedirect(getDb(), "hotel-villamizar")).toBe("villamizar-nuevo");
+    expect(await findRedirect(getDb(), "proyecto", "hotel-villamizar")).toBe("villamizar-nuevo");
     await setEntryHidden(actor, "proyecto", await idOf("villamizar-nuevo"), true);
-    expect(await findProjectRedirect(getDb(), "hotel-villamizar")).toBeUndefined();
-    expect(await findProjectRedirect(getDb(), "no-existe")).toBeUndefined();
+    expect(await findRedirect(getDb(), "proyecto", "hotel-villamizar")).toBeUndefined();
+    expect(await findRedirect(getDb(), "proyecto", "no-existe")).toBeUndefined();
   });
 
   it("muestra el orden del CMS y no los borradores", async () => {
@@ -91,7 +92,7 @@ describe("sitio", () => {
 
   it("usa una sola fuente y nunca vuelve a los archivos si la base falla", async () => {
     expect(await getProjects()).toEqual(fileProjects.map(toProject));
-    vi.stubEnv("CMS_PROJECTS", "1");
+    vi.stubEnv("CMS_CONTENT", "1");
     vi.stubEnv("DATABASE_URL", "postgresql://nadie:x@127.0.0.1:1/no_existe");
     await closeDb();
     try {

@@ -2,12 +2,10 @@ import path from "node:path";
 
 import { z } from "zod";
 
-import { baseFields, cachedInProduction, contentError, headingId, readContentFolder } from "./content-files";
+import { diagramNames, markdownSections, type DiagramName } from "./cms/markdown";
+import { baseFields, cachedInProduction, contentError, readContentFolder } from "./content-files";
 
 // Capítulos de content/academia/*.md. Guía de edición: content/academia/_LEEME.md
-
-export const diagramNames = ["sistema", "dia-solar", "tipos"] as const;
-export type DiagramName = (typeof diagramNames)[number];
 
 const FOLDER = "content/academia";
 const WORDS_PER_MINUTE = 200;
@@ -35,22 +33,23 @@ export type Chapter = {
   minutes: number;
 };
 
-/** Capítulos publicados, en orden. */
-export const getChapters = cachedInProduction((): Chapter[] =>
+/** Agrega el índice y el tiempo de lectura, que se calculan con el texto. */
+export function buildChapter(chapter: Omit<Chapter, "sections" | "minutes">): Chapter {
+  return {
+    ...chapter,
+    sections: markdownSections(chapter.body),
+    minutes: Math.max(1, Math.round(chapter.body.split(/\s+/).length / WORDS_PER_MINUTE)),
+  };
+}
+
+/** Capítulos de los archivos. Las páginas usan `getChapters` de lib/server/site-collections.ts. */
+export const getFileChapters = cachedInProduction((): Chapter[] =>
   readContentFolder({
     dir: path.join(process.cwd(), "content", "academia"),
     folder: FOLDER,
     schema: chapterSchema,
   }).map(({ file, number, slug, meta, body }) => {
-    const sections = [...body.matchAll(/^## +(.+?) *$/gm)].map(([, heading]) => {
-      const title = heading.replace(/[*_`]/g, "");
-      return { id: headingId(title), title };
-    });
-    if (new Set(sections.map((s) => s.id)).size !== sections.length) {
-      throw contentError(FOLDER, file, "Hay dos subtítulos (##) iguales; cambie uno.");
-    }
-
-    return {
+    const chapter = buildChapter({
       number,
       slug,
       title: meta.titulo,
@@ -59,12 +58,10 @@ export const getChapters = cachedInProduction((): Chapter[] =>
       diagram: meta.diagrama,
       sources: meta.fuentes,
       body,
-      sections,
-      minutes: Math.max(1, Math.round(body.split(/\s+/).length / WORDS_PER_MINUTE)),
-    };
+    });
+    if (new Set(chapter.sections.map((section) => section.id)).size !== chapter.sections.length) {
+      throw contentError(FOLDER, file, "Hay dos subtítulos (##) iguales; cambie uno.");
+    }
+    return chapter;
   }),
 );
-
-export function getChapter(slug: string) {
-  return getChapters().find((chapter) => chapter.slug === slug);
-}

@@ -2,7 +2,7 @@
 // Estados actualizados por la empresa en diciembre de 2026: todos culminados,
 // excepto GD + BESS Maní, que está en desarrollo.
 //
-// Este archivo solo se usa mientras CMS_PROJECTS no está activo. También es el
+// Este archivo solo se usa mientras CMS_CONTENT no está activo. También es el
 // origen de `npm run cms:importar`. Después de activar el CMS, editarlo no
 // cambia el sitio: los proyectos se editan en /admin/proyectos.
 

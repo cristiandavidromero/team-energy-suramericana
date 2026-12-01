@@ -2,8 +2,6 @@ import path from "node:path";
 
 import { z } from "zod";
 
-import { whatsappUrl } from "@/content/site";
-
 import { assertPublicFile, baseFields, cachedInProduction, readContentFolder } from "./content-files";
 
 // Productos de content/catalogo/*.md. Guía de edición: content/catalogo/_LEEME.md
@@ -39,8 +37,8 @@ const productSchema = z.strictObject({
 
 export type Product = z.infer<typeof productSchema> & { slug: string; body: string };
 
-/** Productos publicados, en orden. */
-export const getProducts = cachedInProduction((): Product[] =>
+/** Productos de los archivos. Las páginas usan `getProducts` de lib/server/site-collections.ts. */
+export const getFileProducts = cachedInProduction((): Product[] =>
   readContentFolder({
     dir: path.join(process.cwd(), "content", "catalogo"),
     folder: "content/catalogo",
@@ -52,20 +50,8 @@ export const getProducts = cachedInProduction((): Product[] =>
   }),
 );
 
-export function getProduct(slug: string) {
-  return getProducts().find((product) => product.slug === slug);
-}
-
 const cop = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
 
 export function formatPrice(price: number) {
   return `${cop.format(price)} COP`;
-}
-
-/** Enlaces para cotizar, con el nombre del producto ya escrito. */
-export function quoteLinks(product: Pick<Product, "nombre">) {
-  return {
-    whatsapp: whatsappUrl(`Hola, TEAM ENERGY. Quiero cotizar este producto: ${product.nombre}.`),
-    form: `/contacto?producto=${encodeURIComponent(product.nombre)}`,
-  };
 }
