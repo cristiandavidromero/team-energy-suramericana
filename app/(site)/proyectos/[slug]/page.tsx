@@ -9,10 +9,11 @@ import { Section } from "@/components/primitives/section";
 import { ProjectView } from "@/components/projects/project-view";
 import { ResultMetrics } from "@/components/results/result-metrics";
 import { buttonVariants } from "@/components/ui/button";
-import { formatPower } from "@/lib/projects";
+import { formatPower, type Project } from "@/lib/projects";
+import type { Result } from "@/lib/results";
 import { getResults } from "@/lib/server/site-collections";
 import { getProject, getProjects } from "@/lib/server/public-projects";
-import { getRedirect, getSection } from "@/lib/server/site-content";
+import { getRedirect, getSection, type PublicData } from "@/lib/server/site-content";
 
 // Cache Components exige al menos una ruta: si no hay proyectos, se usa una que responde "no encontrado".
 export async function generateStaticParams() {
@@ -35,14 +36,19 @@ export async function generateMetadata({ params }: PageProps<"/proyectos/[slug]"
 // Las fichas publicadas se prerenderizan; el Suspense permite navegación
 // instantánea entre proyectos (el slug llega con la URL).
 export default async function ProjectPage({ params }: PageProps<"/proyectos/[slug]">) {
-  // No la quite. Next guarda los proyectos en la plantilla general de esta ruta.
-  // Con esta lectura, la plantilla también vence al publicar u ocultar un proyecto. Sin ella, el
-  // primer visitante podría ver un proyecto oculto o no encontrar uno nuevo.
-  await getProjects();
+  // Todos los datos se leen aquí, antes de conocer la dirección. Next guarda
+  // datos con caché en la plantilla general de la ruta: si la ficha los leyera
+  // por su cuenta, la plantilla no vencería al cambiarlos. El primer visitante
+  // podría ver un proyecto oculto o no encontrar uno nuevo.
+  const [projects, results, resultsPage] = await Promise.all([
+    getProjects(),
+    getResults(),
+    getSection("pagina_resultados"),
+  ]);
 
   return (
     <Suspense fallback={<ProjectFallback />}>
-      <ProjectDetail params={params} />
+      <ProjectDetail params={params} projects={projects} allResults={results} resultsPage={resultsPage} />
     </Suspense>
   );
 }
@@ -59,9 +65,14 @@ function ProjectFallback() {
   );
 }
 
-async function ProjectDetail({ params }: { params: PageProps<"/proyectos/[slug]">["params"] }) {
+type ProjectDetailProps = Pick<PageProps<"/proyectos/[slug]">, "params"> & {
+  projects: Project[];
+  allResults: Result[];
+  resultsPage: PublicData["pagina_resultados"];
+};
+
+async function ProjectDetail({ params, projects, allResults, resultsPage }: ProjectDetailProps) {
   const { slug } = await params;
-  const projects = await getProjects();
   const index = projects.findIndex((p) => p.slug === slug);
   if (index === -1) {
     const current = await getRedirect("proyecto", slug);
@@ -70,7 +81,6 @@ async function ProjectDetail({ params }: { params: PageProps<"/proyectos/[slug]"
   }
 
   const project = projects[index];
-  const [allResults, resultsPage] = await Promise.all([getResults(), getSection("pagina_resultados")]);
   const results = allResults.filter((result) => result.proyecto === project.slug);
   const prev = projects[index - 1];
   const next = projects[index + 1];
