@@ -38,7 +38,7 @@ export default function ContactPage() {
     <>
       <PageHeader
         title="Solicite una evaluación energética"
-        lead="Cuéntenos sobre su proyecto solar y conversemos sobre cómo hacerlo realidad. Revisamos su consumo, el espacio disponible y la intención del proyecto."
+        lead="Cuéntenos sobre su proyecto solar y conversemos sobre cómo hacerlo realidad. Revisamos su consumo, el espacio disponible y la intención del proyecto. Si quiere, adjunte su factura de energía en PDF o foto para facilitar la evaluación inicial."
         crumbs={[{ label: "Inicio", href: "/" }, { label: "Contacto" }]}
       />
 

@@ -4,6 +4,8 @@
 export type NavItem = {
   label: string;
   href: `/${string}`;
+  /** Submenú: desplegable en computador y lista debajo del enlace en celular. */
+  children?: readonly { label: string; href: `/${string}` }[];
 };
 
 export type SocialNetwork = "instagram" | "facebook";
@@ -32,7 +34,17 @@ export const site = {
   nav: [
     { label: "Inicio", href: "/" },
     { label: "Soluciones", href: "/soluciones" },
+    { label: "Catálogo TESA", href: "/catalogo" },
     { label: "Proyectos", href: "/proyectos" },
+    {
+      label: "Academia",
+      href: "/academia",
+      children: [
+        { label: "Videos educativos", href: "/academia/videos" },
+        { label: "Artículos técnicos", href: "/academia/articulos" },
+        { label: "Cursos y capacitaciones", href: "/academia/cursos" },
+      ],
+    },
     { label: "Nosotros", href: "/nosotros" },
     { label: "Contacto", href: "/contacto" },
   ] satisfies NavItem[],

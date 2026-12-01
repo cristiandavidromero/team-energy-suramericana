@@ -15,7 +15,7 @@ export function SiteHeader() {
       <Container size="wide" className="flex h-16 items-center justify-between gap-6 sm:h-[4.5rem]">
         <Logo tone="dark" priority />
 
-        <nav aria-label="Principal" className="hidden lg:block">
+        <nav aria-label="Principal" className="hidden xl:block">
           <NavLinks items={site.nav} variant="desktop" />
         </nav>
 

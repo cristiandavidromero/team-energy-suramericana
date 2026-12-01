@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { CircleCheckIcon } from "lucide-react";
 
 import { submitContact } from "@/app/(site)/contacto/actions";
@@ -22,12 +22,44 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { whatsappUrl } from "@/content/site";
-import { sectors, type ContactField, type ContactFormState } from "@/lib/contact-schema";
+import { BILL_FIELD } from "@/lib/bill-files";
+import {
+  contactSchema,
+  sectors,
+  type ContactField,
+  type ContactFormState,
+} from "@/lib/contact-schema";
+
+import { BillUpload } from "./bill-upload";
 
 const initialState: ContactFormState = { status: "idle" };
 
+/** Mensaje automático del catálogo, sin cambios. */
+const QUOTE_PATTERN = /^Quiero cotizar este producto: .{1,80}\.$/;
+
 export function ContactForm() {
-  const [state, action, pending] = useActionState(submitContact, initialState);
+  const [files, setFiles] = useState<File[]>([]);
+  const [preparing, setPreparing] = useState(false);
+  const [state, action, pending] = useActionState(
+    async (prev: ContactFormState, formData: FormData): Promise<ContactFormState> => {
+      for (const file of files) formData.append(BILL_FIELD, file);
+      try {
+        return await submitContact(prev, formData);
+      } catch {
+        // Sin conexión o solicitud rechazada: se conserva lo escrito y lo adjunto.
+        return {
+          status: "error",
+          message:
+            "No pudimos enviar su solicitud. Revise su conexión e intente de nuevo. Si adjuntó archivos, también puede enviarla sin ellos o escribirnos por WhatsApp.",
+          values: Object.fromEntries(
+            contactSchema.keyof().options.map((name) => [name, String(formData.get(name) ?? "")]),
+          ),
+          submittedAt: Date.now(),
+        };
+      }
+    },
+    initialState,
+  );
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
 
@@ -40,11 +72,20 @@ export function ContactForm() {
     if (state.status === "success") successRef.current?.focus();
   }, [state]);
 
-  // Prellenado desde la calculadora (?consumo=...).
+  // Prellenado desde la calculadora (?consumo=...) y el catálogo (?producto=...).
   useEffect(() => {
-    const consumo = new URLSearchParams(window.location.search).get("consumo");
+    const params = new URLSearchParams(window.location.search);
+
+    const consumo = params.get("consumo");
     const input = formRef.current?.querySelector<HTMLInputElement>("#consumo");
     if (consumo && input && !input.value) input.value = consumo.slice(0, 80);
+
+    // No toca lo que escribió la persona; sí cambia el texto automático de otro producto.
+    const producto = params.get("producto");
+    const message = formRef.current?.querySelector<HTMLTextAreaElement>("#mensaje");
+    if (producto && message && (!message.value || QUOTE_PATTERN.test(message.value))) {
+      message.value = `Quiero cotizar este producto: ${producto.slice(0, 80)}.`;
+    }
   }, []);
 
   if (state.status === "success") {
@@ -185,7 +226,9 @@ export function ContactForm() {
               aria-invalid={invalid("consumo")}
               aria-describedby={invalid("consumo") ? "consumo-help consumo-error" : "consumo-help"}
             />
-            <FieldDescription id="consumo-help">Un valor aproximado es suficiente.</FieldDescription>
+            <FieldDescription id="consumo-help">
+              Un valor aproximado es suficiente. Si adjunta su factura, puede dejarlo vacío.
+            </FieldDescription>
             <FieldError id="consumo-error">{err.consumo}</FieldError>
           </Field>
         </div>
@@ -239,6 +282,15 @@ export function ContactForm() {
           <FieldError id="mensaje-error">{err.mensaje}</FieldError>
         </Field>
 
+        <BillUpload
+          files={files}
+          onFilesChange={setFiles}
+          preparing={preparing}
+          onPreparingChange={setPreparing}
+          serverError={err.factura}
+          disabled={pending}
+        />
+
         {/* Honeypot anti-spam: oculto para personas y lectores de pantalla */}
         <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
           <label htmlFor="website">No llenar este campo</label>
@@ -255,15 +307,15 @@ export function ContactForm() {
           />
           <div className="flex flex-col gap-1">
             <FieldLabel htmlFor="autorizacion" className="font-normal">
-              Autorizo a TEAM ENERGY SURAMÉRICA S.A.S. a tratar mis datos personales para responder
-              esta solicitud, conforme a la Ley 1581 de 2012. *
+              Autorizo a TEAM ENERGY SURAMÉRICA S.A.S. a tratar mis datos personales, incluidos los de
+              la factura si la adjunto, para responder esta solicitud, conforme a la Ley 1581 de 2012. *
             </FieldLabel>
             <FieldError id="autorizacion-error">{err.autorizacion}</FieldError>
           </div>
         </Field>
 
         <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center">
-          <Button type="submit" size="lg" disabled={pending}>
+          <Button type="submit" size="lg" disabled={pending || preparing}>
             {pending && <Spinner data-icon="inline-start" aria-hidden />}
             {pending ? "Enviando solicitud…" : "Enviar solicitud"}
           </Button>

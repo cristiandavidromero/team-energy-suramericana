@@ -56,5 +56,9 @@
   "proyectos\\hotel-herblan\\fachada.webp": "{\"src\":\"assets/brochure/hotel-herblan-fachada.jpg\",\"maxWidth\":2400,\"q\":80}",
   "proyectos\\alcaldia-la-esperanza\\cubierta.webp": "{\"src\":\"assets/brochure/alcaldia-la-esperanza.jpg\",\"maxWidth\":2400,\"q\":80}",
   "proyectos\\impresion-digital\\paneles.webp": "{\"src\":\"assets/brochure/impresion-digital.jpg\",\"maxWidth\":2400,\"q\":80}",
-  "proyectos\\eco-sun\\plano.webp": "{\"src\":\"assets/brochure/eco-sun-plano.jpg\",\"maxWidth\":2400,\"q\":80}"
+  "proyectos\\eco-sun\\plano.webp": "{\"src\":\"assets/brochure/eco-sun-plano.jpg\",\"maxWidth\":2400,\"q\":80}",
+  "catalogo\\tesa-3000\\frente.webp": "{\"src\":\"Tesa 3000/WhatsApp Image 2026-10-15 at 6.03.14 PM.jpeg\",\"maxWidth\":2400,\"q\":80}",
+  "catalogo\\tesa-3000\\lateral.webp": "{\"src\":\"Tesa 3000/WhatsApp Image 2026-10-15 at 6.03.14 PM (1).jpeg\",\"maxWidth\":2400,\"q\":80,\"crop\":{\"left\":0,\"top\":534,\"width\":762,\"height\":490}}",
+  "catalogo\\tesa-3000\\posterior.webp": "{\"src\":\"Tesa 3000/WhatsApp Image 2026-10-15 at 6.03.14 PM (1).jpeg\",\"maxWidth\":2400,\"q\":80,\"crop\":{\"left\":0,\"top\":0,\"width\":762,\"height\":524}}",
+  "catalogo\\tesa-3000\\superior.webp": "{\"src\":\"Tesa 3000/WhatsApp Image 2026-10-15 at 6.03.14 PM (1).jpeg\",\"maxWidth\":2400,\"q\":80,\"crop\":{\"left\":774,\"top\":534,\"width\":762,\"height\":490}}"
 }

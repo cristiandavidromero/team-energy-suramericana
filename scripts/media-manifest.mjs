@@ -170,6 +170,35 @@ export const images = [
     alt: "Vista general del plano de canalización del proyecto ECO SUN",
   },
 
+  // Catálogo TESA. La composición de 4 vistas se recorta con `crop`.
+  {
+    id: "tesa-3000-frente",
+    src: "Tesa 3000/WhatsApp Image 2026-10-15 at 6.03.14 PM.jpeg",
+    out: "catalogo/tesa-3000/frente.webp",
+    alt: "Vista frontal de la TESA 3000",
+  },
+  {
+    id: "tesa-3000-lateral",
+    src: "Tesa 3000/WhatsApp Image 2026-10-15 at 6.03.14 PM (1).jpeg",
+    crop: { left: 0, top: 534, width: 762, height: 490 },
+    out: "catalogo/tesa-3000/lateral.webp",
+    alt: "Vista lateral de la TESA 3000",
+  },
+  {
+    id: "tesa-3000-posterior",
+    src: "Tesa 3000/WhatsApp Image 2026-10-15 at 6.03.14 PM (1).jpeg",
+    crop: { left: 0, top: 0, width: 762, height: 524 },
+    out: "catalogo/tesa-3000/posterior.webp",
+    alt: "Vista posterior de la TESA 3000",
+  },
+  {
+    id: "tesa-3000-superior",
+    src: "Tesa 3000/WhatsApp Image 2026-10-15 at 6.03.14 PM (1).jpeg",
+    crop: { left: 774, top: 534, width: 762, height: 490 },
+    out: "catalogo/tesa-3000/superior.webp",
+    alt: "Vista superior de la TESA 3000",
+  },
+
   // Equipo
   {
     id: "equipo",

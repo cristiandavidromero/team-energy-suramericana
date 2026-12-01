@@ -7,6 +7,8 @@ import { ProjectGallery } from "@/components/media/project-gallery";
 import { ProjectVideo } from "@/components/media/project-video";
 import { Container } from "@/components/primitives/container";
 import { PageHeader } from "@/components/primitives/page-header";
+import { Section } from "@/components/primitives/section";
+import { ResultMetrics } from "@/components/results/result-metrics";
 import { buttonVariants } from "@/components/ui/button";
 import {
   formatPower,
@@ -17,7 +19,9 @@ import {
   statusLabel,
 } from "@/content/projects";
 import { projectGalleries, projectVideos, video } from "@/content/media";
+import { resultsPage } from "@/content/results";
 import { site } from "@/content/site";
+import { getResults } from "@/lib/results";
 import { cn } from "@/lib/utils";
 
 export function generateStaticParams() {
@@ -69,6 +73,7 @@ async function ProjectDetail({ params }: { params: PageProps<"/proyectos/[slug]"
   const projectVideo = projectVideos[project.slug];
   const clip = projectVideo ? video(projectVideo.id) : undefined;
   const hasMedia = Boolean(gallery || clip);
+  const results = getResults().filter((result) => result.proyecto === project.slug);
   const index = projects.findIndex((p) => p.slug === project.slug);
   const prev = projects[index - 1];
   const next = projects[index + 1];
@@ -152,6 +157,28 @@ async function ProjectDetail({ params }: { params: PageProps<"/proyectos/[slug]"
           )}
         </Container>
       </section>
+
+      {results.length > 0 && (
+        <Section tone="paper" aria-labelledby="resultados-proyecto">
+          <h2 id="resultados-proyecto" className="mb-10 text-headline">
+            {resultsPage.title}
+          </h2>
+          <div className="flex flex-col gap-12">
+            {results.map((result) => (
+              <div key={result.slug}>
+                <ResultMetrics result={result} />
+                <Link
+                  href={`/resultados#${result.slug}`}
+                  className={buttonVariants({ variant: "outline", size: "lg", className: "mt-6" })}
+                >
+                  Ver las facturas comparadas
+                </Link>
+              </div>
+            ))}
+          </div>
+          <p className="mt-8 max-w-4xl text-sm leading-relaxed text-muted-foreground">{resultsPage.caveat}</p>
+        </Section>
+      )}
 
       <nav aria-label="Otros proyectos" className="border-t border-border bg-paper">
         <Container size="wide" className="grid sm:grid-cols-2">

@@ -176,6 +176,34 @@ export const mediaImages = {
     "alt": "Vista general del plano de canalización del proyecto ECO SUN",
     "blurDataURL": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAADQAQCdASoQAAkAA4BaJZwCw7EO+l/sAAD+8jS1PzA5ZYj6JQwW4TTZl6LlfnOwCOcAAA=="
   },
+  "tesa-3000-frente": {
+    "src": "/media/catalogo/tesa-3000/frente.webp",
+    "width": 1448,
+    "height": 1086,
+    "alt": "Vista frontal de la TESA 3000",
+    "blurDataURL": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAADwAQCdASoQAAwAA4BaJZQAD5CP8xf5/4AA/I/63OlnYZ+TOCFMrmh6+cjK303sXJo5QwhlJ5ZtD26Nrp/of7T9UNN+fn+faP+HsugvGfv4CqbJqxn12jTqXxIrvtV9DpBZMP2NR1IDwAAA"
+  },
+  "tesa-3000-lateral": {
+    "src": "/media/catalogo/tesa-3000/lateral.webp",
+    "width": 762,
+    "height": 490,
+    "alt": "Vista lateral de la TESA 3000",
+    "blurDataURL": "data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAADwAQCdASoQAAoAA4BaJZQC7ADM5ZvZgAAA/mh+8MuBzgC5/fPPL9gJGfziTMb3yto2rx5LetZIdPTax5BHTLZMR9jjrHZRrG7j6VOzZoOlQVNJuSa71EmxcgQcAAAA"
+  },
+  "tesa-3000-posterior": {
+    "src": "/media/catalogo/tesa-3000/posterior.webp",
+    "width": 762,
+    "height": 524,
+    "alt": "Vista posterior de la TESA 3000",
+    "blurDataURL": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAAAQAgCdASoQAAsAA4BaJZQAAud+LP4SyOwAAP6Rv2eTl7fxDfl5MKkhAXMmqpf2EO/mJKEB10dNHpOP1bZsOW8JwWPAQVuyo3hgGAHhPu5eRX6/LAAAAA=="
+  },
+  "tesa-3000-superior": {
+    "src": "/media/catalogo/tesa-3000/superior.webp",
+    "width": 762,
+    "height": 490,
+    "alt": "Vista superior de la TESA 3000",
+    "blurDataURL": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADQAQCdASoQAAoAA4BaJZwAAiINb2/osAD+YVC4TGzP9YdpUekiH4KYAdN2Nm237GTAem0mgLKjI0dy0rCsMYL/Rt+H2zLxGd+hM0kV8hAAAA=="
+  },
   "equipo": {
     "src": "/media/equipo/equipo.webp",
     "width": 1280,

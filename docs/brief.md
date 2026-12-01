@@ -110,7 +110,7 @@ Frase de equipo (sitio anterior): "La ingeniería es nuestra profesión, hacer l
 5. Puesta en marcha — Realizamos pruebas y validaciones para asegurar el correcto funcionamiento.
 6. Acompañamiento técnico — Brindamos soporte durante la operación y el desarrollo del sistema.
 
-Líneas adicionales: Almacenamiento BESS · Parques solares / generación distribuida · Legalización ante el operador de red · TESA 3000 (solución energética portátil). [CONFIRMAR ficha de TESA 3000]
+Líneas adicionales: Almacenamiento BESS · Parques solares / generación distribuida · Legalización ante el operador de red · TESA 3000 (sistema híbrido portátil). Según el afiche de la empresa: 3.000 W, entrada solar, entrada de red y salida a cargas; para viviendas, comercios, campo, obras y zonas remotas. [CONFIRMAR ficha técnica completa, precio y garantía]
 
 ### Proceso (7)
 01 Evaluación — Revisamos consumo, espacio e intención del proyecto.

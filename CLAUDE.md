@@ -148,6 +148,83 @@ docs/brief.md
 - **Nunca stock.** Un proyecto sin fotos no muestra galería.
 - **Fotos por proyecto:** la prueba de cada asignación está en `docs/fotos-proyectos.md`. No asignar fotos sin prueba (brochure, GPS, letrero o confirmación de la empresa). Las imágenes sacadas del brochure están en `assets/brochure/` y se declaran en el manifiesto con `local: true`.
 
+## Plataforma: CMS, portal de clientes y referidos (en planeación)
+
+- **Plan:** `docs/plan-plataforma.md`. Está **por aprobar**; no empezar una fase sin la aprobación del usuario.
+- **Propuesta:** mismo proyecto de Next.js, Neon PostgreSQL con Drizzle, Better Auth, Vercel Blob (público y privado) y API REST solo donde haga falta.
+- **Mientras tanto:** el contenido se sigue editando en los archivos de texto. Cada sección cambia al CMS cuando termina su migración.
+- **Reglas fijas:** nunca usar datos reales fuera de producción ni en el repositorio público; no activar referidos sin condiciones aprobadas; no tocar el DNS de teamenergysuramerica.com sin autorización expresa.
+
+## Academia Team Energy (versión 3, en curso)
+
+Centro de educación energética en `/academia`. Por ahora **solo en local**: no subir a GitHub ni a Vercel hasta que el usuario lo pida.
+
+- **Secciones** (submenú pedido por el usuario): `/academia/videos`, `/academia/articulos` y `/academia/cursos`. `/academia` es la portada. Los capítulos son los artículos técnicos (`/academia/articulos/[slug]`).
+- **Videos:** un archivo por video en `content/videos/`, con su enlace de YouTube (`lib/videos.ts`). Todavía no hay. Sin videos, la página lleva `noindex` y no está en el sitemap.
+- **Capítulos:** un archivo por capítulo en `content/academia/NN-nombre.md`. El número define el orden y el nombre, la URL. La guía para quien edita es `_LEEME.md` y la plantilla, `_plantilla.md`.
+- **Textos** de todas las páginas de la Academia: `content/academy.ts`.
+- **Código:**
+  - `lib/content-files.ts` es el lector común de la Academia, el catálogo y los resultados: lee y valida los archivos con `yaml` y `zod`. Los datos de los borradores no se validan hasta publicarlos. Un error detiene la compilación con un mensaje en español. `lib/academia.ts` define los datos de los capítulos.
+  - `components/content/markdown-body.tsx` (también común) convierte el Markdown con `react-markdown` y `remark-gfm`. No interpreta HTML.
+  - `components/academia/diagrams.tsx` tiene los diagramas `sistema`, `dia-solar` y `tipos`. Para agregar uno, inclúyalo también en `diagramNames`.
+  - `outputFileTracingIncludes` (en `next.config.ts`) incluye los capítulos en el servidor.
+- **Contenido:** las normas y los datos técnicos llevan fuente y fecha de revisión. No se ponen precios. Los artículos 23, 25 y 26 de la Resolución CREG 174 de 2021 cambiaron con la 101 072 de 2025 (transición ajustada por la 101 087 de 2025). Antes de editar el capítulo 2, revise el texto compilado en gestornormativo.creg.gov.co; muchas guías en internet explican la regla anterior.
+- **Edición:** el usuario prefirió archivos de texto en lugar de un panel con usuario y contraseña.
+- **Pendiente:** que el equipo técnico de la empresa revise los tres capítulos antes de publicarlos.
+
+### Cursos y capacitaciones (nueva línea de negocio)
+
+También están **solo en local**. Todavía no hay cursos reales; nunca inventar cursos, fechas, precios, instructores ni certificados.
+
+- **Cursos:** un archivo por curso en `content/cursos/NN-nombre.md`, con su guía y plantilla. `_00-ejemplo.md` es ficticio: solo se ve en desarrollo, si no hay cursos publicados.
+- **Cierre:** las inscripciones se cierran con `inscripciones: "cerradas"` o al terminar el día de `cierre` (hora de Colombia). Las páginas usan `cachedToday()`, que se renueva cada hora. La Server Action comprueba la fecha exacta y que el curso exista.
+- **Formulario:** `components/courses/training-form.tsx`, `lib/training-schema.ts` y `app/(site)/academia/cursos/actions.ts`. Con `course` es una **preinscripción**; sin él, una solicitud de capacitación, que está disponible aunque no haya cursos.
+- **Correo:** `lib/form-email.ts` es común con el formulario de contacto (Resend, mismo destinatario y límite de 5 envíos cada 10 minutos por IP y formulario).
+- **Lo que no hace:** no cobra, no cuenta cupos, no guarda inscritos y no envía un correo de confirmación a la persona. La empresa confirma cada cupo y el pago.
+- **Pendiente de la empresa:** cursos reales, precios, condiciones de pago, cancelación y devoluciones, política de tratamiento de datos, quién responde las solicitudes y si puede expedir certificados.
+
+## Catálogo TESA (versión 3, en curso)
+
+Catálogo de productos propios en `/catalogo`. También está **solo en local** hasta que el usuario pida publicarlo.
+
+- **Productos:** un archivo por producto en `content/catalogo/NN-nombre.md`, con su guía (`_LEEME.md`) y plantilla (`_plantilla.md`). Los textos de la portada están en `content/catalog.ts`.
+- **Código:** `lib/catalog.ts` (datos, precio y enlaces para cotizar) y `components/catalog/`. El esquema de conexión se arma con `entradas` y `salidas`. Al compilar se comprueba que existan las fotos y el PDF.
+- **Venta:** por cotización, con WhatsApp o `/contacto?producto=<nombre>`, que prellena el mensaje. No hay carrito ni pagos. `precio` es opcional y debe ser el total con impuestos.
+- **Fotos:** van en `public/media/catalogo/`. Las de la TESA 3000 salen de `scripts/media-manifest.mjs`, que admite `crop` para recortar una foto.
+- **TESA 3000:** los datos salen del afiche de la empresa (carpeta `Tesa 3000`) y de la publicación del 15 de octubre de 2026 en la web anterior. No agregar datos sin una ficha técnica.
+- **Pendiente de la empresa:**
+  - Confirmar los 3.000 W y si son de potencia continua.
+  - Baterías (tipo y capacidad), autonomía, voltajes, límites de la entrada solar, medidas, peso, garantía, certificaciones, precio y qué incluye.
+  - Fotos originales: las actuales parecen retocadas con IA (tomas y marcas de los interruptores deformadas), por eso llevan la nota "Imágenes de referencia".
+  - Los demás productos TESA, si los hay.
+- **Menú:** Academia tiene submenú (`children` en `content/site.ts`; `components/layout/nav-dropdown.tsx` en computador y lista en celular). Con 7 enlaces, el menú completo aparece desde 1280 px (`xl`). En pantallas más pequeñas se usa el menú desplegable.
+
+## Resultados en la factura (versión 3, en curso)
+
+Comparación de facturas antes y después en `/resultados`. También está **solo en local** hasta que el usuario pida publicarla.
+
+- **No hay casos reales todavía.** No se encontraron facturas ni ahorros medidos en el material. **Nunca inventar un caso ni publicar el ejemplo.**
+- **Casos:** un archivo por caso en `content/resultados/NN-nombre.md`, con su guía (`_LEEME.md`) y plantilla (`_plantilla.md`). Los textos de la página están en `content/results.ts`.
+- **Ejemplo ficticio:** `_00-ejemplo.md` solo se muestra en desarrollo, con un aviso, y si no hay casos publicados. En producción sin casos, `/resultados` responde 404 y no hay sección, enlaces ni entrada en el sitemap.
+- **Dónde aparece un caso:** `/resultados`, el Inicio (el primero, después de la calculadora), un enlace en `/proyectos` y la ficha del `proyecto` indicado. No está en el menú, porque no cabe a 1280 px.
+- **Reglas (`lib/results.ts`):**
+  - Los porcentajes siempre se calculan; nunca se escriben a mano. Si un valor sube, también se muestra.
+  - Se comparan promedios cada 30 días de períodos de la misma época, antes y después de `inicio_operacion`, sin repetir facturas ni cruzar fechas.
+  - Un caso no se publica sin `autorizacion_cliente: true`. El sitio no puede comprobar que la autorización exista.
+- **Gráficas:** los kWh y los pesos van separados. Antes `#4f86e8` y después `#c97e08`, colores validados sobre `#071535` (contraste y daltonismo).
+- **Privacidad:** las facturas originales nunca van en el repositorio. Las imágenes se publican con los datos personales ocultos. `publicado: false` no oculta un archivo en GitHub; revise los borradores antes de subir una versión al repositorio público.
+
+## Factura adjunta en la evaluación energética (versión 3, en curso)
+
+Campo opcional en el formulario de `/contacto`. También está **solo en local** hasta que el usuario pida publicarlo.
+
+- **Límites (`lib/bill-files.ts`):** hasta 3 archivos (PDF, JPG, PNG o WebP) que sumen 4 MB. `bodySizeLimit` es de 4,3 MB en `next.config.ts` y se aplica a todas las Server Actions. Vercel rechaza solicitudes de más de 4,5 MB: para aceptar más habría que subir los archivos a un almacenamiento privado.
+- **Navegador:** `components/contact/bill-upload.tsx` y `lib/prepare-bill.ts`. Las fotos se vuelven a crear en JPG (máximo 2400 px), sin EXIF ni GPS; los PDF no cambian. Los archivos están en el estado de `ContactForm` y se agregan al enviar, para conservarlos si hay errores o falla la conexión.
+- **Servidor:** `lib/read-bills.ts` revisa la cantidad, el tamaño y los primeros bytes, y cambia los nombres (`factura-1.pdf`). No analiza virus ni abre PDF con contraseña. No lee la factura ni calcula datos con ella.
+- **Privacidad:** los archivos van adjuntos al correo de Resend y no se guardan en el sitio. Los registros de desarrollo no incluyen su contenido. Pueden quedar copias en Resend y en el buzón.
+- **Probar sin enviar correos:** `RESEND_BASE_URL` apunta el SDK de Resend a un servidor local simulado.
+- **Pendiente:** probar un envío real al publicar. La empresa debe definir quién ve las facturas, cuánto tiempo se conservan y su política de tratamiento de datos.
+
 ## Hitos
 
 Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Actualizar este bloque al cerrar cada hito.
@@ -188,7 +265,7 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Actualizar este bloque
   - 9 fichas prerenderizadas con `generateStaticParams`, envueltas en `Suspense` para que la navegación entre proyectos sea instantánea.
   - Cada ficha tiene ficha técnica, galería (Hito 4) y enlaces al proyecto anterior y siguiente.
   - `dynamicParams` no es compatible con Cache Components; una URL desconocida responde con `notFound()`.
-- [x] `/soluciones`: 4 líneas de servicio con lo que incluye cada una y proyectos relacionados, una sección "Para quién trabajamos" y el proceso. TESA 3000 queda fuera hasta confirmar su ficha.
+- [x] `/soluciones`: 4 líneas de servicio con lo que incluye cada una y proyectos relacionados, una sección "Para quién trabajamos" y el proceso. La TESA 3000 está en el catálogo (ver "Catálogo TESA").
 - [x] `/nosotros`: empresa, propósito, misión, visión, 5 valores y la frase del equipo. La foto del equipo llega en el Hito 4.
 - [x] `/contacto`: canales de contacto y un espacio para el formulario (Hito 5).
 - Componentes nuevos:
@@ -212,7 +289,7 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Actualizar este bloque
   - Videos C3523 y C3524: presentador en cubierta. Tienen audio y sirven para un video institucional.
   - DJI_0026: montaje de la celda con grúa, 45 s.
   - DJI_0900: cubiertas urbanas en 4K.
-  - Fotos de TESA 3000, a la espera de confirmar el producto.
+  - Afiche de la TESA 3000 (sus fotos sí se usan en el catálogo).
 
 ### Hito 5 — Formulario y contacto ✅
 - [x] Formulario en `components/contact/contact-form.tsx`:
