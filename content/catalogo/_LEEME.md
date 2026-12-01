@@ -1,5 +1,7 @@
 # Cómo editar el catálogo TESA
 
+> **Con el CMS activo, cambiar estos archivos no cambia el sitio:** use el panel. Esta guía solo sirve cuando el sitio usa los archivos.
+
 Cada producto es un archivo `.md` de esta carpeta. Puede editarlo con el Bloc de notas, VS Code o directamente en GitHub. Al guardarlo, use la codificación UTF-8 para conservar las tildes.
 
 Los archivos que empiezan con `_`, como esta guía y la plantilla, no aparecen en el sitio.

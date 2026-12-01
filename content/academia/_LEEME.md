@@ -1,5 +1,7 @@
 # Cómo editar los artículos técnicos de la Academia
 
+> **Con el CMS activo, cambiar estos archivos no cambia el sitio:** use el panel. Esta guía solo sirve cuando el sitio usa los archivos.
+
 Los cursos tienen su guía en `content/cursos/_LEEME.md`, y los videos, en `content/videos/_LEEME.md`.
 
 Cada capítulo es un archivo `.md` de esta carpeta. Puede editarlo con el Bloc de notas, VS Code o directamente en GitHub. Al guardarlo, use la codificación UTF-8 para conservar las tildes.

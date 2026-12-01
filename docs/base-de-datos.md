@@ -1,6 +1,6 @@
 # Base de datos, acceso y CMS
 
-Guía técnica de las fases 1 y 2 de la plataforma. Para usar el panel, vea `docs/guia-cms.md`. Es un documento interno: no subir al repositorio público.
+Guía técnica de las fases 1 a 3 de la plataforma. Para usar el panel, vea `docs/guia-cms.md`. Es un documento interno: no subir al repositorio público.
 
 **En desarrollo se usan solo datos ficticios.** Los datos reales solo irán en producción, cuando se cumplan las condiciones de `docs/plan-plataforma.md`.
 
@@ -40,7 +40,7 @@ Git ignora `.local` y `.env.development.local`. No los comparta: tienen claves y
 | `npm run db:generate` | Crea el SQL después de cambiar `db/schema.ts` |
 | `npm run db:migrate` | Aplica las migraciones a la base configurada |
 | `npm run admin:invitar` | Invita al primer administrador; no funciona si ya hay uno |
-| `npm run cms:importar` | Pasa los proyectos de `content/projects.ts` al CMS. Es todo o nada. Al repetirlo, no duplica ni cambia los que ya existen |
+| `npm run cms:importar` | Pasa el contenido de `content/` al CMS. Es todo o nada y comprueba que quede igual al sitio. Al repetirlo, no duplica ni cambia lo que ya existe |
 | `npm test` | Prueba la seguridad con un PostgreSQL temporal que se borra al terminar |
 
 **Antes de migrar una base que no sea local, revise el nombre del servidor que muestra el comando y haga una copia.** Los comandos leen primero las variables ya definidas y después `.env.development.local`.
@@ -65,10 +65,10 @@ Esta configuración **todavía no se ha probado con Neon**. Producción usará o
 | `DATABASE_MIGRATION_URL` | Conexión del dueño; solo para migraciones |
 | `BETTER_AUTH_SECRET` | Al menos 32 caracteres al azar. **Si cambia, se cierran las sesiones y dejan de funcionar los segundos factores** |
 | `BETTER_AUTH_URL` | Dirección exacta del sitio. En producción debe usar `https://` |
-| `CMS_PROJECTS` | Con `1`, los proyectos salen de la base; **si la base falla, no se usan los archivos**, que pueden estar desactualizados. Sin `1`, salen de `content/projects.ts`. Importe los proyectos antes de activarlo y compile de nuevo después de cambiarlo |
+| `CMS_CONTENT` | Con `1`, **todo** el contenido sale de la base; **si la base falla, no se usan los archivos**, que pueden estar desactualizados. Sin `1`, sale de `content/`. Importe el contenido antes de activarlo y compile de nuevo después de cambiarlo |
 | `AUTH_FROM_EMAIL` | Remitente de los correos de acceso, de un dominio verificado en Resend. Solo producción |
 
-Si faltan `DATABASE_URL`, `BETTER_AUTH_SECRET` o `BETTER_AUTH_URL`, el panel no está disponible. El sitio público sigue funcionando, pero con `CMS_PROJECTS=1` también necesita la base.
+Si faltan `DATABASE_URL`, `BETTER_AUTH_SECRET` o `BETTER_AUTH_URL`, el panel no está disponible. El sitio público sigue funcionando, pero con `CMS_CONTENT=1` también necesita la base.
 
 ## Cómo está organizado
 
@@ -81,21 +81,30 @@ Si faltan `DATABASE_URL`, `BETTER_AUTH_SECRET` o `BETTER_AUTH_URL`, el panel no 
 
 ## CMS
 
-- **Datos:** `lib/cms/project-data.ts` define los límites y lo que se exige para publicar. Si cambia la estructura, suba `PROJECT_SCHEMA_VERSION` y convierta las versiones anteriores en `readRevisionData`.
+- **Tipos:** `lib/cms/type-names.ts`. Las **secciones fijas** (`singleTypes`) existen una sola vez: se crean al importar y no se pueden duplicar, ocultar ni ordenar.
+- **Campos:** `lib/cms/page-fields.ts` y `lib/cms/collection-fields.ts`. De cada definición salen la validación, el formulario (`content-fields.tsx`), los archivos que usa y los datos para el sitio. Los proyectos tienen su propio esquema y editor (`lib/cms/project-data.ts`).
+- **Datos privados:** los campos con `private: true` se vacían en `toPublic`, la **única salida** hacia el sitio y la vista previa. No envíe al sitio datos de una revisión sin pasar por esa función. El equipo con `contenido.ver` sí puede verlos en el panel.
+- **Cambios de estructura:** si cambia los campos de un tipo, suba su versión y convierta las revisiones anteriores en `readRevisionData`. **Aunque solo agregue un campo**, las revisiones guardadas ya no tendrán la estructura esperada y el sitio fallará. Todos los tipos con campos comparten `FIELD_SCHEMA_VERSION`: al subirla, hay que convertir las revisiones de todos.
+- **Textos con formato:** `lib/cms/markdown.ts`. Las fotos se guardan como `foto:código` y cuentan como archivos en uso. El sitio solo muestra las que `resolveMarkdown` encontró en la biblioteca. Con el CMS, una imagen inválida se omite y queda en los registros; con los archivos, detiene la compilación.
 - **Versiones:** cada guardado crea una revisión que no se puede cambiar ni borrar. Solo se publica la revisión exacta que se envió a revisión. Al guardar, se comprueba que nadie haya guardado otra antes.
-- **Sitio:** `lib/server/public-projects.ts`. Publicar, ocultar, mostrar u ordenar usa `updateTag(PROJECTS_TAG)`. Las direcciones anteriores están en `content_redirect`.
-- **Vista previa:** `/vista-previa/proyectos/[id]/[revision]` usa el mismo `ProjectView` del sitio. Exige sesión y permiso, no se guarda en caché y está bloqueada para buscadores.
-- **Editor:** `components/cms/`. Las Server Actions se llaman con `runAction`, para que una falla de conexión no cierre la página ni borre lo escrito.
-- **Archivos:** `lib/server/media.ts`. Las fotos se vuelven a crear en WebP, sin datos ocultos. `lib/cms/mp4.ts` revisa los videos. Se guardan en `.local/media` con su huella como nombre y **son públicos en `/medios/`**. La carga está desactivada en producción hasta crear Vercel Blob; crearlo necesita su autorización.
+- **Sitio:** `lib/server/site-content.ts` (secciones, caché y direcciones anteriores), `site-collections.ts` (colecciones) y `public-projects.ts` (proyectos). Cada tipo tiene su etiqueta de caché, `contentTag(tipo)`. Publicar, ocultar, mostrar u ordenar la actualiza con `updateTag`.
+- **Vista previa:** `/vista-previa/[type]/[id]/[revision]` usa las mismas vistas del sitio (`components/cms/content-preview.tsx`). Exige sesión y permiso, no se guarda en caché y está bloqueada para buscadores. **Las vistas deben aceptar borradores incompletos**, por ejemplo, sin fotos o fechas.
+- **Editor:** `components/cms/`. `entry-workspace.tsx` tiene las protecciones contra la pérdida de texto, para los proyectos y los demás contenidos. Las Server Actions se llaman con `runAction`, para que una falla de conexión no cierre la página ni borre lo escrito.
+- **Correo de los formularios:** depende de `CONTACT_TO_EMAIL` y, si falta, de `site.formsEmail`. El correo público del CMS no lo cambia.
+- **Archivos:** `lib/server/media.ts`. Los logos se preparan en el navegador con `logoToPng`, que exige fondo transparente. Las fotos se vuelven a crear en WebP, sin datos ocultos. `lib/cms/mp4.ts` revisa los videos. Se guardan en `.local/media` con su huella como nombre y **son públicos en `/medios/`**. La carga está desactivada en producción hasta crear Vercel Blob; crearlo necesita su autorización.
 
 ### Caché de las rutas con `[slug]`
 
 Next crea una plantilla general para cada ruta como `/proyectos/[slug]` y guarda en ella datos con caché. Al probar la versión compilada, esto causó dos errores:
 
-1. Después de ocultar un proyecto, el primer visitante todavía recibía la ficha, porque la plantilla no tenía la etiqueta `PROJECTS_TAG`. Por eso `ProjectPage` lee los proyectos **antes** de esperar la dirección. No quite esa lectura. Si otra ruta con `[slug]` pasa al CMS, haga lo mismo con su etiqueta.
+1. Después de ocultar un proyecto, el primer visitante todavía recibía la ficha, porque la plantilla no tenía la etiqueta de esos datos. Por eso, en las rutas con `[slug]`, la página lee **todos** los datos antes de esperar la dirección y los pasa a la ficha. La ficha no debe leer datos con caché por su cuenta; la única excepción es `getRedirect`, que solo se usa si no encuentra el contenido. En los cursos, esto incluye la fecha de hoy.
 2. Al volver a crear la plantilla, `usePathname()` fuera de `<Suspense>` causaba un error 500 en todas las fichas. Por eso `NavLinks` lo usa dentro de `<Suspense>`. Haga lo mismo con cualquier componente que lea la dirección en el navegador.
 
-**El servidor de desarrollo, las pruebas y la compilación no detectan estos errores.** Después de cambiar la caché o estas páginas, pruebe con `next build` y `next start`: oculte un proyecto y revise la **primera** respuesta de su ficha y la de otra ficha. Después muéstrelo y revise de nuevo.
+**El servidor de desarrollo, las pruebas y la compilación no detectan estos errores.** Después de cambiar la caché o estas páginas, pruebe con `next build` y `next start`: oculte un proyecto y revise la **primera** respuesta de su ficha y la de otra ficha. Después muéstrelo y revise de nuevo. Pruebe también un cambio en **Datos de la empresa**: debe verse en la primera respuesta de todas las páginas.
+
+### Imagen al compartir
+
+`openGraph` está en `app/layout.tsx`, junto a `opengraph-image.png`. Si otro layout lo declara, sus páginas pierden la imagen. Una página sí puede usar otra imagen, como hacen los productos y las noticias con foto.
 
 ### Direcciones anteriores
 
@@ -128,8 +137,9 @@ Los límites propios guardan un código (HMAC) en lugar de la IP o el correo. **
 
 - Probar Neon, incluidos el usuario limitado, el pooler y las migraciones.
 - Usar un plan comercial de Vercel, un dominio verificado para los correos y claves propias de producción.
+- Definir cómo eliminar datos personales del historial, que no se puede borrar, cuando una persona lo pida.
 - Crear Vercel Blob público y pasar allí los archivos subidos al CMS. También hay que definir cómo retirar un archivo privado que se suba por error: archivarlo no lo quita de su enlace.
-- Probar `CMS_PROJECTS=1` en Vercel, sobre todo al ocultar y mostrar un proyecto: su caché puede funcionar distinto a la de este computador.
+- Probar `CMS_CONTENT=1` en Vercel, sobre todo al ocultar y mostrar un proyecto: su caché puede funcionar distinto a la de este computador.
 - Probar los correos reales de invitación y cambio de contraseña.
 - Definir la política de datos, los tiempos de conservación y las copias externas. También hay que ensayar una restauración.
 - Agregar alertas de accesos sospechosos y errores. Los intentos fallidos se limitan, pero todavía no generan alertas.

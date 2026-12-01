@@ -1,5 +1,7 @@
 # Cómo editar los videos educativos
 
+> **Con el CMS activo, cambiar estos archivos no cambia el sitio:** use el panel. Esta guía solo sirve cuando el sitio usa los archivos.
+
 Cada video es un archivo `.md` de esta carpeta. Los archivos que empiezan con `_` no aparecen en el sitio. Al guardarlos, use la codificación UTF-8 para conservar las tildes.
 
 ## Agregar un video

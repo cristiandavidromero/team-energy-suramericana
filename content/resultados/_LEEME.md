@@ -1,5 +1,7 @@
 # Cómo agregar una comparación de facturas
 
+> **Con el CMS activo, cambiar estos archivos no cambia el sitio:** use el panel. Esta guía solo sirve cuando el sitio usa los archivos.
+
 Cada caso es un archivo `.md` de esta carpeta. Los archivos que empiezan con `_` no son casos reales.
 
 Mientras no haya casos publicados, la sección **no aparece en internet**. En su computador se muestra un ejemplo con datos ficticios (`_00-ejemplo.md`), que desaparece al publicar el primer caso real.

@@ -48,7 +48,7 @@ El usuario pidió algo mucho más impactante y distinto del sitio viejo (WordPre
 - **Inicio:**
   - Hero cinematográfico (video, título revelado línea por línea y cinta de proyectos en movimiento, `project-ticker`).
   - Bento de impacto con `CountUp` (`home-impact`).
-  - Calculadora de ahorro por día, mes o año (`savings-calculator` + `content/calculator.ts`).
+  - Calculadora de ahorro por día, mes o año (`savings-calculator` + `lib/calculator.ts`; los valores están en el CMS o en `content/site-data.ts`).
   - Contexto UPME, segmentos con pestañas numeradas (`home-segments`), servicios, placas de proyectos y proceso.
 - **Movimiento permitido:**
   - Revelado del título, marquee, conteos al entrar en pantalla y línea del proceso.
@@ -96,10 +96,11 @@ components/
   primitives/               Section, Container, Eyebrow, Heading, SpecLabel…
   motion/                   Reveal, CountUp, StaggerGroup (client)
 content/
-  site.ts                   Contacto, redes, navegación
-  projects.ts               Proyectos tipados (fuente: brief)
-  services.ts, process.ts, values.ts
-  media.ts                  Manifiesto de imágenes y videos optimizados
+  site.ts                   Nombres, menú y botones
+  site-data.ts              Secciones fijas (origen del CMS)
+  projects.ts               Proyectos (origen del CMS)
+  academia/, catalogo/…     Artículos, productos y demás colecciones
+  logos.ts, media.generated.ts
 lib/                        utilidades (cn, formatters)
 public/media/               Solo versiones optimizadas
 scripts/                    Pipeline de medios (sharp / ffmpeg)
@@ -142,17 +143,18 @@ docs/brief.md
      - Fotos: `sharp`, máximo 2400 px, WebP calidad 80, sin EXIF/GPS, con `blurDataURL`.
      - Videos: `ffmpeg-static` (binario local del proyecto), H.264 sin audio con `+faststart`. Se generan 1080p (CRF 31) y 720p (CRF 27), más un póster WebP.
      - Solo procesa los archivos que faltan; con `-- --force` rehace todo. Para otra carpeta de origen: `MEDIA_SOURCE=<ruta>`.
-  3. `content/media.ts` decide dónde se usa cada archivo: videos del Inicio y de Nosotros, y `audienceImages`. Las fotos de cada proyecto están en sus propios datos (`content/projects.ts` o el CMS).
+  3. `content/site-data.ts` y `content/projects.ts` dicen dónde se usa cada archivo. Con el CMS activo, se decide en el panel.
 - Uso en componentes: `img(id)` con `next/image` (`placeholder="blur"`). La galería de proyecto está en `components/media/project-gallery.tsx` y el video del hero en `components/media/hero-video.tsx` (pausa con botón y con `prefers-reduced-motion`).
 - Los videos largos o institucionales van a YouTube o Vimeo (embebidos). Si el peso total crece mucho, se mueven a Vercel Blob.
 - **Nunca stock.** Un proyecto sin fotos no muestra galería.
 - **Fotos por proyecto:** la prueba de cada asignación está en `docs/fotos-proyectos.md`. No asignar fotos sin prueba (brochure, GPS, letrero o confirmación de la empresa). Las imágenes sacadas del brochure están en `assets/brochure/` y se declaran en el manifiesto con `local: true`.
 
-## Plataforma: CMS, portal de clientes y referidos (fase 3 en curso)
+## Plataforma: CMS, portal de clientes y referidos (fase 3 por aprobar)
 
 - **Plan:** `docs/plan-plataforma.md`, aprobado el 1 de diciembre de 2026. **Cada fase necesita la aprobación del usuario antes de empezar la siguiente.**
-- **Guías:** `docs/base-de-datos.md` (técnica; léala antes de cambiar la base, el acceso, los permisos, el CMS o la caché), `docs/guia-cms.md` (para el equipo) y `docs/inventario-textos.md` (textos que pasan al CMS en la fase 3).
-- **Fase 2 (aprobada, solo en local):** `/admin/proyectos` (editor, revisión, publicación, historial, orden e indicadores), `/admin/archivos` y `/vista-previa`. En este computador, `CMS_PROJECTS=1` hace que los proyectos salgan de la base local. Sin esa variable, salen de `content/projects.ts`, que también es el origen de `npm run cms:importar`. Pruebe con una base temporal: **no borre la local, puede tener la cuenta del usuario**. Faltan Neon, Vercel Blob y probar la caché en Vercel.
+- **Guías:** `docs/base-de-datos.md` (técnica; léala antes de cambiar la base, el acceso, los permisos, el CMS o la caché), `docs/guia-cms.md` (manual del equipo) y `docs/inventario-textos.md` (dónde se edita cada texto).
+- **Fase 3 (terminada en local, por aprobar):** todo el contenido acordado se edita en `/admin/contenido`, con vista previa en `/vista-previa/[type]/[id]/[revision]`. Hay 12 secciones fijas y 8 colecciones, contando los proyectos. Noticias, testimonios y personas del equipo son nuevos y **no tienen contenido: nunca lo invente**. En este computador, `CMS_CONTENT=1` hace que todo salga de la base local. Sin esa variable, sale de `content/`, que también es el origen de `npm run cms:importar`. Pruebe con una base temporal: **no borre la local, puede tener la cuenta del usuario**. Faltan la capacitación, Neon, Vercel Blob, las fichas en PDF y probar la caché en Vercel.
+- **Fase 2 (aprobada, solo en local):** `/admin/proyectos`, con su propio editor, orden e indicadores, y la biblioteca en `/admin/archivos`.
 - **Pendiente de la empresa (D5):** unidad de Maní (6.000 kW o 6 MWp) y qué proyectos suman potencia. ECO SUN (3.500 kW) está culminado, pero fue un diseño. **No mostrar la suma al público sin aprobación.**
 - **Fase 1 (aprobada):** ingreso en `/acceso`, panel en `/admin` (usuarios, auditoría y cuenta propia), API `/api/v1` y límites de los formularios en la base. Falta probar Neon y los correos reales.
 - **Reglas del código:**
@@ -161,12 +163,15 @@ docs/brief.md
   - Las rutas nuevas de Better Auth quedan cerradas hasta agregarlas a `allowedAuthRoutes`. Revise el código de Better Auth antes de actualizarlo.
   - Las páginas privadas llevan `export const instant = false` y `requirePage`. El layout no las protege.
   - En la API, `await connection()` va fuera del `try`: si se captura la señal de Next, queda guardado un error como respuesta fija.
-  - No quite `await getProjects()` de `ProjectPage` ni el `Suspense` de `NavLinks`. Sin ellos, en la versión compilada se puede ver un proyecto oculto o fallar todas las fichas con error 500. Las pruebas y el servidor de desarrollo no lo detectan (ver "Caché de las rutas con `[slug]`" en la guía técnica).
+  - En las rutas con `[slug]`, la página lee todos los datos antes de esperar la dirección; la ficha no lee datos con caché, excepto `getRedirect` si no encuentra el contenido. No quite el `Suspense` de `NavLinks`. De lo contrario, en la versión compilada se puede ver contenido oculto o fallar todas las fichas con error 500. Las pruebas y el servidor de desarrollo no lo detectan (ver "Caché de las rutas con `[slug]`" en la guía técnica).
+  - Los datos del CMS llegan al sitio solo por `toPublic`, que quita los campos `private`. Las vistas deben aceptar borradores incompletos.
+  - Si cambia los campos de un tipo, aunque solo agregue uno, suba su versión y convierta las revisiones anteriores. Si no, el sitio falla.
+  - `openGraph` va en `app/layout.tsx`. No lo mueva a otro layout: se pierde la imagen para compartir.
   - En el panel, llame a las Server Actions con `runAction` y nunca reemplace lo que la persona escribió.
 - **Pruebas:** `npm test` usa un PostgreSQL temporal. Debe pasar antes de cerrar cada fase.
 - **Base local:** `npm run db:local` (déjelo abierto). En desarrollo, los correos de acceso quedan en `.local/correos`.
 - **Arquitectura:** mismo proyecto de Next.js, Neon PostgreSQL con Drizzle, Better Auth, Vercel Blob (público y privado) y API REST solo donde haga falta.
-- **Mientras tanto:** el contenido se sigue editando en los archivos de texto. Cada sección cambia al CMS cuando termina su migración.
+- **Publicación:** la versión publicada no tiene base de datos. Hasta crear Neon, publique sin `CMS_CONTENT`: el sitio usará los archivos. **Los cambios hechos en el panel local no pasan solos a los archivos.**
 - **Reglas fijas:** nunca usar datos reales fuera de producción ni en el repositorio público; no activar referidos sin condiciones aprobadas; no tocar el DNS de teamenergysuramerica.com sin autorización expresa.
 
 ## Academia Team Energy (versión 3, en curso)
@@ -176,7 +181,7 @@ Centro de educación energética en `/academia`. Por ahora **solo en local**: no
 - **Secciones** (submenú pedido por el usuario): `/academia/videos`, `/academia/articulos` y `/academia/cursos`. `/academia` es la portada. Los capítulos son los artículos técnicos (`/academia/articulos/[slug]`).
 - **Videos:** un archivo por video en `content/videos/`, con su enlace de YouTube (`lib/videos.ts`). Todavía no hay. Sin videos, la página lleva `noindex` y no está en el sitemap.
 - **Capítulos:** un archivo por capítulo en `content/academia/NN-nombre.md`. El número define el orden y el nombre, la URL. La guía para quien edita es `_LEEME.md` y la plantilla, `_plantilla.md`.
-- **Textos** de todas las páginas de la Academia: `content/academy.ts`.
+- **Textos** de las páginas de la Academia: `pagina_academia`, en `content/site-data.ts` o en el CMS.
 - **Código:**
   - `lib/content-files.ts` es el lector común de la Academia, el catálogo y los resultados: lee y valida los archivos con `yaml` y `zod`. Los datos de los borradores no se validan hasta publicarlos. Un error detiene la compilación con un mensaje en español. `lib/academia.ts` define los datos de los capítulos.
   - `components/content/markdown-body.tsx` (también común) convierte el Markdown con `react-markdown` y `remark-gfm`. No interpreta HTML.
@@ -201,7 +206,7 @@ También están **solo en local**. Todavía no hay cursos reales; nunca inventar
 
 Catálogo de productos propios en `/catalogo`. También está **solo en local** hasta que el usuario pida publicarlo.
 
-- **Productos:** un archivo por producto en `content/catalogo/NN-nombre.md`, con su guía (`_LEEME.md`) y plantilla (`_plantilla.md`). Los textos de la portada están en `content/catalog.ts`.
+- **Productos:** un archivo por producto en `content/catalogo/NN-nombre.md`, con su guía (`_LEEME.md`) y plantilla (`_plantilla.md`). Los textos de la portada están en `pagina_catalogo`, en `content/site-data.ts` o en el CMS.
 - **Código:** `lib/catalog.ts` (datos, precio y enlaces para cotizar) y `components/catalog/`. El esquema de conexión se arma con `entradas` y `salidas`. Al compilar se comprueba que existan las fotos y el PDF.
 - **Venta:** por cotización, con WhatsApp o `/contacto?producto=<nombre>`, que prellena el mensaje. No hay carrito ni pagos. `precio` es opcional y debe ser el total con impuestos.
 - **Fotos:** van en `public/media/catalogo/`. Las de la TESA 3000 salen de `scripts/media-manifest.mjs`, que admite `crop` para recortar una foto.
@@ -218,7 +223,7 @@ Catálogo de productos propios en `/catalogo`. También está **solo en local** 
 Comparación de facturas antes y después en `/resultados`. También está **solo en local** hasta que el usuario pida publicarla.
 
 - **No hay casos reales todavía.** No se encontraron facturas ni ahorros medidos en el material. **Nunca inventar un caso ni publicar el ejemplo.**
-- **Casos:** un archivo por caso en `content/resultados/NN-nombre.md`, con su guía (`_LEEME.md`) y plantilla (`_plantilla.md`). Los textos de la página están en `content/results.ts`.
+- **Casos:** un archivo por caso en `content/resultados/NN-nombre.md`, con su guía (`_LEEME.md`) y plantilla (`_plantilla.md`). Los textos de la página están en `pagina_resultados`, en `content/site-data.ts` o en el CMS.
 - **Ejemplo ficticio:** `_00-ejemplo.md` solo se muestra en desarrollo, con un aviso, y si no hay casos publicados. En producción sin casos, `/resultados` responde 404 y no hay sección, enlaces ni entrada en el sitemap.
 - **Dónde aparece un caso:** `/resultados`, el Inicio (el primero, después de la calculadora), un enlace en `/proyectos` y la ficha del `proyecto` indicado. No está en el menú, porque no cabe a 1280 px.
 - **Reglas (`lib/results.ts`):**
@@ -262,13 +267,13 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Actualizar este bloque
 
 ### Hito 2 — Inicio ✅
 - [x] Primitivas `Section` y `SectionHeader`, `ProjectPlate`, `MediaSlot` (espacio para fotos y videos) y `MotionProvider` (LazyMotion con reduced motion).
-- [x] Secciones: Hero, Por qué solar con la tabla UPME, Soluciones, Proyectos destacados, Proceso con su línea animada y Garantías. El contenido vive en `content/home.ts` y `content/projects.ts`.
+- [x] Secciones: Hero, Por qué solar con la tabla UPME, Soluciones, Proyectos destacados, Proceso con su línea animada y Garantías. El contenido vive en `content/site-data.ts` y `content/projects.ts`, o en el CMS.
 - [x] Revisión en navegador (375 px y 1366 px) y auditoría `web-design-guidelines` aplicada.
 - Decisiones:
   - Se quitó la franja de cifras, porque sus totales estaban sin confirmar; las cifras reales van en las placas de proyecto.
   - El CTA final es el del footer.
 - Pendiente:
-  - (Resuelto: carrusel "Entidades con las que articulamos sus proyectos" en el Inicio, con 8 logos extraídos del brochure, en `content/entities.ts`. Falta confirmar el permiso de uso de marcas.)
+  - (Resuelto: carrusel "Entidades con las que articulamos sus proyectos" en el Inicio, con 8 logos extraídos del brochure, ahora en `content/site-data.ts` y `content/logos.ts`. Falta confirmar el permiso de uso de marcas.)
   - (Resuelto en el Hito 4: video del hero.)
 
 ### Hito 3 — Páginas internas ✅
