@@ -106,16 +106,16 @@ export const fileSingles: { [K in SingleType]: ContentData[K] } = {
         { titulo: "Sostenibilidad", texto: "Reducción de emisiones y contribución a los objetivos ambientales." },
         {
           titulo: "Rentabilidad comprobada",
-          texto: "Retorno de inversión en el corto plazo y una vida útil mínima de 25 años.",
+          texto: "Retorno de inversión en el corto plazo y una vida útil mínima de 25\u00a0años.",
         },
       ],
       cifras: {
         titulo: "El contexto en Colombia",
         filas: [
-          { valor: "−10 %", texto: "Reducción del consumo energético frente al escenario tendencial" },
-          { valor: "1.688 PJ", texto: "Ahorro potencial de energía por medidas de eficiencia energética" },
-          { valor: "87,22 MtCO₂", texto: "Emisiones evitadas, potencial acumulado de las medidas" },
-          { valor: "−3,27 % al año", texto: "Reducción anual de la intensidad energética proyectada hacia 2030" },
+          { valor: "−10\u00a0%", texto: "Reducción del consumo energético frente al escenario tendencial" },
+          { valor: "1.688\u00a0PJ", texto: "Ahorro potencial de energía por medidas de eficiencia energética" },
+          { valor: "87,22\u00a0MtCO₂", texto: "Emisiones evitadas, potencial acumulado de las medidas" },
+          { valor: "−3,27\u00a0% al año", texto: "Reducción anual de la intensidad energética proyectada hacia 2030" },
         ],
         fuente_corta: "Fuente: UPME, proyecciones 2022–2030",
         fuente: "Cifras aproximadas con base en reportes y proyecciones UPME 2022–2030.",
@@ -168,7 +168,7 @@ export const fileSingles: { [K in SingleType]: ContentData[K] } = {
         {
           video: vid("tauramena-vuelo"),
           titulo: "Vuelo sobre GD1 Tauramena",
-          texto: "Generador distribuido de 990 kW en operación.",
+          texto: "Generador distribuido de 990\u00a0kW en operación.",
         },
         {
           video: vid("tauramena-montaje"),

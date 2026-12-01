@@ -9,9 +9,9 @@ export type SocialNetwork = Exclude<Company["redes"][number]["red"], "">;
 
 export const socialLabel: Record<SocialNetwork, string> = { instagram: "Instagram", facebook: "Facebook" };
 
-/** "+573001234567" → "+57 300 123 4567". */
+/** "+573001234567" → "+57 300 123 4567", con espacios fijos para que no se parta en dos líneas. */
 export function formatPhone(phone: string) {
-  return phone.replace(/^(\+57)(\d{3})(\d{3})(\d{4})$/, "$1 $2 $3 $4");
+  return phone.replace(/^(\+57)(\d{3})(\d{3})(\d{4})$/, "$1\u00a0$2\u00a0$3\u00a0$4");
 }
 
 /** Enlace de WhatsApp. Sin mensaje propio, usa el mensaje inicial de la empresa. */
