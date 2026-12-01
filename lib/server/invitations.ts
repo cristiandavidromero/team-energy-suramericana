@@ -124,10 +124,11 @@ export async function inviteUser(actor: Actor, input: InviteInput) {
 
 /**
  * Invita al primer administrador. Solo se usa desde `npm run admin:invitar`, y
- * solo funciona si todavía no existe ninguno. Devuelve el enlace.
+ * solo funciona si todavía no existe ninguno. Devuelve el enlace. También puede
+ * editar y publicar, porque nadie puede cambiar sus propios roles después.
  */
 export async function inviteFirstAdmin(input: { email: string; name: string }) {
-  const data = inviteSchema.parse({ ...input, roles: ["administrador"] });
+  const data = inviteSchema.parse({ ...input, roles: ["administrador", "editor", "publicador"] });
   const created = await getDb().transaction(async (tx) => {
     await lockUserManagement(tx);
     const [admin] = await tx

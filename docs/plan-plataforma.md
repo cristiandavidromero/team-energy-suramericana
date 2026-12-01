@@ -3,7 +3,7 @@
 Administrador de contenidos (CMS), portal de clientes **Mi Team Energy** y programa de referidos.
 
 - **Fecha:** 1 de diciembre de 2026
-- **Estado:** aprobado el 1 de diciembre de 2026. La fase 0 está lista, excepto hacer privado el repositorio (D3, recomendado). **La fase 1 está lista en local y espera la aprobación del usuario.** Todavía usa una base local en lugar de Neon (D4). No se han creado cuentas ni contratado servicios.
+- **Estado:** aprobado el 1 de diciembre de 2026. La fase 0 está lista, excepto hacer privado el repositorio (D3, recomendado). **La fase 1 está aprobada y la fase 2 está en curso: solo están listas las tablas, los permisos y las reglas de los datos de proyectos.** Todavía usa una base local en lugar de Neon (D4). No se han creado cuentas ni contratado servicios.
 - **Documento interno:** no subir al repositorio público de GitHub.
 
 ## 1. Resumen

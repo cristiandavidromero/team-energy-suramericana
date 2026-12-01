@@ -188,6 +188,139 @@ export const auditEvent = pgTable(
   ],
 );
 
+/* ---------- Contenido (CMS) ---------- */
+
+/** Cada fase agrega sus tipos. */
+export const contentTypeEnum = pgEnum("content_type", ["proyecto"]);
+
+/**
+ * Un contenido del sitio. Sus datos están en las revisiones; aquí solo se
+ * indica cuál es el borrador y cuál está publicada. La migración de permisos
+ * impide usar una revisión de otro contenido.
+ */
+export const contentEntry = pgTable(
+  "content_entry",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    type: contentTypeEnum("type").notNull(),
+    /** Dirección publicada. Vacía si nunca se ha publicado. */
+    slug: text("slug"),
+    /** Orden en el sitio. */
+    position: integer("position").notNull(),
+    draftRevisionId: uuid("draft_revision_id"),
+    /** Revisión enviada a revisión. Si el borrador cambia, hay que enviarlo de nuevo. */
+    submittedRevisionId: uuid("submitted_revision_id"),
+    publishedRevisionId: uuid("published_revision_id"),
+    publishedAt: moment("published_at"),
+    /** Si tiene fecha, no aparece en el sitio aunque tenga una revisión publicada. */
+    hiddenAt: moment("hidden_at"),
+    createdAt: moment("created_at").notNull().defaultNow(),
+    updatedAt: moment("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("content_entry_slug_idx").on(t.type, t.slug),
+    index("content_entry_position_idx").on(t.type, t.position),
+    check("content_entry_published_slug", sql`${t.publishedRevisionId} is null or ${t.slug} is not null`),
+  ],
+);
+
+/** Versión guardada de un contenido. No se cambia ni se borra. */
+export const contentRevision = pgTable(
+  "content_revision",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entryId: uuid("entry_id")
+      .notNull()
+      .references(() => contentEntry.id, { onDelete: "restrict" }),
+    /** 1, 2, 3… dentro de cada contenido. */
+    number: integer("number").notNull(),
+    schemaVersion: integer("schema_version").notNull(),
+    data: jsonb("data").$type<unknown>().notNull(),
+    /** Vacío en el contenido importado. */
+    authorId: text("author_id").references(() => authUser.id, { onDelete: "restrict" }),
+    /** Número de la revisión que se restauró, si corresponde. */
+    restoredFrom: integer("restored_from"),
+    createdAt: moment("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    // Dos guardados simultáneos no pueden crear el mismo número.
+    uniqueIndex("content_revision_number_idx").on(t.entryId, t.number),
+    // Permite comprobar que una revisión es de su contenido.
+    uniqueIndex("content_revision_entry_idx").on(t.entryId, t.id),
+  ],
+);
+
+/** Direcciones anteriores de un contenido, para redirigir a la actual. */
+export const contentRedirect = pgTable(
+  "content_redirect",
+  {
+    type: contentTypeEnum("type").notNull(),
+    slug: text("slug").notNull(),
+    entryId: uuid("entry_id")
+      .notNull()
+      .references(() => contentEntry.id, { onDelete: "restrict" }),
+    createdAt: moment("created_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.type, t.slug] }), index("content_redirect_entry_idx").on(t.entryId)],
+);
+
+/* ---------- Archivos públicos del sitio ---------- */
+
+export const mediaKindEnum = pgEnum("media_kind", ["imagen", "video"]);
+
+/** `repositorio`: en public/media; `local`: solo desarrollo; `blob`: almacén público de Vercel. */
+export const mediaStorageEnum = pgEnum("media_storage", ["repositorio", "local", "blob"]);
+
+/** Foto o video ya revisado y optimizado. Los documentos de clientes no van aquí (fase 4). */
+export const mediaAsset = pgTable(
+  "media_asset",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: mediaKindEnum("kind").notNull(),
+    storage: mediaStorageEnum("storage").notNull(),
+    /** Nombre para encontrarlo en la biblioteca. */
+    name: text("name").notNull(),
+    /** Dirección pública. En los videos, la versión grande. */
+    url: text("url").notNull().unique(),
+    /** Solo videos: versión para celular y portada. */
+    smallUrl: text("small_url"),
+    posterUrl: text("poster_url"),
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    blurDataUrl: text("blur_data_url").notNull(),
+    defaultAlt: text("default_alt").notNull().default(""),
+    /** Huella del contenido, para no subir dos veces el mismo archivo. */
+    sha256: text("sha256").notNull().unique(),
+    bytes: integer("bytes").notNull(),
+    /** Vacío en los archivos importados. */
+    uploadedBy: text("uploaded_by").references(() => authUser.id, { onDelete: "restrict" }),
+    createdAt: moment("created_at").notNull().defaultNow(),
+    /** Ya no se ofrece para contenido nuevo, pero sigue disponible donde se usa. */
+    archivedAt: moment("archived_at"),
+  },
+  (t) => [
+    check("media_asset_size", sql`${t.width} > 0 and ${t.height} > 0 and ${t.bytes} > 0`),
+    check("media_asset_video_poster", sql`${t.kind} <> 'video' or ${t.posterUrl} is not null`),
+  ],
+);
+
+/** Archivos de cada revisión, también de las anteriores: protege los que están en uso. */
+export const contentRevisionMedia = pgTable(
+  "content_revision_media",
+  {
+    revisionId: uuid("revision_id")
+      .notNull()
+      .references(() => contentRevision.id, { onDelete: "restrict" }),
+    assetId: uuid("asset_id")
+      .notNull()
+      .references(() => mediaAsset.id, { onDelete: "restrict" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.revisionId, t.assetId] }),
+    index("content_revision_media_asset_idx").on(t.assetId),
+  ],
+);
+
 /* ---------- Límite de intentos (formularios y acceso) ---------- */
 
 export const rateCounter = pgTable(

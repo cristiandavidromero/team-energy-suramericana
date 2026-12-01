@@ -148,11 +148,12 @@ docs/brief.md
 - **Nunca stock.** Un proyecto sin fotos no muestra galería.
 - **Fotos por proyecto:** la prueba de cada asignación está en `docs/fotos-proyectos.md`. No asignar fotos sin prueba (brochure, GPS, letrero o confirmación de la empresa). Las imágenes sacadas del brochure están en `assets/brochure/` y se declaran en el manifiesto con `local: true`.
 
-## Plataforma: CMS, portal de clientes y referidos (fase 1 en revisión)
+## Plataforma: CMS, portal de clientes y referidos (fase 2 en curso)
 
 - **Plan:** `docs/plan-plataforma.md`, aprobado el 1 de diciembre de 2026. **Cada fase necesita la aprobación del usuario antes de empezar la siguiente.**
 - **Guía técnica:** `docs/base-de-datos.md`. Léala antes de cambiar la base, el acceso o los permisos.
-- **Fase 1 (lista en local, por aprobar):** ingreso en `/acceso`, panel en `/admin` (usuarios, auditoría y cuenta propia), API `/api/v1` y límites de los formularios en la base. Falta probar Neon y los correos reales.
+- **Fase 2 (en curso):** listas las tablas de contenido y archivos (migraciones 0002 y 0003), los permisos y `lib/cms/project-data.ts`. Siguen los servicios de contenido, la biblioteca, el editor, la vista previa, la migración de los 9 proyectos, los indicadores y el inventario de textos. El sitio aún usa los archivos de `content/`. Probar con una base temporal: **no borrar la local, puede tener la cuenta del usuario**.
+- **Fase 1 (aprobada):** ingreso en `/acceso`, panel en `/admin` (usuarios, auditoría y cuenta propia), API `/api/v1` y límites de los formularios en la base. Falta probar Neon y los correos reales.
 - **Reglas del código:**
   - Cada servicio de `lib/server/` empieza con `authorize`. Los cambios de usuarios toman antes `lockUserManagement` y la auditoría se guarda en la misma transacción.
   - Una tabla nueva necesita permisos en otra migración y en las pruebas. Nunca cambie una migración ya aplicada.

@@ -33,7 +33,16 @@ export const roleInfo: Record<Role, { label: string; description: string }> = {
 };
 
 /** Cada fase agrega aquí sus permisos. */
-export const permissions = ["panel.entrar", "usuarios.ver", "usuarios.gestionar", "auditoria.ver"] as const;
+export const permissions = [
+  "panel.entrar",
+  "usuarios.ver",
+  "usuarios.gestionar",
+  "auditoria.ver",
+  "contenido.ver",
+  "contenido.editar",
+  "contenido.publicar",
+  "archivos.gestionar",
+] as const;
 
 export type Permission = (typeof permissions)[number];
 
@@ -41,8 +50,9 @@ const staffBase: readonly Permission[] = ["panel.entrar"];
 
 const rolePermissions: Record<Role, readonly Permission[]> = {
   administrador: [...staffBase, "usuarios.ver", "usuarios.gestionar", "auditoria.ver"],
-  editor: staffBase,
-  publicador: staffBase,
+  editor: [...staffBase, "contenido.ver", "contenido.editar", "archivos.gestionar"],
+  // Publica lo que otra persona preparó. Para editar también necesita el rol de Editor.
+  publicador: [...staffBase, "contenido.ver", "contenido.publicar"],
   gestor_proyectos: staffBase,
   comercial: staffBase,
   finanzas: staffBase,

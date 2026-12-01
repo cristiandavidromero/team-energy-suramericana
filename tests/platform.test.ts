@@ -65,7 +65,8 @@ describe("primer administrador", () => {
 
     const { browser } = await enroll({ email, password });
     const access = await loadAccess(getDb(), await browser.requireActor());
-    expect(access).toMatchObject({ roles: ["administrador"], strong: true, confirmed: false });
+    expect(access).toMatchObject({ strong: true, confirmed: false });
+    expect(access?.roles.toSorted()).toEqual(["administrador", "editor", "publicador"]);
   });
 });
 
@@ -94,6 +95,24 @@ describe("base de datos", () => {
     });
   });
 
+  it("las revisiones no se cambian y cada contenido solo usa las suyas", async () => {
+    await asClient(inject("ownerUrl"), async (client) => {
+      const entry = async () =>
+        (await client.query<{ id: string }>("insert into content_entry (type, position) values ('proyecto', 1) returning id")).rows[0].id;
+      const [own, other] = [await entry(), await entry()];
+      const { rows } = await client.query<{ id: string }>(
+        "insert into content_revision (entry_id, number, schema_version, data) values ($1, 1, 1, '{}') returning id",
+        [own],
+      );
+      const setDraft = "update content_entry set draft_revision_id = $1 where id = $2";
+      await client.query(setDraft, [rows[0].id, own]);
+      await expect(client.query(setDraft, [rows[0].id, other])).rejects.toMatchObject({ code: "23503" });
+      for (const query of ["update content_revision set number = 2", "delete from content_revision"]) {
+        await expect(client.query(query), query).rejects.toThrow("solo permite agregar");
+      }
+    });
+  });
+
   it("todas las tablas tienen permisos revisados", async () => {
     const granted = await asClient(inject("ownerUrl"), async (client) => {
       const { rows } = await client.query<{ t: string; p: string }>(
@@ -114,7 +133,12 @@ describe("base de datos", () => {
       auth_two_factor: all,
       auth_user: "INSERT,SELECT,UPDATE",
       auth_verification: all,
+      content_entry: "INSERT,SELECT,UPDATE",
+      content_redirect: "DELETE,INSERT,SELECT",
+      content_revision: "INSERT,SELECT",
+      content_revision_media: "INSERT,SELECT",
       invitation: "INSERT,SELECT,UPDATE",
+      media_asset: "INSERT,SELECT,UPDATE",
       rate_counter: all,
       user_role: "DELETE,INSERT,SELECT",
     });
@@ -394,8 +418,8 @@ describe("permisos", () => {
     const staff = ["panel.entrar"];
     const expected: Record<(typeof roleNames)[number], string[]> = {
       administrador: admin,
-      editor: staff,
-      publicador: staff,
+      editor: ["archivos.gestionar", "contenido.editar", "contenido.ver", ...staff],
+      publicador: ["contenido.publicar", "contenido.ver", ...staff],
       gestor_proyectos: staff,
       comercial: staff,
       finanzas: staff,
