@@ -26,7 +26,7 @@ Guía técnica de las fases 1 a 3 de la plataforma. Para usar el panel, vea `doc
 
 5. Invite a un segundo administrador desde `/admin/usuarios`.
 
-El primer administrador también recibe los roles Editor y Publicador, porque nadie puede cambiar sus propios roles.
+El primer administrador también recibe los roles Editor, Publicador y Gestor de proyectos, porque nadie puede cambiar sus propios roles.
 
 **En desarrollo no se envían correos de acceso.** Las invitaciones y los enlaces para cambiar contraseñas se guardan en `.local/correos`. Abra el archivo más reciente y use el enlace. Borre los archivos cuando no los necesite.
 
@@ -77,7 +77,7 @@ Si faltan `DATABASE_URL`, `BETTER_AUTH_SECRET` o `BETTER_AUTH_URL`, el panel no 
 - **Roles:** `lib/roles.ts`.
 - **Servicios:** `lib/server/`. Cada uno empieza con `authorize`, que lee la sesión, la cuenta y los roles en la base. Las páginas, las Server Actions y la API usan los mismos servicios.
 - **Better Auth:** `lib/server/auth.ts`. Las tablas se escribieron a partir del código de la versión 1.7.29. **Antes de actualizarlo**, revise sus cambios, las columnas y los controles propios, y ejecute las pruebas.
-- **API:** `app/api/v1/`. Tiene `GET /me`, `GET /audit?before=` y `POST /media`, que sube una foto o un video. Usa la misma cookie de sesión.
+- **API:** `app/api/v1/`. Tiene `GET /me`, `GET /audit?before=`, `POST /media` (foto o video del sitio), `GET /files/[id]` (archivo privado) y `POST /projects/[projectId]/records/[recordId]/files` (versión nueva, campo `archivo`). Usa la misma cookie de sesión.
 
 ## CMS
 
@@ -110,6 +110,31 @@ Next crea una plantilla general para cada ruta como `/proyectos/[slug]` y guarda
 
 La página empieza a enviarse antes de buscar la dirección, así que Next no puede responder con un código 308. Responde 200 y lleva de inmediato a la dirección nueva. Por la misma razón, un proyecto que no existe puede responder 200 en la primera visita, con el contenido de «no encontrada» y `noindex`. Para usar siempre los códigos 308 y 404, habría que buscar la dirección antes de iniciar la respuesta.
 
+## Portal de clientes
+
+Manual del equipo: `docs/guia-portal.md`.
+
+- **Tablas:** `organization`, `organization_member`, `client_project`, `project_assignment`, `project_stage`, `project_record`, `project_file` y `project_file_access` (migraciones 0005 y 0006). No tienen relación con los proyectos públicos del CMS.
+- **Las dos únicas puertas** a los datos de un proyecto están en `lib/server/private-projects.ts`:
+  - `authorizeManager`: rol Gestor de proyectos **y** asignación al proyecto.
+  - `authorizeClient`: miembro de la empresa, empresa sin suspender y proyecto visible.
+
+  Todo servicio del portal empieza con una de ellas y busca los registros y archivos **dentro** del proyecto autorizado. Sin acceso, la respuesta es la misma que si el dato no existiera (`no_encontrado`).
+- **Administración de empresas** (`lib/server/organizations.ts`): permiso `clientes.gestionar`, identidad confirmada y el mismo turno que los cambios de usuarios. **No lee datos de los proyectos.**
+- **Lo que ve el cliente** sale solo de `buildClientView`, que también usa la vista previa del gestor. Filtra el proyecto, los registros (visibles y sin archivar), los archivos (visibles y revisados) y las etapas (solo si el cronograma es visible).
+- **La base también lo exige:** las llaves compuestas (`project_id` + id) impiden mezclar registros, etapas o archivos de dos proyectos. Los permisos de UPDATE son por columna, así que la aplicación no puede cambiar el dueño de nada. `project_file_access` solo admite agregar.
+- **Datos:** usan el motor de campos del CMS (`lib/portal/record-types.ts`) con `PORTAL_SCHEMA_VERSION`. **Si cambia los campos, súbala y convierta los datos guardados** en `checkVersion` (`private-projects.ts`).
+- **Avance:** `lib/portal/schedule.ts`. Es la suma de peso × avance, redondeada hacia abajo, y solo existe si los pesos suman 100 %. Nadie lo escribe a mano.
+- **Archivos privados** (`lib/server/project-files.ts` y `private-storage.ts`):
+  - Se guardan en `.local/privado` con un nombre al azar. **Están desactivados en producción** hasta crear el almacén privado de Vercel Blob (necesita su autorización).
+  - Se decide por el contenido real, no por el nombre. Las fotos se vuelven a crear en JPG sin datos ocultos. Los PDF pasan por `checkPdf` (`lib/portal/pdf.ts`), que rechaza JavaScript, archivos adjuntos, formularios XFA y contraseñas. **No es un antivirus (D11).**
+  - Cada versión entra en `cuarentena` y después pasa a `disponible` o `rechazado` (se borra el archivo). Nadie puede abrir una versión en cuarentena.
+  - `openProjectFile` comprueba el acceso, abre el archivo y registra la entrega en la misma transacción.
+  - Los encabezados de `/api/v1/files` están en `next.config.ts` (`sandbox`). **Un encabezado de la configuración reemplaza el mismo encabezado de la ruta**, así que no los mueva a la ruta.
+- **Segundo factor:** obligatorio para el equipo y opcional para los clientes. Quien tiene un rol del equipo nunca entra solo con la contraseña, aunque también sea cliente. Si un cliente lo activa, se le pide en cada ingreso.
+- **Páginas:** `/mi-team-energy` usa `requirePortalPage` e `instant = false` en cada página, igual que el panel.
+- **Pruebas:** `tests/portal.test.ts` (dos empresas, gestores asignados y sin asignar, direcciones cambiadas, enlaces directos, cuarentena, versiones y permisos de la base).
+
 ## Reglas de seguridad
 
 - **Acceso:** no hay registro público. `/api/auth` solo permite las rutas de `allowedAuthRoutes` y las solicitudes que vienen de `BETTER_AUTH_URL`.
@@ -130,6 +155,7 @@ La página empieza a enviarse antes de buscar la dirección, así que Next no pu
 - Nombre, correo, roles y fechas de las cuentas e invitaciones.
 - Dirección IP y navegador de cada sesión. El límite de ingreso de Better Auth también guarda la IP.
 - Acciones en la auditoría. El correo aparece al crear una invitación.
+- Portal: empresas, quién pertenece a cada una, los datos y archivos de los proyectos, y quién abrió cada archivo y cuándo. La auditoría del portal guarda identificadores, no los datos del cliente.
 
 Los límites propios guardan un código (HMAC) en lugar de la IP o el correo. **Pendiente:** definir cuánto se conserva cada dato y crear una limpieza automática de sesiones vencidas, verificaciones y límites de ingreso.
 
@@ -144,3 +170,4 @@ Los límites propios guardan un código (HMAC) en lugar de la IP o el correo. **
 - Definir la política de datos, los tiempos de conservación y las copias externas. También hay que ensayar una restauración.
 - Agregar alertas de accesos sospechosos y errores. Los intentos fallidos se limitan, pero todavía no generan alertas.
 - Hacer la revisión de seguridad independiente del plan.
+- Portal: crear el almacén privado de Vercel Blob y subir los archivos directamente a él (Vercel rechaza solicitudes de más de 4,5 MB), elegir el antivirus (D11) y definir cuánto se conservan los archivos y el registro de descargas.

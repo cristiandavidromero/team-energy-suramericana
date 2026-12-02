@@ -139,10 +139,11 @@ export async function deliverOrCancel(created: Awaited<ReturnType<typeof createI
 /**
  * Invita al primer administrador. Solo se usa desde `npm run admin:invitar`, y
  * solo funciona si todavía no existe ninguno. Devuelve el enlace. También puede
- * editar y publicar, porque nadie puede cambiar sus propios roles después.
+ * editar, publicar y gestionar proyectos, porque nadie puede cambiar sus propios
+ * roles después.
  */
 export async function inviteFirstAdmin(input: { email: string; name: string }) {
-  const data = inviteSchema.parse({ ...input, roles: ["administrador", "editor", "publicador"] });
+  const data = inviteSchema.parse({ ...input, roles: ["administrador", "editor", "publicador", "gestor_proyectos"] });
   const created = await getDb().transaction(async (tx) => {
     await lockUserManagement(tx);
     const [admin] = await tx

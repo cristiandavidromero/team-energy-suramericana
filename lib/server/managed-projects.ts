@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import {
@@ -14,7 +14,7 @@ import {
   projectStage,
 } from "@/db/schema";
 import { draftSchema, type AnyValues } from "@/lib/cms/fields";
-import type { RecordKind } from "@/lib/portal/kinds";
+import { recordKinds, type RecordKind } from "@/lib/portal/kinds";
 import {
   getRecordType,
   PORTAL_SCHEMA_VERSION,
@@ -112,6 +112,10 @@ export async function getManagedProject(actor: Actor, projectId: string) {
       .from(organization)
       .where(eq(organization.id, project.organizationId));
     const stages = await readStages(tx, project.id);
+    const records = await tx
+      .select({ kind: projectRecord.kind, visibleAt: projectRecord.visibleAt })
+      .from(projectRecord)
+      .where(and(eq(projectRecord.projectId, project.id), isNull(projectRecord.archivedAt)));
     return {
       id: project.id,
       name: project.name,
@@ -123,6 +127,11 @@ export async function getManagedProject(actor: Actor, projectId: string) {
       scheduleVisible: project.scheduleVisibleAt !== null,
       stages,
       progress: overallProgress(stages),
+      /** Sin contar los archivados. */
+      records: recordKinds.map((kind) => {
+        const own = records.filter((record) => record.kind === kind);
+        return { kind, total: own.length, visible: own.filter((record) => record.visibleAt !== null).length };
+      }),
     };
   });
 }

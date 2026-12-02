@@ -28,7 +28,21 @@ const nextConfig: NextConfig = {
       },
     ];
     // Páginas privadas y API: no se pueden mostrar dentro de otro sitio ni aparecer en buscadores.
-    return ["/admin/:path*", "/acceso/:path*", "/vista-previa/:path*", "/mi-team-energy/:path*", "/api/:path*"].map((source) => ({ source, headers: security }));
+    const privatePaths = ["/admin/:path*", "/acceso/:path*", "/vista-previa/:path*", "/mi-team-energy/:path*", "/api/:path*"];
+    return [
+      ...privatePaths.map((source) => ({ source, headers: security })),
+      // Archivos de los clientes: nunca pueden ejecutar nada en nuestro dominio. Va al final, y aquí y no en
+      // la ruta, porque esta configuración reemplaza el mismo encabezado de la ruta.
+      {
+        source: "/api/v1/files/:path*",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; sandbox",
+          },
+        ],
+      },
+    ];
   },
   turbopack: {
     rules: {

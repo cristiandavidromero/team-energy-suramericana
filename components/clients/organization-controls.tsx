@@ -1,0 +1,177 @@
+"use client";
+
+import { useRef, useState, useTransition } from "react";
+
+import {
+  addMemberAction,
+  createClientProjectAction,
+  createOrganizationAction,
+  removeMemberAction,
+  revokeClientInvitationAction,
+  setProjectManagerAction,
+  suspendOrganizationAction,
+} from "@/app/admin/client-actions";
+import { FormError, formText, SubmitButton, TextField } from "@/components/access/form-parts";
+import { ConfirmButton } from "@/components/admin/confirm-button";
+import { runAction } from "@/lib/run-action";
+
+import { NameForm } from "./name-form";
+
+// Cambios de las empresas. El servidor vuelve a comprobar cada uno.
+
+export function CreateOrganization() {
+  return (
+    <NameForm
+      label="Nombre de la empresa o del cliente"
+      button="Crear empresa"
+      done="Se creó la empresa"
+      create={createOrganizationAction}
+    />
+  );
+}
+
+export function CreateClientProject({ organizationId }: { organizationId: string }) {
+  return (
+    <NameForm
+      label="Nombre del proyecto"
+      help="Empieza oculto. Después, asígnele un gestor para que cargue la información."
+      button="Crear proyecto"
+      done="Se creó el proyecto"
+      create={(name) => createClientProjectAction(organizationId, name)}
+    />
+  );
+}
+
+type OrganizationProps = { organization: { id: string; name: string; suspended: boolean } };
+
+export function SuspendOrganization({ organization: { id, name, suspended } }: OrganizationProps) {
+  return (
+    <ConfirmButton
+      key={String(suspended)}
+      label={suspended ? "Reactivar el acceso" : "Suspender el acceso"}
+      subject={name}
+      warning={
+        suspended
+          ? "Sus usuarios volverán a ver los proyectos que estén visibles."
+          : "Sus usuarios dejarán de ver estos proyectos de inmediato. No se borra nada."
+      }
+      action={() => suspendOrganizationAction(id, !suspended)}
+    />
+  );
+}
+
+export function AddMember({ organizationId }: { organizationId: string }) {
+  const formRef = useRef<HTMLFormElement>(null);
+  const [error, setError] = useState<string>();
+  const [message, setMessage] = useState("");
+  const [pending, startTransition] = useTransition();
+
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const email = formText(form, "correo").trim();
+    setError(undefined);
+    setMessage("");
+    startTransition(async () => {
+      const result = await runAction(() => addMemberAction(organizationId, { email, name: formText(form, "nombre") }));
+      if (!result.ok) return setError(result.message);
+      formRef.current?.reset();
+      setMessage(
+        result.data.invited
+          ? `Invitación enviada a ${email}. Vence en 72 horas.`
+          : `${email} ya tenía una cuenta. Ahora puede ver los proyectos visibles de esta empresa.`,
+      );
+    });
+  }
+
+  return (
+    <form ref={formRef} onSubmit={submit} className="mt-6 flex max-w-3xl flex-col gap-6">
+      <FormError message={error} />
+      <div className="grid gap-6 sm:grid-cols-2">
+        <TextField label="Nombre" name="nombre" autoComplete="off" minLength={2} maxLength={80} />
+        <TextField label="Correo electrónico" name="correo" type="email" autoComplete="off" spellCheck={false} />
+      </div>
+      <p className="max-w-2xl text-muted-foreground">
+        Compruebe el correo con el cliente: esa persona verá todos los proyectos visibles de esta empresa.
+      </p>
+      <div className="max-w-xs">
+        <SubmitButton pending={pending}>Dar acceso</SubmitButton>
+      </div>
+      <p aria-live="polite" className="text-sm">
+        {message}
+      </p>
+    </form>
+  );
+}
+
+type MemberProps = { organizationId: string; member: { id: string; name: string } };
+
+export function RemoveMember({ organizationId, member }: MemberProps) {
+  return (
+    <ConfirmButton
+      label="Quitar"
+      subject={member.name}
+      warning={`${member.name} dejará de ver los proyectos de esta empresa de inmediato. Su cuenta no se borra.`}
+      action={() => removeMemberAction(organizationId, member.id)}
+    />
+  );
+}
+
+type InvitationProps = { organizationId: string; invitation: { id: string; name: string } };
+
+export function RevokeClientInvitation({ organizationId, invitation }: InvitationProps) {
+  return (
+    <ConfirmButton
+      label="Anular"
+      subject={`invitación de ${invitation.name}`}
+      warning={`El enlace que recibió ${invitation.name} dejará de funcionar.`}
+      action={() => revokeClientInvitationAction(organizationId, invitation.id)}
+    />
+  );
+}
+
+type ManagersProps = {
+  project: { id: string; name: string; managerIds: string[] };
+  managers: { id: string; name: string; active: boolean }[];
+};
+
+/** Gestores de un proyecto. Cada cambio pide confirmación. */
+export function ProjectManagers({ project, managers }: ManagersProps) {
+  const listed = managers.filter((person) => person.active || project.managerIds.includes(person.id));
+  if (listed.length === 0) {
+    return (
+      <p className="mt-4 text-sm text-muted-foreground">
+        Todavía no hay gestores. Asigne el rol Gestor de proyectos en la sección Usuarios.
+      </p>
+    );
+  }
+  return (
+    <ul className="mt-4 flex flex-col gap-3">
+      {listed.map((person) => {
+        const assigned = project.managerIds.includes(person.id);
+        return (
+          <li key={person.id} className="flex flex-wrap items-center justify-between gap-3">
+            <p>
+              {person.name}{" "}
+              <span className="text-sm text-muted-foreground">
+                ({assigned ? "asignado a este proyecto" : "sin asignar"}
+                {!person.active && ", sin acceso: perdió el rol o su cuenta está bloqueada"})
+              </span>
+            </p>
+            <ConfirmButton
+              key={String(assigned)}
+              label={assigned ? "Quitar del proyecto" : "Asignar al proyecto"}
+              subject={`${person.name}, ${project.name}`}
+              warning={
+                assigned
+                  ? `${person.name} dejará de ver y editar este proyecto de inmediato.`
+                  : `${person.name} podrá ver y editar toda la información de este proyecto.`
+              }
+              action={() => setProjectManagerAction(project.id, person.id, !assigned)}
+            />
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

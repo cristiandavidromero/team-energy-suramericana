@@ -14,16 +14,17 @@ import { resetSecondFactor, setStaffRoles, setUserBlocked } from "@/lib/server/u
 // Cada servicio comprueba la sesión, el permiso y los datos. Aquí solo se lee
 // quién hace la solicitud y se actualiza la página.
 
-async function run(path: string, task: (actor: Actor, requestHeaders: Headers) => Promise<unknown>) {
+async function run(path: "/admin/usuarios" | "/admin", task: (actor: Actor, requestHeaders: Headers) => Promise<unknown>) {
   return toActionResult(async () => {
     const requestHeaders = await headers();
     await task(await requireActor(requestHeaders), requestHeaders);
-    revalidatePath(path);
+    // "/admin" incluye todas las páginas del panel.
+    revalidatePath(path, path === "/admin" ? "layout" : undefined);
   });
 }
 
 export async function confirmIdentityAction(code: string): Promise<ActionResult> {
-  return run("/admin/usuarios", (actor, requestHeaders) =>
+  return run("/admin", (actor, requestHeaders) =>
     confirmIdentity(actor, requestHeaders, String(code).replace(/\s/g, "")),
   );
 }
@@ -49,5 +50,9 @@ export async function resetSecondFactorAction(userId: string): Promise<ActionRes
 }
 
 export async function closeOtherSessionsAction(): Promise<ActionResult> {
-  return run("/admin/cuenta", closeOtherSessions);
+  return toActionResult(async () => {
+    await closeOtherSessions(await requireActor(await headers()));
+    revalidatePath("/admin/cuenta");
+    revalidatePath("/mi-team-energy/cuenta");
+  });
 }

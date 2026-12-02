@@ -3,7 +3,7 @@
 Administrador de contenidos (CMS), portal de clientes **Mi Team Energy** y programa de referidos.
 
 - **Fecha:** 1 de diciembre de 2026
-- **Estado:** aprobado el 1 de diciembre de 2026. La fase 0 está lista, excepto hacer privado el repositorio (D3, recomendado). **Las fases 1, 2 y 3 están aprobadas (falta la capacitación del CMS). La fase 4 está en curso, solo en local.** Vea `docs/guia-cms.md` y `docs/inventario-textos.md`. Todavía usa una base y archivos locales en lugar de Neon (D4) y Vercel Blob. No se han creado cuentas ni contratado servicios.
+- **Estado:** aprobado el 1 de diciembre de 2026. La fase 0 está lista, excepto hacer privado el repositorio (D3, recomendado). **Las fases 1, 2 y 3 están aprobadas (falta la capacitación del CMS). La fase 4 está terminada en local y espera su aprobación.** Vea `docs/guia-portal.md`. Vea `docs/guia-cms.md` y `docs/inventario-textos.md`. Todavía usa una base y archivos locales en lugar de Neon (D4) y Vercel Blob. No se han creado cuentas ni contratado servicios.
 - **Documento interno:** no subir al repositorio público de GitHub.
 
 ## 1. Resumen
@@ -291,6 +291,11 @@ El tamaño sirve para comparar el esfuerzo; no es una promesa de fecha. Cada fas
 - Agregar el almacén privado, la cuarentena de archivos y el registro de descargas.
 
 **Se aprueba cuando:** un cliente solo ve sus datos autorizados. Las pruebas de acceso a otros clientes, con direcciones modificadas y enlaces directos a archivos, deben fallar.
+
+**Estado (1 de diciembre de 2026):** terminada en local, pendiente de aprobación.
+- Empresas y accesos en `/admin/clientes`; trabajo del gestor y vista previa en `/admin/proyectos-clientes`; portal en `/mi-team-energy`.
+- Pruebas: 40 automáticas del portal (accesos cruzados, direcciones cambiadas, enlaces directos, archivos ocultos o en cuarentena y permisos de la base), más una prueba en el navegador y en la versión compilada con dos empresas ficticias.
+- Los archivos privados funcionan solo en este computador: falta el almacén privado (Vercel Blob). La revisión de PDF no es un antivirus (D11). Los pesos de las etapas siguen sin definir (D10).
 
 ### Fase 5. Portal: pagos, soporte y mantenimiento (mediana)
 - Entregar los módulos, las notificaciones por correo y los permisos para ver pagos.

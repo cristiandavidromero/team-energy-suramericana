@@ -22,6 +22,8 @@ const sections: { label: string; href: string; permission: Permission }[] = [
   { label: "Proyectos", href: "/admin/proyectos", permission: "contenido.ver" },
   { label: "Contenido", href: "/admin/contenido", permission: "contenido.ver" },
   { label: "Fotos y videos", href: "/admin/archivos", permission: "contenido.ver" },
+  { label: "Proyectos de clientes", href: "/admin/proyectos-clientes", permission: "proyectos_privados.gestionar" },
+  { label: "Clientes", href: "/admin/clientes", permission: "clientes.gestionar" },
   { label: "Usuarios", href: "/admin/usuarios", permission: "usuarios.ver" },
   { label: "Auditoría", href: "/admin/auditoria", permission: "auditoria.ver" },
   { label: "Mi cuenta", href: "/admin/cuenta", permission: "panel.entrar" },
@@ -55,6 +57,8 @@ async function Sidebar() {
   const items = sections
     .filter((section) => access.permissions.has(section.permission))
     .map(({ label, href }) => ({ label, href }));
+  // Una persona del equipo también puede ser cliente.
+  if (access.portal) items.push({ label: "Mi Team Energy", href: "/mi-team-energy" });
 
   return (
     <>

@@ -67,7 +67,7 @@ describe("primer administrador", () => {
     const { browser } = await enroll({ email, password });
     const access = await loadAccess(getDb(), await browser.requireActor());
     expect(access).toMatchObject({ strong: true, confirmed: false });
-    expect(access?.roles.toSorted()).toEqual(["administrador", "editor", "publicador"]);
+    expect(access?.roles.toSorted()).toEqual(["administrador", "editor", "gestor_proyectos", "publicador"]);
   });
 });
 
