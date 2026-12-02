@@ -9,6 +9,8 @@ import {
   PaymentsAccess,
   ProjectManagers,
   RemoveMember,
+  RenameClientProject,
+  RenameOrganization,
   RevokeClientInvitation,
   SuspendOrganization,
 } from "@/components/clients/organization-controls";
@@ -36,6 +38,7 @@ export default async function ClientPage({ params }: PageProps<"/admin/clientes/
     <>
       <BackLink href={clientsPath()}>Volver a clientes</BackLink>
       <h1 className="mt-2 text-headline break-words">{item.name}</h1>
+      {canEdit && <RenameOrganization id={item.id} name={item.name} />}
 
       {item.suspended && (
         <p role="note" className="mt-8 max-w-3xl rounded-md bg-sun-500/10 p-5 leading-relaxed">
@@ -56,6 +59,7 @@ export default async function ClientPage({ params }: PageProps<"/admin/clientes/
                 <p className="text-sm text-muted-foreground">
                   {project.visible ? "Visible para el cliente" : "Oculto: el cliente todavía no lo ve"}
                 </p>
+                {canEdit && <RenameClientProject id={project.id} name={project.name} />}
                 <h3 className="mt-5 text-sm font-medium">Gestores</h3>
                 {canEdit ? (
                   <ProjectManagers project={project} managers={managers} />

@@ -183,6 +183,27 @@ export async function createOrganization(actor: Actor, input: string) {
   });
 }
 
+/** Cambia el nombre que ven el equipo y los clientes. Los proyectos y las personas no cambian. */
+export async function renameOrganization(actor: Actor, organizationId: string, input: string) {
+  const value = organizationName.parse(input);
+  await manage(actor, async (tx) => {
+    const current = await findOrganization(tx, organizationId);
+    if (current.name === value) return;
+    const names = await tx.select({ id: organization.id, name: organization.name }).from(organization);
+    if (names.some((row) => row.id !== current.id && nameKey(row.name) === nameKey(value))) {
+      throw new ServiceError("conflicto", "Ya hay una empresa con ese nombre.");
+    }
+    await tx.update(organization).set({ name: value }).where(eq(organization.id, current.id));
+    await recordAudit(tx, {
+      actorId: actor.userId,
+      action: "empresa.renombrada",
+      entityType: "empresa",
+      entityId: current.id,
+      details: { anterior: current.name, nuevo: value },
+    });
+  });
+}
+
 /** Al suspenderla, sus usuarios dejan de ver los proyectos de inmediato. No borra nada. */
 export async function setOrganizationSuspended(actor: Actor, organizationId: string, suspended: boolean) {
   await manage(actor, async (tx) => {
@@ -347,6 +368,35 @@ export async function createClientProject(actor: Actor, organizationId: string, 
       details: { nombre: value, empresa: id },
     });
     return created;
+  });
+}
+
+/**
+ * Cambia el nombre de un proyecto desde la ficha de la empresa. Sube la versión:
+ * si un gestor tenía abiertos los datos, al guardar se le avisa en lugar de
+ * devolver el nombre anterior.
+ */
+export async function renameClientProject(actor: Actor, projectId: string, input: string) {
+  const value = projectName.parse(input);
+  await manage(actor, async (tx) => {
+    const [current] = await tx
+      .select({ id: clientProject.id, name: clientProject.name, organizationId: clientProject.organizationId })
+      .from(clientProject)
+      .where(eq(clientProject.id, requireId(projectId)))
+      .for("update");
+    if (!current) throw missing();
+    if (current.name === value) return;
+    await tx
+      .update(clientProject)
+      .set({ name: value, version: sql`${clientProject.version} + 1`, updatedAt: sql`now()` })
+      .where(eq(clientProject.id, current.id));
+    await recordAudit(tx, {
+      actorId: actor.userId,
+      action: "proyecto_privado.renombrado",
+      entityType: "proyecto_privado",
+      entityId: current.id,
+      details: { anterior: current.name, nuevo: value, empresa: current.organizationId },
+    });
   });
 }
 

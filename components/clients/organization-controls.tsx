@@ -7,6 +7,8 @@ import {
   createClientProjectAction,
   createOrganizationAction,
   removeMemberAction,
+  renameClientProjectAction,
+  renameOrganizationAction,
   setMemberPaymentsAction,
   revokeClientInvitationAction,
   setProjectManagerAction,
@@ -16,7 +18,7 @@ import { FormError, formText, SubmitButton, TextField } from "@/components/acces
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { runAction } from "@/lib/run-action";
 
-import { NameForm } from "./name-form";
+import { NameForm, RenameForm } from "./name-form";
 
 // Cambios de las empresas. El servidor vuelve a comprobar cada uno.
 
@@ -39,6 +41,28 @@ export function CreateClientProject({ organizationId }: { organizationId: string
       button="Crear proyecto"
       done="Se creó el proyecto"
       create={(name) => createClientProjectAction(organizationId, name)}
+    />
+  );
+}
+
+export function RenameOrganization({ id, name }: { id: string; name: string }) {
+  return (
+    <RenameForm
+      label="Nombre de la empresa o del cliente"
+      subject={`de la empresa ${name}`}
+      current={name}
+      rename={(value) => renameOrganizationAction(id, value)}
+    />
+  );
+}
+
+export function RenameClientProject({ id, name }: { id: string; name: string }) {
+  return (
+    <RenameForm
+      label="Nombre del proyecto"
+      subject={`del proyecto ${name}`}
+      current={name}
+      rename={(value) => renameClientProjectAction(id, value)}
     />
   );
 }
