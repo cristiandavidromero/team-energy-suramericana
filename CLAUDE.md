@@ -149,11 +149,15 @@ docs/brief.md
 - **Nunca stock.** Un proyecto sin fotos no muestra galería.
 - **Fotos por proyecto:** la prueba de cada asignación está en `docs/fotos-proyectos.md`. No asignar fotos sin prueba (brochure, GPS, letrero o confirmación de la empresa). Las imágenes sacadas del brochure están en `assets/brochure/` y se declaran en el manifiesto con `local: true`.
 
-## Plataforma: CMS, portal de clientes y referidos (fase 4 terminada, espera aprobación)
+## Plataforma: CMS, portal de clientes y referidos (fase 5 terminada, espera aprobación)
 
 - **Plan:** `docs/plan-plataforma.md`, aprobado el 1 de diciembre de 2026. **Cada fase necesita la aprobación del usuario antes de empezar la siguiente.**
 - **Guías:** `docs/base-de-datos.md` (técnica; léala antes de cambiar la base, el acceso, los permisos, el CMS, el portal o la caché), `docs/guia-cms.md` y `docs/guia-portal.md` (manuales del equipo) y `docs/inventario-textos.md` (dónde se edita cada texto).
-- **Fase 4 (terminada en local, espera aprobación):** empresas en `/admin/clientes`, gestores en `/admin/proyectos-clientes` y portal en `/mi-team-energy`, con 8 módulos.
+- **Fase 5 (terminada en local, espera aprobación):** mantenimiento (otro tipo de registro), pagos en `/admin/pagos` (rol Finanzas) y soporte en `/admin/soporte` (rol Soporte); en el portal, `/pagos` y `/soporte` de cada proyecto.
+  - Los pagos y el historial de soporte **solo se agregan**: un error de pagos se corrige con una anulación. El cliente ve los pagos solo si la empresa lo autoriza (`can_see_payments`) y Finanzas los muestra.
+  - Las notas internas nunca llegan al cliente. Los avisos por correo no llevan el texto. Sin adjuntos de clientes hasta tener antivirus (D11).
+  - D12 y D13 siguen pendientes: no inventar fuentes de pago, tiempos de respuesta ni canales de emergencia.
+- **Fase 4 (aprobada, solo en local):** empresas en `/admin/clientes`, gestores en `/admin/proyectos-clientes` y portal en `/mi-team-energy`, con 8 módulos.
   - Los datos de un proyecto solo se leen con `authorizeManager` o `authorizeClient` (`lib/server/private-projects.ts`). El cliente ve solo lo que sale de `buildClientView`.
   - Todo empieza oculto. Los archivos privados están en `.local/privado` y **no funcionan en producción** hasta crear Vercel Blob privado. La revisión de PDF no es un antivirus (D11): solo el equipo sube archivos.
   - **Nunca inventar pesos de etapas (D10), fechas, certificaciones ni garantías.** El portal no declara cumplimiento del RETIE.

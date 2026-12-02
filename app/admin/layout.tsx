@@ -23,6 +23,8 @@ const sections: { label: string; href: string; permission: Permission }[] = [
   { label: "Contenido", href: "/admin/contenido", permission: "contenido.ver" },
   { label: "Fotos y videos", href: "/admin/archivos", permission: "contenido.ver" },
   { label: "Proyectos de clientes", href: "/admin/proyectos-clientes", permission: "proyectos_privados.gestionar" },
+  { label: "Soporte", href: "/admin/soporte", permission: "soporte.atender" },
+  { label: "Pagos", href: "/admin/pagos", permission: "pagos.gestionar" },
   { label: "Clientes", href: "/admin/clientes", permission: "clientes.gestionar" },
   { label: "Usuarios", href: "/admin/usuarios", permission: "usuarios.ver" },
   { label: "Auditoría", href: "/admin/auditoria", permission: "auditoria.ver" },

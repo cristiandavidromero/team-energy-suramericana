@@ -24,9 +24,14 @@ import {
   removeMember,
   revokeClientInvitation,
   setOrganizationSuspended,
+  setMemberPayments,
   setProjectManager,
 } from "@/lib/server/organizations";
+import { addPaymentEntry, reversePaymentEntry, setPaymentsVisible } from "@/lib/server/payments";
 import { setFileVisible } from "@/lib/server/project-files";
+import { replyAsStaff, updateCase } from "@/lib/server/support";
+import type { PaymentEntryInput } from "@/lib/portal/payments";
+import type { CaseChange } from "@/lib/portal/support";
 import { requireActor } from "@/lib/server/session";
 
 // Cada servicio comprueba la sesión, el permiso, la asignación y los datos.
@@ -68,6 +73,34 @@ export async function createClientProjectAction(organizationId: string, name: st
 
 export async function setProjectManagerAction(projectId: string, userId: string, assigned: boolean) {
   return change((actor) => setProjectManager(actor, projectId, userId, assigned));
+}
+
+export async function setMemberPaymentsAction(organizationId: string, userId: string, allowed: boolean) {
+  return change((actor) => setMemberPayments(actor, organizationId, userId, allowed));
+}
+
+/* ---------- Pagos (finanzas) ---------- */
+
+export async function addPaymentAction(projectId: string, input: PaymentEntryInput) {
+  return change((actor) => addPaymentEntry(actor, projectId, input));
+}
+
+export async function reversePaymentAction(projectId: string, entryId: string) {
+  return change((actor) => reversePaymentEntry(actor, projectId, entryId));
+}
+
+export async function showPaymentsAction(projectId: string, visible: boolean) {
+  return change((actor) => setPaymentsVisible(actor, projectId, visible));
+}
+
+/* ---------- Soporte ---------- */
+
+export async function replyStaffAction(caseId: string, body: string, internal: boolean) {
+  return change((actor) => replyAsStaff(actor, caseId, { body, internal }));
+}
+
+export async function updateCaseAction(caseId: string, version: number, input: CaseChange) {
+  return change((actor) => updateCase(actor, caseId, version, input));
 }
 
 /* ---------- Proyectos asignados (gestores) ---------- */

@@ -7,6 +7,7 @@ import {
   createClientProjectAction,
   createOrganizationAction,
   removeMemberAction,
+  setMemberPaymentsAction,
   revokeClientInvitationAction,
   setProjectManagerAction,
   suspendOrganizationAction,
@@ -113,6 +114,26 @@ export function RemoveMember({ organizationId, member }: MemberProps) {
       subject={member.name}
       warning={`${member.name} dejará de ver los proyectos de esta empresa de inmediato. Su cuenta no se borra.`}
       action={() => removeMemberAction(organizationId, member.id)}
+    />
+  );
+}
+
+type PaymentsAccessProps = { organizationId: string; member: { id: string; name: string; canSeePayments: boolean } };
+
+/** La empresa decide quién ve los pagos. El administrador registra esa decisión. */
+export function PaymentsAccess({ organizationId, member }: PaymentsAccessProps) {
+  const allowed = member.canSeePayments;
+  return (
+    <ConfirmButton
+      key={String(allowed)}
+      label={allowed ? "Quitar los pagos" : "Permitir ver pagos"}
+      subject={member.name}
+      warning={
+        allowed
+          ? `${member.name} dejará de ver los pagos de los proyectos de esta empresa.`
+          : `${member.name} verá los pagos de los proyectos de esta empresa que los muestren. Hágalo solo si la empresa lo pidió.`
+      }
+      action={() => setMemberPaymentsAction(organizationId, member.id, !allowed)}
     />
   );
 }

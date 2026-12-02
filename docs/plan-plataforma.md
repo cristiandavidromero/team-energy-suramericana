@@ -3,7 +3,7 @@
 Administrador de contenidos (CMS), portal de clientes **Mi Team Energy** y programa de referidos.
 
 - **Fecha:** 1 de diciembre de 2026
-- **Estado:** aprobado el 1 de diciembre de 2026. La fase 0 está lista, excepto hacer privado el repositorio (D3, recomendado). **Las fases 1, 2 y 3 están aprobadas (falta la capacitación del CMS). La fase 4 está terminada en local y espera su aprobación.** Vea `docs/guia-portal.md`. Vea `docs/guia-cms.md` y `docs/inventario-textos.md`. Todavía usa una base y archivos locales en lugar de Neon (D4) y Vercel Blob. No se han creado cuentas ni contratado servicios.
+- **Estado:** aprobado el 1 de diciembre de 2026. La fase 0 está lista, excepto hacer privado el repositorio (D3, recomendado). **Las fases 1 a 4 están aprobadas (falta la capacitación del CMS). La fase 5 está terminada en local y espera su aprobación.** Vea `docs/guia-cms.md`, `docs/guia-portal.md` y `docs/inventario-textos.md`. Todavía usa una base y archivos locales en lugar de Neon (D4) y Vercel Blob. No se han creado cuentas ni contratado servicios.
 - **Documento interno:** no subir al repositorio público de GitHub.
 
 ## 1. Resumen
@@ -292,7 +292,7 @@ El tamaño sirve para comparar el esfuerzo; no es una promesa de fecha. Cada fas
 
 **Se aprueba cuando:** un cliente solo ve sus datos autorizados. Las pruebas de acceso a otros clientes, con direcciones modificadas y enlaces directos a archivos, deben fallar.
 
-**Estado (1 de diciembre de 2026):** terminada en local, pendiente de aprobación.
+**Estado:** aprobada el 1 de diciembre de 2026, solo en local.
 - Empresas y accesos en `/admin/clientes`; trabajo del gestor y vista previa en `/admin/proyectos-clientes`; portal en `/mi-team-energy`.
 - Pruebas: 40 automáticas del portal (accesos cruzados, direcciones cambiadas, enlaces directos, archivos ocultos o en cuarentena y permisos de la base), más una prueba en el navegador y en la versión compilada con dos empresas ficticias.
 - Los archivos privados funcionan solo en este computador: falta el almacén privado (Vercel Blob). La revisión de PDF no es un antivirus (D11). Los pesos de las etapas siguen sin definir (D10).
@@ -302,6 +302,13 @@ El tamaño sirve para comparar el esfuerzo; no es una promesa de fecha. Cada fas
 - Permitir adjuntos de clientes solo si ya funciona el antivirus.
 
 **Se aprueba cuando:** los saldos coinciden con casos verificados por Finanzas, las correcciones conservan el historial y cada caso de soporte se puede seguir de principio a fin.
+
+**Estado (1 de diciembre de 2026):** terminada en local, pendiente de aprobación.
+- Mantenimiento es un módulo más del gestor (próximas visitas e historial). Pagos en `/admin/pagos` (rol Finanzas) y soporte en `/admin/soporte` (rol Soporte). En el portal: `/pagos` y `/soporte` de cada proyecto.
+- Los movimientos de pagos no se cambian ni se borran: se anulan con otro movimiento. El administrador registra qué personas de cada empresa ven los pagos, y Finanzas decide cuándo se muestran en cada proyecto.
+- Avisos por correo de soporte, sin el texto de los mensajes. **Sin adjuntos de clientes**, porque falta el antivirus (D11).
+- Pruebas: 16 automáticas nuevas (saldos, anulaciones, permisos por rol y por persona, notas internas, avisos y permisos de la base), más una prueba en el navegador y en la versión compilada con cuentas ficticias.
+- **Falta para aprobarla:** que Finanzas compare los saldos con casos verificados por la empresa. Mientras D12 y D13 no se decidan, se usa la recomendación: la contabilidad es la fuente oficial y el portal no promete tiempos de respuesta.
 
 ### Fase 6. Referidos (grande)
 - Crear la página del programa, las solicitudes, los códigos, los prospectos, los duplicados, el avance, las comisiones y los ajustes.
@@ -365,8 +372,8 @@ Se usarán datos ficticios y servicios de correo simulados. Las pruebas reales e
 | D9 | Datos personales y conservación | Revisión de un abogado | Primer uso con datos reales |
 | D10 | Peso de las etapas | Definir una plantilla que sume 100 % | Fase 4 |
 | D11 | Antivirus para archivos | Comparar servicios, costos y privacidad | Archivos de clientes |
-| D12 | Fuente oficial de los pagos | Contabilidad como fuente oficial; el portal muestra los datos verificados | Fase 5 |
-| D13 | Tiempos de soporte y canal de emergencias | Definir responsables y horarios | Fase 5 |
+| D12 | Fuente oficial de los pagos | Contabilidad como fuente oficial; el portal muestra los datos verificados. **Aplicada de forma provisional en la fase 5** | Fase 5 |
+| D13 | Tiempos de soporte y canal de emergencias | Definir responsables y horarios. **Mientras tanto, el portal no promete tiempos y remite las emergencias a la línea 123** | Fase 5 |
 | D14 | Condiciones de referidos | Ver la lista siguiente | Activar referidos |
 | D15 | Inversores y permisos de monitoreo | Hacer un inventario por proyecto | Fase 7 |
 | D16 | Meta de recuperación y copia externa | Máximo 24 horas de datos y 8 horas para volver a operar | Primer uso con datos reales |

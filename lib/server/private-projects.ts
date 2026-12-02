@@ -21,6 +21,7 @@ import {
   sortRecords,
   type ProjectInfo,
 } from "@/lib/portal/record-types";
+import { todayInBogota } from "@/lib/portal/format-day";
 import { overallProgress, type Stage } from "@/lib/portal/schedule";
 
 import { authorize, authorizePortal, type Actor } from "./access";
@@ -165,6 +166,8 @@ export type ClientView = {
   stages: Stage[];
   progress?: number;
   records: ClientRecord[];
+  /** Hoy en Colombia, para separar las próximas visitas del historial. */
+  today: string;
 };
 
 /**
@@ -231,5 +234,6 @@ export async function buildClientView(tx: Executor, project: Project): Promise<C
     stages,
     progress: overallProgress(stages),
     records: sortRecords(records),
+    today: todayInBogota(),
   };
 }

@@ -20,7 +20,15 @@ import {
 } from "drizzle-orm/pg-core";
 
 import { contentTypes } from "../lib/cms/type-names";
-import { fileStatuses, recordKinds } from "../lib/portal/kinds";
+import {
+  caseCategories,
+  caseEventKinds,
+  casePriorities,
+  caseStatuses,
+  fileStatuses,
+  paymentKinds,
+  recordKinds,
+} from "../lib/portal/kinds";
 import { roleNames } from "../lib/roles";
 
 // Tablas de la plataforma. Después de un cambio: `npm run db:generate`, revise el SQL y `npm run db:migrate`.
@@ -363,6 +371,8 @@ export const organizationMember = pgTable(
       .notNull()
       .references(() => authUser.id, { onDelete: "restrict" }),
     addedAt: moment("added_at").notNull().defaultNow(),
+    /** La empresa decide quién ve los pagos. Empieza sin permiso. */
+    canSeePayments: boolean("can_see_payments").notNull().default(false),
   },
   (t) => [
     primaryKey({ columns: [t.organizationId, t.userId] }),
@@ -387,6 +397,8 @@ export const clientProject = pgTable(
     visibleAt: moment("visible_at"),
     /** Vacío: el cliente no ve las etapas ni el avance. */
     scheduleVisibleAt: moment("schedule_visible_at"),
+    /** Vacío: nadie de la empresa ve los pagos. */
+    paymentsVisibleAt: moment("payments_visible_at"),
     createdAt: moment("created_at").notNull().defaultNow(),
     updatedAt: moment("updated_at").notNull().defaultNow(),
   },
@@ -529,6 +541,116 @@ export const projectFileAccess = pgTable(
       columns: [t.projectId, t.fileId],
       foreignColumns: [projectFile.projectId, projectFile.id],
     }),
+  ],
+);
+
+/* ---------- Pagos ---------- */
+
+export const paymentKindEnum = pgEnum("payment_kind", paymentKinds);
+
+/**
+ * Movimientos de pagos de un proyecto, en pesos enteros. No se cambian ni se
+ * borran: un error se corrige con un movimiento que lo anula. La fuente oficial
+ * es la contabilidad de la empresa (D12).
+ */
+export const paymentEntry = pgTable(
+  "payment_entry",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => clientProject.id, { onDelete: "restrict" }),
+    kind: paymentKindEnum("kind").notNull(),
+    amount: bigint("amount", { mode: "number" }).notNull(),
+    occurredOn: date("occurred_on", { mode: "string" }).notNull(),
+    concept: text("concept").notNull(),
+    /** Número de la factura o del recibo en la contabilidad. */
+    reference: text("reference"),
+    /** Movimiento que este anula, del mismo proyecto. Cada uno se anula una sola vez. */
+    reversesId: uuid("reverses_id").unique(),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => authUser.id, { onDelete: "restrict" }),
+    createdAt: moment("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    unique("payment_entry_project_key").on(t.projectId, t.id),
+    index("payment_entry_project_idx").on(t.projectId, t.occurredOn),
+    foreignKey({
+      name: "payment_entry_reverses_fk",
+      columns: [t.projectId, t.reversesId],
+      foreignColumns: [t.projectId, t.id],
+    }),
+    check("payment_entry_amount", sql`${t.amount} <> 0`),
+    // Solo una anulación puede tener un valor acordado o un pago negativo.
+    check("payment_entry_sign", sql`${t.kind} = 'ajuste' or ${t.reversesId} is not null or ${t.amount} > 0`),
+  ],
+);
+
+/* ---------- Soporte ---------- */
+
+export const caseCategoryEnum = pgEnum("support_case_category", caseCategories);
+export const casePriorityEnum = pgEnum("support_case_priority", casePriorities);
+export const caseStatusEnum = pgEnum("support_case_status", caseStatuses);
+export const caseEventKindEnum = pgEnum("support_event_kind", caseEventKinds);
+
+/** Caso de soporte de un cliente, siempre sobre uno de sus proyectos. */
+export const supportCase = pgTable(
+  "support_case",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Número para hablar del caso. */
+    number: integer("number").notNull().unique().generatedAlwaysAsIdentity(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => clientProject.id, { onDelete: "restrict" }),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => authUser.id, { onDelete: "restrict" }),
+    title: text("title").notNull(),
+    category: caseCategoryEnum("category").notNull(),
+    priority: casePriorityEnum("priority").notNull().default("media"),
+    status: caseStatusEnum("status").notNull().default("abierto"),
+    assigneeId: text("assignee_id").references(() => authUser.id, { onDelete: "restrict" }),
+    version: integer("version").notNull().default(1),
+    createdAt: moment("created_at").notNull().defaultNow(),
+    updatedAt: moment("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    unique("support_case_project_key").on(t.projectId, t.id),
+    index("support_case_status_idx").on(t.status, t.updatedAt),
+    index("support_case_assignee_idx").on(t.assigneeId),
+  ],
+);
+
+/** Historial de un caso: mensajes, notas internas y cambios. Solo se puede agregar. */
+export const supportEvent = pgTable(
+  "support_event",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    projectId: uuid("project_id").notNull(),
+    caseId: uuid("case_id").notNull(),
+    authorId: text("author_id")
+      .notNull()
+      .references(() => authUser.id, { onDelete: "restrict" }),
+    kind: caseEventKindEnum("kind").notNull(),
+    /** Texto del mensaje o de la nota. */
+    body: text("body"),
+    /** Valor nuevo de un cambio: estado, prioridad o persona asignada. */
+    value: text("value"),
+    createdAt: moment("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("support_event_case_idx").on(t.caseId, t.id),
+    foreignKey({
+      name: "support_event_case_fk",
+      columns: [t.projectId, t.caseId],
+      foreignColumns: [supportCase.projectId, supportCase.id],
+    }),
+    check(
+      "support_event_content",
+      sql`(${t.kind} in ('mensaje', 'nota_interna')) = (${t.body} is not null and ${t.value} is null)`,
+    ),
   ],
 );
 

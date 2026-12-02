@@ -20,16 +20,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function PortalModulePage({ params }: Props) {
   const { projectId, section } = await params;
-  const { view, several } = await loadPortalProject(projectId);
+  const { view, nav } = await loadPortalProject(projectId);
   const kind = kindFromSlug(section);
   if (!kind && section !== "cronograma") notFound();
 
   return (
-    <PortalFrame project={view} section={section} several={several}>
+    <PortalFrame {...nav} section={section}>
       {kind ? (
         <>
           <ModuleTitle project={view} title={recordTypes[kind].plural} note={kindNote[kind]} />
-          <Records kind={kind} records={view.records} />
+          <Records kind={kind} records={view.records} today={view.today} />
         </>
       ) : (
         <>

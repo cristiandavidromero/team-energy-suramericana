@@ -125,10 +125,62 @@ function Details({ kind, data }: Pick<ClientRecord, "kind" | "data">) {
       return <EquipmentDetails data={data as RecordData["equipo"]} />;
     case "garantia":
       return <WarrantyDetails data={data as RecordData["garantia"]} />;
-    // Las fotos van en una cuadrícula.
+    // Las fotos van en una cuadrícula y las visitas, en su propia lista.
     case "foto":
+    case "mantenimiento":
       return null;
   }
+}
+
+type MaintenanceProps = { records: ClientRecord[]; today: string; headingLevel: "h2" | "h3" };
+
+/** Próximas visitas, de la más cercana a la más lejana, y después el historial. */
+function Maintenance({ records, today, headingLevel: Heading }: MaintenanceProps) {
+  const data = (record: ClientRecord) => record.data as RecordData["mantenimiento"];
+  const upcoming = records
+    .filter((record) => data(record).estado === "programado" && data(record).fecha >= today)
+    .toReversed();
+  const history = records.filter((record) => !upcoming.includes(record));
+  const Item = Heading === "h2" ? "h3" : "h4";
+  const fields = recordTypes.mantenimiento.fields;
+
+  const list = (items: ClientRecord[]) => (
+    <ul className="mt-6 divide-y divide-border border-y border-border">
+      {items.map((record) => {
+        const visit = data(record);
+        const title = `${optionLabel(fields.tipo, visit.tipo)}, ${formatDay(visit.fecha)}`;
+        return (
+          <li key={record.id} className="py-8">
+            <Item className="text-title break-words">{title}</Item>
+            <p className="mt-1 text-muted-foreground">{optionLabel(fields.estado, visit.estado)}</p>
+            <Paragraph>{visit.descripcion}</Paragraph>
+            {visit.hallazgos && (
+              <>
+                <p className="mt-6 font-medium">Hallazgos y recomendaciones</p>
+                <p className="mt-1 max-w-2xl leading-relaxed whitespace-pre-line">{visit.hallazgos}</p>
+              </>
+            )}
+            <FileList files={record.files} title={title} />
+          </li>
+        );
+      })}
+    </ul>
+  );
+
+  return (
+    <div className="flex flex-col gap-14">
+      <section>
+        <Heading className="text-title">Próximas visitas</Heading>
+        {upcoming.length > 0 ? list(upcoming) : <p className="mt-4 text-muted-foreground">No hay visitas programadas.</p>}
+      </section>
+      {history.length > 0 && (
+        <section>
+          <Heading className="text-title">Historial</Heading>
+          {list(history)}
+        </section>
+      )}
+    </div>
+  );
 }
 
 /** Explica qué es cada módulo, si hace falta. */
@@ -145,13 +197,21 @@ export const emptyText: Record<RecordKind, string> = {
   equipo: "Todavía no hay equipos para mostrar.",
   garantia: "Todavía no hay garantías para mostrar.",
   foto: "Todavía no hay fotos para mostrar.",
+  mantenimiento: "Todavía no hay visitas de mantenimiento para mostrar.",
 };
 
-type RecordsProps = { kind: RecordKind; records: ClientRecord[]; headingLevel?: "h2" | "h3" };
+type RecordsProps = {
+  kind: RecordKind;
+  records: ClientRecord[];
+  /** Hoy en Colombia. */
+  today: string;
+  headingLevel?: "h2" | "h3";
+};
 
-export function Records({ kind, records, headingLevel: Heading = "h2" }: RecordsProps) {
+export function Records({ kind, records, today, headingLevel: Heading = "h2" }: RecordsProps) {
   const own = records.filter((record) => record.kind === kind);
   if (own.length === 0) return <p className="text-muted-foreground">{emptyText[kind]}</p>;
+  if (kind === "mantenimiento") return <Maintenance records={own} today={today} headingLevel={Heading} />;
 
   if (kind === "foto") {
     return (

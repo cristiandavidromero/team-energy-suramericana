@@ -2,6 +2,7 @@ import { choice, date, defineFields, line, list, number, paragraph } from "@/lib
 import { findIssues, type AnyValues, type FieldIssue, type Fields, type Values } from "@/lib/cms/fields";
 
 import { recordKinds, type RecordKind } from "./kinds";
+import { optionLabel } from "./option-label";
 
 // Datos privados de los proyectos de clientes. No tienen relación con los
 // proyectos del portafolio público. Usan los mismos campos del CMS, pero nunca
@@ -98,6 +99,17 @@ const photoFields = defineFields({
   descripcion: line("Qué se ve en la foto", 250),
 });
 
+const maintenanceFields = defineFields({
+  fecha: date("Fecha de la visita"),
+  estado: choice("Estado", { programado: "Programada", realizado: "Realizada", cancelado: "Cancelada" }),
+  tipo: choice("Tipo", { preventivo: "Preventivo", correctivo: "Correctivo", inspeccion: "Inspección" }),
+  descripcion: paragraph("Qué se hizo o qué se hará", 2000),
+  hallazgos: paragraph("Hallazgos y recomendaciones", 4000, {
+    optional: true,
+    help: "Deben coincidir con el informe de la visita.",
+  }),
+});
+
 type RecordType<F extends Fields> = {
   name: string;
   plural: string;
@@ -173,6 +185,15 @@ export const recordTypes = {
     sortDate: (d) => d.fecha,
     needsFile: () => true,
     files: { pdf: false, image: true },
+  }),
+  mantenimiento: recordType({
+    name: "Visita de mantenimiento",
+    plural: "Mantenimiento",
+    fields: maintenanceFields,
+    title: (d) => [optionLabel(maintenanceFields.tipo, d.tipo), d.fecha].filter(Boolean).join(", "),
+    sortDate: (d) => d.fecha,
+    needsFile: () => false,
+    files: { pdf: true, image: true },
   }),
 };
 

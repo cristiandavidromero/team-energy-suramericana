@@ -26,9 +26,9 @@ export const roleInfo: Record<Role, { label: string; description: string }> = {
   publicador: { label: "Publicador", description: "Revisa, publica, oculta y restaura contenido." },
   gestor_proyectos: { label: "Gestor de proyectos", description: "Actualiza los proyectos privados que tiene asignados." },
   comercial: { label: "Comercial", description: "Revisa prospectos y actualiza su avance." },
-  finanzas: { label: "Finanzas", description: "Registra pagos y gestiona comisiones." },
-  soporte: { label: "Soporte", description: "Atiende los casos que tiene asignados." },
-  cliente: { label: "Cliente", description: "Consulta sus proyectos." },
+  finanzas: { label: "Finanzas", description: "Registra los pagos de los proyectos de clientes." },
+  soporte: { label: "Soporte", description: "Atiende los casos de soporte de los clientes." },
+  cliente: { label: "Cliente", description: "Consulta sus proyectos y crea casos de soporte." },
   referidor: { label: "Referidor", description: "Registra prospectos y consulta los suyos." },
 };
 
@@ -48,6 +48,10 @@ export const permissions = [
   "proyectos_privados.gestionar",
   /** Portal del cliente. Los datos dependen de su empresa. */
   "portal.entrar",
+  /** Pagos de todos los proyectos de clientes. No permite ver sus documentos. */
+  "pagos.gestionar",
+  /** Casos de soporte de todos los clientes. No permite ver sus documentos. */
+  "soporte.atender",
 ] as const;
 
 export type Permission = (typeof permissions)[number];
@@ -61,8 +65,8 @@ const rolePermissions: Record<Role, readonly Permission[]> = {
   publicador: [...staffBase, "contenido.ver", "contenido.publicar"],
   gestor_proyectos: [...staffBase, "proyectos_privados.gestionar"],
   comercial: staffBase,
-  finanzas: staffBase,
-  soporte: staffBase,
+  finanzas: [...staffBase, "pagos.gestionar"],
+  soporte: [...staffBase, "soporte.atender"],
   cliente: ["portal.entrar"],
   referidor: [],
 };

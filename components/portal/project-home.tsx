@@ -18,6 +18,7 @@ const nouns: Record<RecordKind, [one: string, many: string]> = {
   equipo: ["equipo", "equipos"],
   garantia: ["garantía", "garantías"],
   foto: ["foto", "fotos"],
+  mantenimiento: ["visita", "visitas"],
 };
 
 type ProjectHomeProps = {
@@ -25,10 +26,13 @@ type ProjectHomeProps = {
   /** Dirección de cada módulo: una página en el portal y una sección en la vista previa. */
   hrefFor: (section: string) => string;
   headingLevel?: "h1" | "h2";
+  /** Módulos que no muestra la vista previa del gestor. */
+  support?: boolean;
+  payments?: boolean;
 };
 
 /** Pantalla principal del proyecto. Solo muestra datos que el gestor marcó como visibles. */
-export function ProjectHome({ view, hrefFor, headingLevel }: ProjectHomeProps) {
+export function ProjectHome({ view, hrefFor, headingLevel, support = false, payments = false }: ProjectHomeProps) {
   const { name, info, stages, progress, records } = view;
   const hasSchedule = stages.length > 0;
 
@@ -66,9 +70,24 @@ export function ProjectHome({ view, hrefFor, headingLevel }: ProjectHomeProps) {
           {[moduleLink("documento"), schedule, moduleLink("foto"), moduleLink("garantia")].map((item) => (
             <ModuleLink key={item.label} {...item} main />
           ))}
+          {support && (
+            <ModuleLink
+              href={hrefFor("soporte")}
+              label="Soporte"
+              detail="¿Necesita ayuda? Cree un caso y siga su respuesta aquí."
+              main
+              wide
+            />
+          )}
         </ul>
         <ul className="mt-6 grid gap-x-10 lg:grid-cols-3">
-          {[moduleLink("tramite"), moduleLink("certificacion"), moduleLink("equipo")].map((item) => (
+          {[
+            moduleLink("tramite"),
+            moduleLink("certificacion"),
+            moduleLink("equipo"),
+            moduleLink("mantenimiento"),
+            ...(payments ? [{ href: hrefFor("pagos"), label: "Pagos", detail: "Valor acordado, pagos y saldo" }] : []),
+          ].map((item) => (
             <ModuleLink key={item.label} {...item} />
           ))}
         </ul>
@@ -101,11 +120,11 @@ export function ProjectHome({ view, hrefFor, headingLevel }: ProjectHomeProps) {
   );
 }
 
-type ModuleLinkProps = { href: string; label: string; detail: string; main?: boolean };
+type ModuleLinkProps = { href: string; label: string; detail: string; main?: boolean; wide?: boolean };
 
-function ModuleLink({ href, label, detail, main = false }: ModuleLinkProps) {
+function ModuleLink({ href, label, detail, main = false, wide = false }: ModuleLinkProps) {
   return (
-    <li className={main ? "bg-card" : "border-b border-border"}>
+    <li className={cn(main ? "bg-card" : "border-b border-border", wide && "sm:col-span-2")}>
       <Link
         href={href as Route}
         className={cn(

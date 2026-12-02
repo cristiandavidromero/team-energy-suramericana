@@ -6,6 +6,7 @@ import { BackLink } from "@/components/cms/back-link";
 import {
   AddMember,
   CreateClientProject,
+  PaymentsAccess,
   ProjectManagers,
   RemoveMember,
   RevokeClientInvitation,
@@ -86,9 +87,15 @@ export default async function ClientPage({ params }: PageProps<"/admin/clientes/
                 <div className="min-w-0">
                   <p className="font-medium">{member.name}</p>
                   <p className="text-sm break-all text-muted-foreground">{member.email}</p>
+                  <p className="mt-1 text-sm">{member.canSeePayments ? "Puede ver los pagos" : "No ve los pagos"}</p>
                   {member.blocked && <p className="mt-1 text-sm text-sun-300">Cuenta bloqueada</p>}
                 </div>
-                {canEdit && <RemoveMember organizationId={item.id} member={member} />}
+                {canEdit && (
+                  <div className="flex flex-wrap gap-3">
+                    <PaymentsAccess organizationId={item.id} member={member} />
+                    <RemoveMember organizationId={item.id} member={member} />
+                  </div>
+                )}
               </li>
             ))}
           </ul>

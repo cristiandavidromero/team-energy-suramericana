@@ -146,12 +146,15 @@ describe("base de datos", () => {
       client_project: "INSERT,SELECT",
       organization: "INSERT,SELECT",
       organization_member: "DELETE,INSERT,SELECT",
+      payment_entry: "INSERT,SELECT",
       project_assignment: "DELETE,INSERT,SELECT",
       project_file: "INSERT,SELECT",
       project_file_access: "INSERT,SELECT",
       project_record: "INSERT,SELECT",
       project_stage: "DELETE,INSERT,SELECT",
       rate_counter: all,
+      support_case: "INSERT,SELECT",
+      support_event: "INSERT,SELECT",
       user_role: "DELETE,INSERT,SELECT",
     });
   });
@@ -167,11 +170,13 @@ describe("base de datos", () => {
       return Object.fromEntries(rows.map(({ t, c }) => [t, c]));
     });
     expect(columns).toEqual({
-      client_project: "data,name,schedule_visible_at,schema_version,updated_at,version,visible_at",
+      client_project: "data,name,payments_visible_at,schedule_visible_at,schema_version,updated_at,version,visible_at",
       organization: "name,suspended_at",
+      organization_member: "can_see_payments",
       project_file: "status,visible_at",
       project_record: "archived_at,data,schema_version,stage_id,updated_at,version,visible_at",
       project_stage: "actual_end,actual_start,name,planned_end,planned_start,position,progress,weight",
+      support_case: "assignee_id,priority,status,updated_at,version",
     });
   });
 });
@@ -453,8 +458,8 @@ describe("permisos", () => {
       publicador: ["contenido.publicar", "contenido.ver", ...staff],
       gestor_proyectos: [...staff, "proyectos_privados.gestionar"],
       comercial: staff,
-      finanzas: staff,
-      soporte: staff,
+      finanzas: ["pagos.gestionar", ...staff],
+      soporte: [...staff, "soporte.atender"],
       cliente: ["portal.entrar"],
       referidor: [],
     };

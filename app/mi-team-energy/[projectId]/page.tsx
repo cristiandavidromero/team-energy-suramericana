@@ -13,11 +13,11 @@ export const instant = false;
 
 export default async function PortalProjectPage({ params }: PageProps<"/mi-team-energy/[projectId]">) {
   const { projectId } = await params;
-  const { view, several } = await loadPortalProject(projectId);
+  const { view, nav } = await loadPortalProject(projectId);
 
   return (
-    <PortalFrame project={view} several={several}>
-      <ProjectHome view={view} hrefFor={(section) => portalPath(view.id, section)} />
+    <PortalFrame {...nav}>
+      <ProjectHome view={view} hrefFor={(section) => portalPath(view.id, section)} support payments={nav.payments} />
     </PortalFrame>
   );
 }

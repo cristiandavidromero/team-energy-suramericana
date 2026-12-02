@@ -8,7 +8,9 @@ Manual del equipo para dar acceso a los clientes y cargar la información de sus
 | --- | --- | --- |
 | Administrador | Crea las empresas, da acceso a sus personas, crea los proyectos y asigna gestores. **No ve los datos ni los archivos de los proyectos.** | `/admin/clientes` |
 | Gestor de proyectos | Carga los datos, el cronograma, los documentos y las fotos de los proyectos que tiene asignados, y decide qué ve el cliente. | `/admin/proyectos-clientes` |
-| Cliente | Consulta los proyectos visibles de su empresa. No puede cambiar nada. | `/mi-team-energy` |
+| Finanzas | Registra los valores acordados, los ajustes y los pagos confirmados en la contabilidad, y decide cuándo se muestran. No ve documentos ni casos. | `/admin/pagos` |
+| Soporte | Atiende los casos de los clientes. No ve documentos ni pagos. | `/admin/soporte` |
+| Cliente | Consulta los proyectos visibles de su empresa y crea casos de soporte. | `/mi-team-energy` |
 
 Una persona del equipo también puede ser cliente. En ese caso, siempre necesita la verificación en dos pasos.
 
@@ -49,13 +51,36 @@ Todo lo nuevo empieza **oculto**. El cliente ve algo solo cuando están visibles
 - **No declara que un proyecto cumple el RETIE** ni otra norma. Solo muestra los documentos que usted carga.
 - Una certificación **emitida** necesita su fecha y un soporte visible. Sin el soporte, el cliente no la ve.
 - Una garantía y un documento sin archivo visible tampoco se muestran.
-- "Mi generación", soporte, pagos y mantenimiento llegarán en otras fases.
+- "Mi generación" llegará con el monitoreo (fase 7).
 
 ### Si otra persona guarda al mismo tiempo
 
 El panel no reemplaza lo que usted escribió. Le avisa y le deja copiar sus cambios antes de abrir los datos nuevos.
 
-## 3. Lo que ve el cliente
+## 3. Pagos (Finanzas)
+
+1. En **Pagos**, abra el proyecto y registre los movimientos tal como están en la contabilidad: valor acordado, ajustes (pueden ser negativos) y pagos confirmados.
+2. **Un movimiento no se edita ni se borra.** Si se equivoca, use **Anular**: se registra el mismo valor con signo contrario y se conservan los dos.
+3. Cuando todo coincida con la contabilidad, pulse **Mostrar los pagos**.
+4. El cliente solo los ve si, además, un administrador marcó en **Clientes** que esa persona **puede ver los pagos**. Hágalo solo cuando la empresa lo pida.
+
+El portal dice que es información de referencia y que no es un estado de cuenta oficial. **No recibe pagos.**
+
+## 4. Soporte
+
+- El cliente crea un caso desde su proyecto. El equipo de soporte recibe un correo con el número y un enlace, sin el texto.
+- En **Soporte**, filtre por estado y por persona asignada. En cada caso puede cambiar el estado, la prioridad y la persona asignada; cada cambio queda en el historial.
+- **Nota interna:** marque la casilla para que el cliente no la vea. Las respuestas sin esa casilla le llegan al cliente con un aviso por correo.
+- Si pone el caso en "Esperando al cliente" o "Resuelto" y el cliente responde, vuelve a quedar abierto. Un caso cerrado no recibe respuestas del cliente.
+- El cliente ve "Team Energy" en lugar del nombre de cada persona del equipo.
+- **Emergencias:** el portal le pide al cliente llamar a la línea 123 y después a Team Energy. La empresa debe definir sus horarios y su canal de emergencias (D13).
+- Los clientes todavía no pueden adjuntar archivos: falta elegir el antivirus (D11).
+
+## 5. Mantenimiento (gestor)
+
+Es un módulo más del proyecto. Registre cada visita con su fecha, tipo y estado. Las visitas programadas aparecen al cliente como **próximas visitas**; las realizadas, en el **historial**. Puede adjuntar el informe en PDF o una foto.
+
+## 6. Lo que ve el cliente
 
 - La pantalla principal muestra la placa del proyecto, el avance y las etapas (si el cronograma es visible) y los accesos a cada módulo.
 - En **Mi cuenta** puede cerrar sus otras sesiones, cambiar la contraseña y activar la verificación en dos pasos, que es opcional para los clientes y la recomendamos.

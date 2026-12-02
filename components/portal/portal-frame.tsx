@@ -4,10 +4,12 @@ import { recordKinds } from "@/lib/portal/kinds";
 import { kindSlug, portalPath } from "@/lib/portal/paths";
 import { recordTypes } from "@/lib/portal/record-types";
 
-const sections = [
+const sections = (payments: boolean) => [
   { slug: undefined, label: "Mi proyecto" },
   { slug: "cronograma", label: "Cronograma" },
   ...recordKinds.map((kind) => ({ slug: kindSlug[kind], label: recordTypes[kind].plural })),
+  ...(payments ? [{ slug: "pagos", label: "Pagos" }] : []),
+  { slug: "soporte", label: "Soporte" },
 ];
 
 const linkClass = "inline-flex min-h-11 items-center underline underline-offset-4 hover:text-sun-300";
@@ -18,11 +20,13 @@ type PortalFrameProps = {
   section?: string;
   /** Tiene otros proyectos para elegir. */
   several: boolean;
+  /** La persona puede ver los pagos. */
+  payments: boolean;
   children: React.ReactNode;
 };
 
 /** Menú de un proyecto. En celular, la pantalla principal ya enlaza todos los módulos. */
-export function PortalFrame({ project, section, several, children }: PortalFrameProps) {
+export function PortalFrame({ project, section, several, payments, children }: PortalFrameProps) {
   return (
     <div className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-14">
       <div>
@@ -40,7 +44,7 @@ export function PortalFrame({ project, section, several, children }: PortalFrame
         )}
         <nav aria-label="Módulos del proyecto" className="hidden lg:sticky lg:top-8 lg:block">
           <ul className="border-l border-border">
-            {sections.map(({ slug, label }) => (
+            {sections(payments).map(({ slug, label }) => (
               <li key={label}>
                 <Link
                   href={portalPath(project.id, slug)}

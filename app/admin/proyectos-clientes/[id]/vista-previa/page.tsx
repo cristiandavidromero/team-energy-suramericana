@@ -31,7 +31,7 @@ export default async function ManagerPreviewPage({
       <ManagedHeader project={view} title="Vista previa" section="vista-previa" />
       <p role="note" className="mt-8 mb-14 max-w-3xl rounded-md bg-sun-500/10 p-5 leading-relaxed">
         Esto es lo que el cliente puede ver cuando el proyecto está visible. En su portal, cada módulo es una página. Si
-        usted abre archivos desde aquí, la entrega queda registrada a su nombre.
+        usted abre archivos desde aquí, la entrega queda registrada a su nombre. Los pagos y el soporte no aparecen aquí.
       </p>
       <ProjectHome view={view} headingLevel="h2" hrefFor={(section) => `#${section}`} />
       <PreviewSection id="cronograma" title="Cronograma">
@@ -39,7 +39,7 @@ export default async function ManagerPreviewPage({
       </PreviewSection>
       {recordKinds.map((kind) => (
         <PreviewSection key={kind} id={kindSlug[kind]} title={recordTypes[kind].plural} note={kindNote[kind]}>
-          <Records kind={kind} records={view.records} headingLevel="h3" />
+          <Records kind={kind} records={view.records} today={view.today} headingLevel="h3" />
         </PreviewSection>
       ))}
     </>

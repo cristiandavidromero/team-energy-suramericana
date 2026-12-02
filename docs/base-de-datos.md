@@ -135,6 +135,21 @@ Manual del equipo: `docs/guia-portal.md`.
 - **Páginas:** `/mi-team-energy` usa `requirePortalPage` e `instant = false` en cada página, igual que el panel.
 - **Pruebas:** `tests/portal.test.ts` (dos empresas, gestores asignados y sin asignar, direcciones cambiadas, enlaces directos, cuarentena, versiones y permisos de la base).
 
+## Pagos y soporte
+
+- **Pagos** (`lib/server/payments.ts`, permiso `pagos.gestionar`, rol Finanzas):
+  - `payment_entry` solo admite leer y agregar (permisos y *trigger*). Un error se corrige con `reversePaymentEntry`, que agrega el mismo valor con signo contrario. La base exige que la anulación sea del mismo proyecto y que cada movimiento se anule una sola vez.
+  - Valores en pesos enteros. Saldo = valor acordado + ajustes − pagos (`lib/portal/payments.ts`). Solo un ajuste o una anulación pueden ser negativos.
+  - El cliente los ve solo si `client_project.payments_visible_at` tiene fecha **y** `organization_member.can_see_payments` es verdadero para esa persona. Sin eso, la respuesta es la misma que si no existieran.
+  - Finanzas no ve documentos ni casos; el gestor no ve pagos.
+- **Soporte** (`lib/server/support.ts`, permiso `soporte.atender`, rol Soporte):
+  - `support_case` no puede cambiar de proyecto ni de autor. `support_event` (mensajes, notas internas y cambios) solo admite agregar.
+  - El cliente crea casos en sus proyectos visibles y ve solo mensajes y cambios de estado; nunca notas internas ni nombres del equipo.
+  - Límites por persona: 10 casos y 60 mensajes al día.
+  - Los cambios de estado, prioridad y asignación usan la versión del caso, para no pisar el cambio de otra persona.
+- **Avisos** (`lib/server/notify.ts`): solo dicen que hay algo nuevo y llevan un enlace. Nunca incluyen el texto del caso. Si un envío falla, la acción ya quedó guardada. En desarrollo quedan en `.local/correos`.
+- **Mantenimiento** es otro tipo de registro (`mantenimiento`), con las reglas de la fase 4.
+
 ## Reglas de seguridad
 
 - **Acceso:** no hay registro público. `/api/auth` solo permite las rutas de `allowedAuthRoutes` y las solicitudes que vienen de `BETTER_AUTH_URL`.

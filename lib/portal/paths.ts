@@ -13,6 +13,7 @@ export const kindSlug: Record<RecordKind, string> = {
   equipo: "equipos",
   garantia: "garantias",
   foto: "fotos",
+  mantenimiento: "mantenimiento",
 };
 
 export const kindFromSlug = (slug: string) => recordKinds.find((kind) => kindSlug[kind] === slug);

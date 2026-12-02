@@ -139,6 +139,13 @@ const samples: RecordData = {
     condiciones: "Condiciones",
   },
   foto: { fecha: "2026-01-10", descripcion: "Foto ficticia" },
+  mantenimiento: {
+    fecha: "2026-02-01",
+    estado: "programado",
+    tipo: "preventivo",
+    descripcion: "Visita ficticia",
+    hallazgos: "",
+  },
 };
 
 const add = (project: { projectId: string; manager: Actor }, kind: RecordKind, stageId = "") =>
@@ -523,7 +530,7 @@ describe("lo que ve el cliente", () => {
     for (const kind of recordKinds) created.set(kind, (await add(project, kind)).id);
     expect(await getClientProject(client.actor, projectId)).toMatchObject({ records: [], stages: [] });
 
-    for (const kind of ["tramite", "certificacion", "equipo"] as const) {
+    for (const kind of ["tramite", "certificacion", "equipo", "mantenimiento"] as const) {
       await setRecordVisible(manager, projectId, created.get(kind)!, true);
     }
     for (const kind of ["documento", "garantia", "foto"] as const) {
@@ -532,7 +539,7 @@ describe("lo que ve el cliente", () => {
       );
     }
     const view = await getClientProject(client.actor, projectId);
-    expect(view.records.map(({ kind }) => kind)).toEqual(["tramite", "certificacion", "equipo"]);
+    expect(view.records.map(({ kind }) => kind)).toEqual(["tramite", "certificacion", "equipo", "mantenimiento"]);
     expect(await getManagerPreview(manager, projectId)).toEqual(view);
 
     await setRecordArchived(manager, projectId, created.get("equipo")!, true);
@@ -928,7 +935,9 @@ describe("tipos de registro", () => {
       ).rejects.toThrow();
     }
     expect(await getDb().select().from(clientProject).where(eq(clientProject.id, project.projectId))).toHaveLength(1);
-    expect(await getDb().select().from(projectRecord).where(eq(projectRecord.projectId, project.projectId))).toHaveLength(6);
+    expect(await getDb().select().from(projectRecord).where(eq(projectRecord.projectId, project.projectId))).toHaveLength(
+      recordKinds.length,
+    );
     expect(
       await getDb().select().from(organizationMember).where(eq(organizationMember.organizationId, project.organizationId)),
     ).toHaveLength(1);

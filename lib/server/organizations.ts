@@ -89,7 +89,13 @@ export async function getOrganization(actor: Actor, organizationId: string) {
     const { id, name: currentName, suspendedAt } = await findOrganization(tx, organizationId);
 
     const members = await tx
-      .select({ id: authUser.id, name: authUser.name, email: authUser.email, blockedAt: authUser.blockedAt })
+      .select({
+        id: authUser.id,
+        name: authUser.name,
+        email: authUser.email,
+        blockedAt: authUser.blockedAt,
+        canSeePayments: organizationMember.canSeePayments,
+      })
       .from(organizationMember)
       .innerJoin(authUser, eq(authUser.id, organizationMember.userId))
       .where(eq(organizationMember.organizationId, id))
@@ -261,6 +267,26 @@ export async function removeMember(actor: Actor, organizationId: string, userId:
     await recordAudit(tx, {
       actorId: actor.userId,
       action: "empresa.usuario_quitado",
+      entityType: "empresa",
+      entityId: id,
+      details: { usuario: userId },
+    });
+  });
+}
+
+/** La empresa decide quién de sus personas ve los pagos. */
+export async function setMemberPayments(actor: Actor, organizationId: string, userId: string, allowed: boolean) {
+  await manage(actor, async (tx) => {
+    const { id } = await findOrganization(tx, organizationId);
+    const [changed] = await tx
+      .update(organizationMember)
+      .set({ canSeePayments: allowed === true })
+      .where(and(eq(organizationMember.organizationId, id), eq(organizationMember.userId, userId)))
+      .returning({ userId: organizationMember.userId });
+    if (!changed) throw new ServiceError("no_encontrado", "Esa persona no está en la empresa.");
+    await recordAudit(tx, {
+      actorId: actor.userId,
+      action: allowed ? "empresa.pagos_permitidos" : "empresa.pagos_retirados",
       entityType: "empresa",
       entityId: id,
       details: { usuario: userId },
