@@ -44,9 +44,12 @@ export async function sendAccountEmail({ to, subject, lines, action }: AccountEm
   // Sin un dominio verificado, Resend solo le escribe al dueño de la cuenta.
   if (!apiKey || !from) throw new Error("Faltan RESEND_API_KEY o AUTH_FROM_EMAIL");
 
+  // AUTH_REPLY_TO_EMAIL: si la persona responde, la respuesta llega a un buzón que alguien lee.
+  const replyTo = process.env.AUTH_REPLY_TO_EMAIL || undefined;
   const { error } = await new Resend(apiKey).emails.send({
     from,
     to,
+    ...(replyTo ? { replyTo } : {}),
     subject,
     text: [...lines, `${action.label}: ${action.url}`].join("\n\n"),
     html: `${lines.map((line) => `<p style="font-family:Arial,sans-serif">${escapeHtml(line)}</p>`).join("")}
