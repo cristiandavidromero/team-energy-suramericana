@@ -1,0 +1,19 @@
+ALTER TYPE "public"."content_type" ADD VALUE 'producto';--> statement-breakpoint
+ALTER TYPE "public"."content_type" ADD VALUE 'articulo';--> statement-breakpoint
+ALTER TYPE "public"."content_type" ADD VALUE 'video';--> statement-breakpoint
+ALTER TYPE "public"."content_type" ADD VALUE 'curso';--> statement-breakpoint
+ALTER TYPE "public"."content_type" ADD VALUE 'resultado';--> statement-breakpoint
+ALTER TYPE "public"."content_type" ADD VALUE 'noticia';--> statement-breakpoint
+ALTER TYPE "public"."content_type" ADD VALUE 'testimonio';--> statement-breakpoint
+ALTER TYPE "public"."content_type" ADD VALUE 'empresa';--> statement-breakpoint
+ALTER TYPE "public"."content_type" ADD VALUE 'pagina_inicio';--> statement-breakpoint
+ALTER TYPE "public"."content_type" ADD VALUE 'pagina_soluciones';--> statement-breakpoint
+ALTER TYPE "public"."content_type" ADD VALUE 'pagina_proyectos';--> statement-breakpoint
+ALTER TYPE "public"."content_type" ADD VALUE 'pagina_nosotros';--> statement-breakpoint
+ALTER TYPE "public"."content_type" ADD VALUE 'pagina_contacto';--> statement-breakpoint
+ALTER TYPE "public"."content_type" ADD VALUE 'pagina_catalogo';--> statement-breakpoint
+ALTER TYPE "public"."content_type" ADD VALUE 'pagina_academia';--> statement-breakpoint
+ALTER TYPE "public"."content_type" ADD VALUE 'pagina_resultados';--> statement-breakpoint
+ALTER TYPE "public"."content_type" ADD VALUE 'pagina_noticias';--> statement-breakpoint
+ALTER TYPE "public"."content_type" ADD VALUE 'entidades';--> statement-breakpoint
+ALTER TYPE "public"."content_type" ADD VALUE 'calculadora';

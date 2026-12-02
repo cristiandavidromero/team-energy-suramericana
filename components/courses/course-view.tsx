@@ -1,0 +1,136 @@
+import Link from "next/link";
+
+import { ExampleNotice, exampleText } from "@/components/content/example-notice";
+import { MarkdownBody } from "@/components/content/markdown-body";
+import { ReviewedDate } from "@/components/content/reviewed-date";
+import { PageHeader } from "@/components/primitives/page-header";
+import { Section, SectionHeader } from "@/components/primitives/section";
+import { buttonVariants } from "@/components/ui/button";
+import type { Company } from "@/lib/company";
+import { formatReviewed } from "@/lib/content-files";
+import { formatCoursePrice, formatDateRange } from "@/lib/course-format";
+import type { Course } from "@/lib/courses";
+import type { PublicData } from "@/lib/server/site-content";
+
+import { TrainingForm } from "./training-form";
+
+export const courseCrumbs = [
+  { label: "Inicio", href: "/" },
+  { label: "Academia", href: "/academia" },
+  { label: "Cursos y capacitaciones", href: "/academia/cursos" },
+];
+
+type CourseViewProps = {
+  course: Course;
+  open: boolean;
+  enrollment: PublicData["pagina_academia"]["cursos"]["preinscripcion"];
+  company: Company;
+};
+
+/** Ficha de un curso. La usan el sitio y la vista previa del CMS. */
+export function CourseView({ course, open, enrollment, company }: CourseViewProps) {
+  const facts = [
+    { label: "Fechas", value: course.inicio ? formatDateRange(course) : "Por definir" },
+    { label: "Horario", value: course.horario },
+    { label: "Duración", value: course.duracion },
+    { label: "Modalidad", value: course.modalidad },
+    { label: "Lugar", value: course.lugar },
+    ...(course.cupos ? [{ label: "Cupo total", value: String(course.cupos) }] : []),
+    { label: "Precio", value: formatCoursePrice(course.precio) },
+    {
+      label: "Inscripciones",
+      value: open ? `Abiertas hasta el ${formatReviewed(course.cierre)}` : "Cerradas",
+    },
+  ];
+  const lists = [
+    { title: "A quién va dirigido", items: course.dirigido_a },
+    { title: "Requisitos", items: course.requisitos },
+    { title: "Qué incluye", items: course.incluye },
+  ].filter((group) => group.items.length > 0);
+
+  return (
+    <>
+      <PageHeader
+        title={course.nombre}
+        lead={course.resumen}
+        crumbs={[...courseCrumbs, { label: course.nombre }]}
+      >
+        {open && (
+          <a href="#preinscripcion" className={buttonVariants({ size: "lg", className: "mt-8" })}>
+            Preinscribirse
+          </a>
+        )}
+      </PageHeader>
+
+      <Section aria-label="Información del curso">
+        {course.example && <ExampleNotice>{exampleText.curso}</ExampleNotice>}
+        <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-5">
+            <h2 className="text-title">Datos del curso</h2>
+            <dl className="mt-6 divide-y divide-border border-y border-border">
+              {facts.map((fact) => (
+                <div key={fact.label} className="grid grid-cols-[7.5rem_1fr] gap-4 py-4">
+                  <dt className="text-muted-foreground">{fact.label}</dt>
+                  <dd className="font-medium">{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div className="flex flex-col gap-12 lg:col-span-6 lg:col-start-7">
+            {course.temario.length > 0 && (
+              <div>
+                <h2 className="text-title">Temario</h2>
+                <ol className="mt-6 list-decimal divide-y divide-border border-y border-border pl-8 marker:font-semibold marker:text-sun-500">
+                  {course.temario.map((topic) => (
+                    <li key={topic} className="py-4 pl-2">
+                      {topic}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+            {lists.map((group) => (
+              <div key={group.title}>
+                <h2 className="text-title">{group.title}</h2>
+                <ul className="mt-4 flex list-disc flex-col gap-2 pl-5 marker:text-sun-500">
+                  {group.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            {course.body && <MarkdownBody markdown={course.body} />}
+          </div>
+        </div>
+        <p className="mt-12 text-sm text-muted-foreground">
+          Información revisada el{" "}
+          <ReviewedDate date={course.revisado} />.
+        </p>
+      </Section>
+
+      <Section id="preinscripcion" tone="paper" aria-labelledby="preinscripcion-titulo">
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
+          <SectionHeader
+            id="preinscripcion-titulo"
+            title={enrollment.titulo}
+            lead={open ? enrollment.texto : enrollment.cerradas}
+            className="lg:col-span-5"
+          />
+          <div className="lg:col-span-7">
+            {open ? (
+              <TrainingForm key={course.slug} company={company} course={{ slug: course.slug, name: course.nombre }} />
+            ) : (
+              <Link
+                href="/academia/cursos#solicitar"
+                className={buttonVariants({ variant: "outline", size: "lg" })}
+              >
+                Pedir información sobre otra fecha
+              </Link>
+            )}
+          </div>
+        </div>
+      </Section>
+    </>
+  );
+}

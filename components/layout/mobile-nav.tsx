@@ -13,12 +13,13 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { site, telUrl, whatsappUrl } from "@/content/site";
+import { site } from "@/content/site";
+import { formatAddress, telUrl, whatsappUrl, type Company } from "@/lib/company";
 import { cn } from "@/lib/utils";
 
 import { NavLinks } from "./nav-links";
 
-export function MobileNav() {
+export function MobileNav({ company }: { company: Company }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -30,7 +31,7 @@ export function MobileNav() {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
         render={
-          <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Abrir menú" />
+          <Button variant="ghost" size="icon" className="xl:hidden" aria-label="Abrir menú" />
         }
       >
         <MenuIcon />
@@ -61,7 +62,7 @@ export function MobileNav() {
             </Link>
             <div className="grid grid-cols-2 gap-3">
               <a
-                href={whatsappUrl()}
+                href={whatsappUrl(company)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={cn(buttonVariants({ variant: "inverse" }), "w-full")}
@@ -69,14 +70,13 @@ export function MobileNav() {
                 <WhatsAppIcon data-icon="inline-start" />
                 WhatsApp
               </a>
-              <a href={telUrl()} className={cn(buttonVariants({ variant: "inverse" }), "w-full")}>
+              <a href={telUrl(company)} className={cn(buttonVariants({ variant: "inverse" }), "w-full")}>
                 <PhoneIcon data-icon="inline-start" />
                 Llamar
               </a>
             </div>
             <p className="mt-2 text-sm text-white/50">
-              {site.contact.address.street}, {site.contact.address.city},{" "}
-              {site.contact.address.region}
+              {formatAddress(company)}
             </p>
           </div>
         </div>

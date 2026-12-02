@@ -5,8 +5,9 @@ import { ClockIcon, MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
 import { SocialIcon, WhatsAppIcon } from "@/components/icons/brand-icons";
 import { Container } from "@/components/primitives/container";
 import { buttonVariants } from "@/components/ui/button";
-import { mailUrl, site, telUrl, whatsappUrl } from "@/content/site";
-import { solutionLines } from "@/content/solutions";
+import { site } from "@/content/site";
+import { formatPhone, mailUrl, socialLabel, telUrl, whatsappUrl, type Company } from "@/lib/company";
+import type { PublicData } from "@/lib/server/site-content";
 import { cn } from "@/lib/utils";
 
 import { Logo } from "./logo";
@@ -17,10 +18,15 @@ async function CurrentYear() {
   return <>{new Date().getFullYear()}</>;
 }
 
-const services = solutionLines.map((line) => ({ id: line.id, title: line.title }));
+type SiteFooterProps = {
+  company: Company;
+  services: PublicData["pagina_soluciones"]["lineas"];
+  /** El enlace aparece con la primera noticia. No cabe en el menú principal. */
+  hasNews: boolean;
+};
 
-export function SiteFooter() {
-  const { contact } = site;
+export function SiteFooter({ company, services, hasNews }: SiteFooterProps) {
+  const links = [...site.nav, ...(hasNews ? [{ label: "Noticias", href: "/noticias" as const }] : [])];
 
   return (
     <footer className="relative isolate overflow-hidden bg-navy-950 text-white">
@@ -34,9 +40,9 @@ export function SiteFooter() {
         {/* Bloque CTA */}
         <div className="flex flex-col gap-8 border-b border-white/10 pb-14 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <p className="text-eyebrow text-sun-500">Hablemos de energía</p>
+            <p className="text-eyebrow text-sun-500">{company.cierre.etiqueta}</p>
             <p className="mt-4 text-headline text-white">
-              Convierta su consumo en una inversión.
+              {company.cierre.titulo}
             </p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
@@ -44,7 +50,7 @@ export function SiteFooter() {
               {site.cta.longLabel}
             </Link>
             <a
-              href={whatsappUrl()}
+              href={whatsappUrl(company)}
               target="_blank"
               rel="noopener noreferrer"
               className={buttonVariants({ variant: "inverse", size: "lg" })}
@@ -60,14 +66,14 @@ export function SiteFooter() {
           <div className="lg:col-span-4">
             <Logo tone="dark" />
             <p className="mt-6 max-w-sm text-[0.9375rem] leading-relaxed text-white/65">
-              {site.description}
+              {company.descripcion}
             </p>
           </div>
 
           <nav aria-label="Pie de página" className="lg:col-span-2">
             <h2 className="text-eyebrow text-white/45">Sitio</h2>
             <ul className="mt-5 flex flex-col gap-3">
-              {site.nav.map((item) => (
+              {links.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
@@ -84,12 +90,12 @@ export function SiteFooter() {
             <h2 className="text-eyebrow text-white/45">Servicios</h2>
             <ul className="mt-5 flex flex-col gap-3 text-[0.9375rem] text-white/80">
               {services.map((service) => (
-                <li key={service.id}>
+                <li key={service.ancla}>
                   <Link
-                    href={`/soluciones#${service.id}`}
+                    href={`/soluciones#${service.ancla}`}
                     className="transition-colors hover:text-sun-300"
                   >
-                    {service.title}
+                    {service.titulo}
                   </Link>
                 </li>
               ))}
@@ -99,45 +105,48 @@ export function SiteFooter() {
           <div className="lg:col-span-3">
             <h2 className="text-eyebrow text-white/45">Contacto</h2>
             <address className="mt-5 flex flex-col gap-4 text-[0.9375rem] not-italic text-white/80">
-              <a href={telUrl()} className="flex items-start gap-3 transition-colors hover:text-sun-300">
+              <a href={telUrl(company)} className="flex items-start gap-3 transition-colors hover:text-sun-300">
                 <PhoneIcon className="mt-0.5 size-4 shrink-0 text-sun-500" aria-hidden />
-                <span className="font-mono">{contact.phoneDisplay}</span>
+                <span className="font-mono">{formatPhone(company.telefono)}</span>
               </a>
-              <a href={mailUrl()} className="flex items-start gap-3 [overflow-wrap:anywhere] transition-colors hover:text-sun-300">
+              <a href={mailUrl(company)} className="flex items-start gap-3 [overflow-wrap:anywhere] transition-colors hover:text-sun-300">
                 <MailIcon className="mt-0.5 size-4 shrink-0 text-sun-500" aria-hidden />
-                {contact.email}
+                {company.correo}
               </a>
               <p className="flex items-start gap-3">
                 <MapPinIcon className="mt-0.5 size-4 shrink-0 text-sun-500" aria-hidden />
                 <span>
-                  {contact.address.street}
+                  {company.direccion.calle}
                   <br />
-                  {contact.address.city}, {contact.address.region}
+                  {company.direccion.ciudad}, {company.direccion.departamento}
                 </span>
               </p>
               <p className="flex items-start gap-3">
                 <ClockIcon className="mt-0.5 size-4 shrink-0 text-sun-500" aria-hidden />
-                {contact.hours}
+                {company.horario}
               </p>
             </address>
 
             <ul className="mt-6 flex gap-2" aria-label="Redes sociales">
-              {site.social.map((social) => (
-                <li key={social.network}>
-                  <a
-                    href={social.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${social.label} de TEAM ENERGY SURAMÉRICA`}
-                    className={cn(
-                      buttonVariants({ variant: "inverse", size: "icon" }),
-                      "[&_svg]:size-[1.125rem]",
-                    )}
-                  >
-                    <SocialIcon network={social.network} />
-                  </a>
-                </li>
-              ))}
+              {company.redes.map(
+                ({ red, enlace }) =>
+                  red && (
+                    <li key={red}>
+                      <a
+                        href={enlace}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${socialLabel[red]} de TEAM ENERGY SURAMÉRICA`}
+                        className={cn(
+                          buttonVariants({ variant: "inverse", size: "icon" }),
+                          "[&_svg]:size-[1.125rem]",
+                        )}
+                      >
+                        <SocialIcon network={red} />
+                      </a>
+                    </li>
+                  ),
+              )}
             </ul>
           </div>
         </div>
@@ -147,7 +156,9 @@ export function SiteFooter() {
           <p>
             © <CurrentYear /> {site.legalName} Todos los derechos reservados.
           </p>
-          <p>Yopal, Casanare, Colombia</p>
+          <p>
+            {company.direccion.ciudad}, {company.direccion.departamento}, Colombia
+          </p>
         </div>
       </Container>
     </footer>

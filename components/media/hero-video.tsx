@@ -11,7 +11,8 @@ type HeroVideoProps = {
 type NetworkInformation = { saveData?: boolean; effectiveType?: string };
 
 /**
- * Video de fondo decorativo: sin audio y en bucle.
+ * Video de fondo decorativo: sin audio y en bucle. Sin botón de pausa, por
+ * decisión del cliente.
  * - El póster es la imagen optimizada que está debajo (next/image con prioridad),
  *   así el LCP no depende del video.
  * - El video empieza a descargarse cuando la página terminó de cargar.

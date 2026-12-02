@@ -1,10 +1,10 @@
 import Image from "next/image";
 
-import { img, type MediaImageId } from "@/content/media";
+import type { ProjectImage } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
 type ProjectGalleryProps = {
-  images: MediaImageId[];
+  images: ProjectImage[];
   note?: string;
   className?: string;
 };
@@ -17,12 +17,11 @@ export function ProjectGallery({ images, note, className }: ProjectGalleryProps)
   return (
     <figure className={cn("flex flex-col gap-4", className)}>
       <ul className="grid gap-4 sm:grid-cols-2">
-        {[first, ...rest].map((id, i) => {
-          const image = img(id);
+        {[first, ...rest].map((image, i) => {
           const lead = i === 0;
           return (
             <li
-              key={id}
+              key={image.src}
               className={cn(
                 "relative overflow-hidden rounded-md bg-navy-900",
                 lead ? "aspect-[16/9] sm:col-span-2" : "aspect-[4/3]",

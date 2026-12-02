@@ -1,0 +1,171 @@
+import "server-only";
+
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { z } from "zod";
+
+import { authSession, authTwoFactor, authUser, invitation, userRole } from "@/db/schema";
+import { isStaffRole, staffRoles, type Role, type StaffRole } from "@/lib/roles";
+
+import { authorize, type Actor } from "./access";
+import { recordAudit } from "./audit";
+import { getDb, type Executor } from "./db";
+import { ServiceError } from "./errors";
+import { lockUserManagement } from "./user-lock";
+
+export async function listUsers(actor: Actor) {
+  return getDb().transaction(async (tx) => {
+    await authorize(tx, actor, "usuarios.ver");
+    const rows = await tx
+      .select({
+        id: authUser.id,
+        name: authUser.name,
+        email: authUser.email,
+        twoFactorEnabled: authUser.twoFactorEnabled,
+        blockedAt: authUser.blockedAt,
+        role: userRole.role,
+      })
+      .from(authUser)
+      .leftJoin(userRole, eq(userRole.userId, authUser.id))
+      .orderBy(asc(authUser.name), asc(authUser.id), asc(userRole.role));
+
+    const users = new Map<string, Omit<(typeof rows)[number], "role"> & { roles: Role[] }>();
+    for (const { role, ...user } of rows) {
+      const entry = users.get(user.id) ?? { ...user, roles: [] };
+      if (role) entry.roles.push(role);
+      users.set(user.id, entry);
+    }
+    return [...users.values()];
+  });
+}
+
+/** Debe quedar al menos un administrador que pueda entrar: activo y con segundo factor. */
+async function ensureActiveAdmin(tx: Executor) {
+  const [admin] = await tx
+    .select({ id: authUser.id })
+    .from(userRole)
+    .innerJoin(authUser, eq(authUser.id, userRole.userId))
+    .where(
+      and(
+        eq(userRole.role, "administrador"),
+        isNull(authUser.blockedAt),
+        eq(authUser.twoFactorEnabled, true),
+      ),
+    )
+    .limit(1);
+  if (!admin) throw new ServiceError("conflicto", "Debe quedar al menos un administrador activo.");
+}
+
+/** Cambio delicado sobre otra persona: turno, permiso, identidad confirmada y nunca la propia cuenta. */
+async function manageUser<T>(
+  actor: Actor,
+  userId: string,
+  change: (tx: Executor, target: typeof authUser.$inferSelect) => Promise<T>,
+) {
+  return getDb().transaction(async (tx) => {
+    await lockUserManagement(tx);
+    await authorize(tx, actor, "usuarios.gestionar", { confirmed: true });
+    if (userId === actor.userId) {
+      throw new ServiceError("sin_permiso", "No puede cambiar su propio acceso. Pídaselo a otro administrador.");
+    }
+    const [target] = await tx.select().from(authUser).where(eq(authUser.id, userId));
+    if (!target) throw new ServiceError("no_encontrado", "La persona no existe.");
+
+    const result = await change(tx, target);
+    await ensureActiveAdmin(tx);
+    return result;
+  });
+}
+
+/** Anula las invitaciones pendientes de quien ya no puede invitar. */
+async function revokeInvitationsFrom(tx: Executor, actorId: string, inviterId: string) {
+  const revoked = await tx
+    .update(invitation)
+    .set({ revokedAt: sql`now()` })
+    .where(
+      and(eq(invitation.invitedBy, inviterId), isNull(invitation.acceptedAt), isNull(invitation.revokedAt)),
+    )
+    .returning({ id: invitation.id });
+  for (const { id } of revoked) {
+    await recordAudit(tx, {
+      actorId,
+      action: "invitacion.anulada",
+      entityType: "invitacion",
+      entityId: id,
+      details: { motivo: "quien invitó perdió el acceso" },
+    });
+  }
+}
+
+const rolesSchema = z
+  .array(z.enum(staffRoles, "Elija roles del equipo."))
+  .transform((roles) => [...new Set(roles)]);
+
+/** Cambia los roles internos. Los roles externos (cliente, referidor) no se tocan aquí. */
+export async function setStaffRoles(actor: Actor, userId: string, input: StaffRole[]) {
+  const roles = rolesSchema.parse(input);
+  await manageUser(actor, userId, async (tx, target) => {
+    const current = (await tx.select().from(userRole).where(eq(userRole.userId, target.id))).map((r) => r.role);
+    const before = current.filter(isStaffRole);
+    const removed = before.filter((role) => !roles.includes(role));
+    const added = roles.filter((role) => !before.includes(role));
+    if (removed.length === 0 && added.length === 0) return;
+
+    for (const role of removed) {
+      await tx.delete(userRole).where(and(eq(userRole.userId, target.id), eq(userRole.role, role)));
+    }
+    if (added.length > 0) {
+      await tx.insert(userRole).values(added.map((role) => ({ userId: target.id, role })));
+    }
+    if (removed.includes("administrador")) await revokeInvitationsFrom(tx, actor.userId, target.id);
+    await recordAudit(tx, {
+      actorId: actor.userId,
+      action: "usuario.roles_cambiados",
+      entityType: "usuario",
+      entityId: target.id,
+      details: { antes: before, despues: roles },
+    });
+  });
+}
+
+/** Bloquea o reactiva una cuenta. Al bloquearla, sus sesiones se cierran de inmediato. */
+export async function setUserBlocked(actor: Actor, userId: string, blocked: boolean) {
+  await manageUser(actor, userId, async (tx, target) => {
+    if (Boolean(target.blockedAt) === blocked) return;
+    await tx
+      .update(authUser)
+      .set({ blockedAt: blocked ? sql`now()` : null, updatedAt: sql`now()` })
+      .where(eq(authUser.id, target.id));
+    if (blocked) {
+      await tx.delete(authSession).where(eq(authSession.userId, target.id));
+      await revokeInvitationsFrom(tx, actor.userId, target.id);
+    }
+    await recordAudit(tx, {
+      actorId: actor.userId,
+      action: blocked ? "usuario.bloqueado" : "usuario.reactivado",
+      entityType: "usuario",
+      entityId: target.id,
+    });
+  });
+}
+
+/**
+ * Para quien perdió el celular y sus códigos. Cierra sus sesiones y, al volver
+ * a ingresar, deberá activar el segundo factor. Antes hay que comprobar por
+ * otro medio que la solicitud es de esa persona.
+ */
+export async function resetSecondFactor(actor: Actor, userId: string) {
+  await manageUser(actor, userId, async (tx, target) => {
+    await tx.delete(authTwoFactor).where(eq(authTwoFactor.userId, target.id));
+    await tx
+      .update(authUser)
+      .set({ twoFactorEnabled: false, updatedAt: sql`now()` })
+      .where(eq(authUser.id, target.id));
+    await tx.delete(authSession).where(eq(authSession.userId, target.id));
+    await recordAudit(tx, {
+      actorId: actor.userId,
+      action: "usuario.segundo_factor_restablecido",
+      entityType: "usuario",
+      entityId: target.id,
+    });
+  });
+}

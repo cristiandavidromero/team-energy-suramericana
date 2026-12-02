@@ -6,28 +6,36 @@ import { InfoIcon } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import { calculatorDefaults as d, estimate, periodLabel, type Period } from "@/content/calculator";
+import { estimate, periodLabel, type CalculatorSettings, type Period } from "@/lib/calculator";
 import { cn } from "@/lib/utils";
 
 const cop = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
 const num = (digits = 0) => new Intl.NumberFormat("es-CO", { maximumFractionDigits: digits });
 
-// Escala logarítmica para el control de la factura (200 mil a 60 millones).
-const toSlider = (v: number) => (Math.log(v / d.billMin) / Math.log(d.billMax / d.billMin)) * 1000;
-const fromSlider = (s: number) => {
-  const raw = d.billMin * Math.pow(d.billMax / d.billMin, s / 1000);
-  const step = raw < 1_000_000 ? 10_000 : raw < 10_000_000 ? 50_000 : 250_000;
-  return Math.round(raw / step) * step;
-};
+/** Escala logarítmica para el control de la factura. */
+function billScale({ factura_min: min, factura_max: max }: CalculatorSettings) {
+  return {
+    toSlider: (value: number) => (Math.log(value / min) / Math.log(max / min)) * 1000,
+    fromSlider: (position: number) => {
+      const raw = min * Math.pow(max / min, position / 1000);
+      const step = raw < 1_000_000 ? 10_000 : raw < 10_000_000 ? 50_000 : 250_000;
+      return Math.min(max, Math.max(min, Math.round(raw / step) * step));
+    },
+  };
+}
 
-export function SavingsCalculator() {
-  const [bill, setBill] = useState(d.bill);
-  const [tariff, setTariff] = useState(d.tariff);
-  const [coverage, setCoverage] = useState(d.coverage);
+export function SavingsCalculator({ settings: d }: { settings: CalculatorSettings }) {
+  const { toSlider, fromSlider } = billScale(d);
+  const [bill, setBill] = useState(d.factura);
+  const [tariff, setTariff] = useState(d.tarifa);
+  const [coverage, setCoverage] = useState(d.cobertura);
   const [period, setPeriod] = useState<Period>("mes");
   const ids = { tariff: useId(), result: useId() };
 
-  const r = useMemo(() => estimate({ bill, tariff, coverage, period }), [bill, tariff, coverage, period]);
+  const r = useMemo(
+    () => estimate(d, { bill, tariff, coverage, period }),
+    [d, bill, tariff, coverage, period],
+  );
 
   const co2 = r.co2Kg >= 1000 ? `${num(1).format(r.co2Kg / 1000)} t` : `${num(0).format(r.co2Kg)} kg`;
   const contactHref = `/contacto?consumo=${encodeURIComponent(`${num(0).format(r.monthlyKwh)} kWh/mes (factura ${cop.format(bill)})`)}`;
@@ -53,8 +61,8 @@ export function SavingsCalculator() {
             getAriaValueText={() => cop.format(bill)}
           />
           <div className="mt-2 flex justify-between text-xs text-muted-foreground">
-            <span>{cop.format(d.billMin)}</span>
-            <span>{cop.format(d.billMax)}</span>
+            <span>{cop.format(d.factura_min)}</span>
+            <span>{cop.format(d.factura_max)}</span>
           </div>
         </div>
 
@@ -67,7 +75,7 @@ export function SavingsCalculator() {
           </div>
           <Slider
             className="mt-5"
-            min={30}
+            min={Math.min(30, d.cobertura)}
             max={100}
             step={5}
             value={coverage}
@@ -88,7 +96,7 @@ export function SavingsCalculator() {
               type="number"
               inputMode="numeric"
               min={100}
-              max={3000}
+              max={Math.max(3000, d.tarifa)}
               step={10}
               value={tariff}
               onChange={(e) => setTariff(Math.max(0, Number(e.target.value) || 0))}
@@ -104,10 +112,10 @@ export function SavingsCalculator() {
             Supuestos de la estimación
           </summary>
           <ul className="mt-3 flex flex-col gap-1.5 leading-relaxed">
-            <li>Horas de sol pico: {num(1).format(d.peakSunHours)} kWh/m² al día (referencia Casanare).</li>
-            <li>Rendimiento del sistema: {num(0).format(d.performanceRatio * 100)}&nbsp;%.</li>
-            <li>Paneles de {d.panelWatts}&nbsp;W y unos {d.areaPerKwp}&nbsp;m² de cubierta por kWp.</li>
-            <li>Factor de emisión de la red: {num(3).format(d.emissionFactor)} kg CO₂/kWh.</li>
+            <li>Horas de sol pico: {num(2).format(d.horas_sol)} kWh/m² al día (referencia {d.lugar}).</li>
+            <li>Rendimiento del sistema: {num(1).format(d.rendimiento * 100)}&nbsp;%.</li>
+            <li>Paneles de {num(0).format(d.panel)}&nbsp;W y unos {num(1).format(d.area)}&nbsp;m² de cubierta por kWp.</li>
+            <li>Factor de emisión de la red: {num(3).format(d.emisiones)} kg CO₂/kWh.</li>
           </ul>
         </details>
       </div>
@@ -155,7 +163,7 @@ export function SavingsCalculator() {
         <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/10">
           <Stat label="Sistema sugerido" value={`${num(1).format(r.kwp)} kWp`} />
           <Stat label={`Generación ${periodLabel[period].toLowerCase()}`} value={`${num(0).format(r.generation)} kWh`} />
-          <Stat label="Paneles aprox." value={`${num(0).format(r.panels)} × ${d.panelWatts} W`} />
+          <Stat label="Paneles aprox." value={`${num(0).format(r.panels)} × ${num(0).format(d.panel)} W`} />
           <Stat label="Área de cubierta" value={`${num(0).format(r.area)} m²`} />
           <Stat label={`CO₂ evitado ${periodLabel[period].toLowerCase()}`} value={co2} wide />
         </dl>

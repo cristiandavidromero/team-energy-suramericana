@@ -46,10 +46,11 @@ for (const img of images) {
   const output = path.join(outDir, img.out);
   fs.mkdirSync(path.dirname(output), { recursive: true });
 
-  const imgSignature = JSON.stringify({ src: img.src, maxWidth: img.maxWidth ?? 2400, q: 80 });
+  // `crop` es undefined en casi todas las fotos: no cambia su firma.
+  const imgSignature = JSON.stringify({ src: img.src, maxWidth: img.maxWidth ?? 2400, q: 80, crop: img.crop });
   if (stale(output, imgSignature)) {
-    await sharp(input)
-      .rotate()
+    const oriented = sharp(input).rotate();
+    await (img.crop ? oriented.extract(img.crop) : oriented)
       .resize({ width: img.maxWidth ?? 2400, withoutEnlargement: true })
       .webp({ quality: 80, effort: 5 })
       .toFile(output);

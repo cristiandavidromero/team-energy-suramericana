@@ -1,6 +1,5 @@
-// Límite simple de solicitudes por IP en memoria.
-// En Vercel cada instancia tiene su propia memoria, así que frena ráfagas y
-// abusos básicos; para un límite global se puede migrar a Upstash/Redis.
+// Límite en la memoria de cada servidor. Es solo el respaldo de los
+// formularios cuando la base no está disponible (ver lib/server/limits.ts).
 
 type Bucket = { count: number; resetAt: number };
 

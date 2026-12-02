@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Archivos locales que Git ignora: base de desarrollo, correos y pruebas.
+    ".local/**",
   ]),
 ]);
 

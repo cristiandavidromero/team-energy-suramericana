@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { m, useScroll, useSpring } from "motion/react";
 
 
-type Step = { title: string; text: string };
+type Step = { titulo: string; texto: string };
 
 /**
  * Línea de proceso que se "energiza" (se llena en ámbar) con el scroll.
@@ -29,7 +29,7 @@ export function ProcessTimeline({ steps }: { steps: readonly Step[] }) {
       />
 
       {steps.map((step, index) => (
-        <li key={step.title} className="relative grid grid-cols-[2.5rem_1fr] gap-x-6 pb-10 last:pb-0">
+        <li key={index} className="relative grid grid-cols-[2.5rem_1fr] gap-x-6 pb-10 last:pb-0">
           <span
             aria-hidden
             className="relative z-10 flex size-10 items-center justify-center rounded-full border border-input bg-background font-mono text-sm font-medium text-muted-foreground"
@@ -47,9 +47,9 @@ export function ProcessTimeline({ steps }: { steps: readonly Step[] }) {
             </m.span>
           </span>
           <div className="pt-1.5">
-            <h3 className="text-title">{step.title}</h3>
+            <h3 className="text-title">{step.titulo}</h3>
             <p className="mt-2 max-w-md text-[1.0625rem] leading-relaxed text-muted-foreground">
-              {step.text}
+              {step.texto}
             </p>
           </div>
         </li>

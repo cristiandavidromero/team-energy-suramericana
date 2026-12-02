@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import type { BILL_FIELD } from "./bill-files";
+
 export const sectors = [
   { value: "empresa", label: "Empresa" },
   { value: "finca", label: "Finca" },
@@ -47,10 +49,13 @@ export type ContactInput = z.infer<typeof contactSchema>;
 
 export type ContactField = keyof ContactInput;
 
+/** Campos que pueden tener un error: los de texto y las facturas adjuntas. */
+export type ContactErrorField = ContactField | typeof BILL_FIELD;
+
 export type ContactFormState = {
   status: "idle" | "success" | "error";
   message?: string;
-  fieldErrors?: Partial<Record<ContactField, string>>;
+  fieldErrors?: Partial<Record<ContactErrorField, string>>;
   /** Valores enviados, para no perderlos si hay errores. */
   values?: Partial<Record<ContactField, string>>;
   /** Cambia en cada envío para volver a montar el formulario con los valores. */

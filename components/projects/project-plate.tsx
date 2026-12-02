@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { formatPower, formatPowerMw, kindLabel, statusLabel, type Project } from "@/content/projects";
+import { formatPower, formatPowerMega, kindLabel, statusLabel, type Project } from "@/lib/projects";
+import { Rivets } from "@/components/primitives/rivets";
 import { cn } from "@/lib/utils";
 
 const statusDot: Record<Project["status"], string> = {
@@ -35,7 +36,7 @@ export function ProjectPlate({
   cover,
 }: ProjectPlateProps) {
   const power = formatPower(project);
-  const mw = formatPowerMw(project.powerKw);
+  const mw = formatPowerMega(project);
   const kind = project.kinds.at(0);
 
   return (
@@ -131,17 +132,5 @@ export function ProjectPlate({
         </dl>
       </div>
     </article>
-  );
-}
-
-function Rivets() {
-  const base = "absolute size-1.5 rounded-full bg-white/20 shadow-[inset_0_1px_0_rgb(255_255_255/0.3)]";
-  return (
-    <span aria-hidden>
-      <span className={cn(base, "top-3 left-3")} />
-      <span className={cn(base, "top-3 right-3")} />
-      <span className={cn(base, "bottom-3 left-3")} />
-      <span className={cn(base, "right-3 bottom-3")} />
-    </span>
   );
 }

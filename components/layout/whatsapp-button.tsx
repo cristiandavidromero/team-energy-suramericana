@@ -1,11 +1,11 @@
 import { WhatsAppIcon } from "@/components/icons/brand-icons";
-import { whatsappUrl } from "@/content/site";
+import { whatsappUrl, type Company } from "@/lib/company";
 
 /** Acceso flotante a WhatsApp. Sin JavaScript de cliente. */
-export function WhatsAppButton() {
+export function WhatsAppButton({ company }: { company: Company }) {
   return (
     <a
-      href={whatsappUrl()}
+      href={whatsappUrl(company)}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Escríbanos por WhatsApp (se abre en una pestaña nueva)"

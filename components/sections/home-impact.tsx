@@ -1,23 +1,26 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRightIcon } from "lucide-react";
 
 import { CountUp } from "@/components/motion/count-up";
+import { CmsPhoto } from "@/components/media/cms-photo";
 import { Container } from "@/components/primitives/container";
-import { img } from "@/content/media";
-import { getProject, projects } from "@/content/projects";
+import { formatPower, projectIndicators, statusLabel } from "@/lib/projects";
+import { getProjects } from "@/lib/server/public-projects";
+import { currentProject } from "@/lib/server/site-collections";
+import type { PublicData } from "@/lib/server/site-content";
 import { cn } from "@/lib/utils";
 
 /**
  * Impacto en formato bento: fotos reales + cifras del portafolio.
- * Todas las cifras salen de content/projects.ts (brochure).
+ * El total, los estados y las potencias se actualizan con los proyectos publicados.
+ * La suma de potencias no se muestra: falta que la empresa apruebe la regla (plan, D5).
  */
-export function HomeImpact() {
-  const tauramena = getProject("gd1-tauramena");
-  const mani = getProject("gd-bess-mani");
-  const park = img("tauramena-filas");
-  const render = img("mani-completo");
-  const rural = img("obra-rural");
+export async function HomeImpact({ content }: { content: PublicData["pagina_inicio"]["impacto"] }) {
+  const projects = await getProjects();
+  const { total } = projectIndicators(projects);
+  const { principal, portafolio, secundario, vida_util: life, clientes } = content;
+  const main = await currentProject(principal.proyecto);
+  const second = await currentProject(secundario.proyecto);
 
   return (
     <section id="impacto" aria-labelledby="impacto-title" className="relative isolate bg-navy-950 py-20 text-white sm:py-28">
@@ -25,105 +28,93 @@ export function HomeImpact() {
       <Container size="wide">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <h2 id="impacto-title" className="max-w-3xl text-headline">
-            Energía que ya está generando en los Llanos.
+            {content.titulo}
           </h2>
           <p className="max-w-md text-lead text-white/65">
-            Del diseño de 6 MWp a la puesta en marcha de 990&nbsp;kW: ingeniería propia, de Casanare para Colombia.
+            {content.texto}
           </p>
         </div>
 
         <div className="mt-12 grid auto-rows-[minmax(13rem,auto)] gap-4 md:grid-cols-6 lg:mt-16 lg:grid-cols-12">
-          {/* Foto grande: GD1 Tauramena */}
-          <Tile className="group md:col-span-6 lg:col-span-7 lg:row-span-2" href="/proyectos/gd1-tauramena">
-            <Image
-              src={park.src}
-              alt={park.alt}
-              fill
-              placeholder="blur"
-              blurDataURL={park.blurDataURL}
+          {/* Foto grande. Si el proyecto no está publicado, el recuadro no aparece. */}
+          {main && <Tile className="group md:col-span-6 lg:col-span-7 lg:row-span-2" href={`/proyectos/${main.slug}`}>
+            <CmsPhoto
+              photo={principal.foto}
               sizes="(min-width: 1024px) 58vw, 100vw"
               className="object-cover transition-transform duration-700 ease-out-quart group-hover:scale-[1.04]"
             />
             <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/30 to-transparent" />
             <div className="relative mt-auto p-7 sm:p-9">
-              <p className="text-sm text-white/70">Generador distribuido · Culminado</p>
+              <p className="text-sm text-white/70">{principal.etiqueta} · {statusLabel[main.status]}</p>
               <p className="mt-2 flex items-baseline gap-2">
                 <CountUp
-                  value={tauramena?.powerKw ?? 990}
+                  value={main.power}
                   className="font-heading text-[clamp(3.5rem,2rem+5vw,6.5rem)] leading-none font-extrabold tracking-[-0.04em] text-sun-500 [font-stretch:115%]"
                 />
-                <span className="font-mono text-xl text-white/80">kW</span>
+                <span className="font-mono text-xl text-white/80">{formatPower(main).unit}</span>
               </p>
-              <p className="mt-3 font-heading text-2xl font-bold">GD1 Tauramena</p>
+              <p className="mt-3 font-heading text-2xl font-bold">{main.name}</p>
             </div>
-          </Tile>
+          </Tile>}
 
           {/* Portafolio */}
           <Tile className="justify-between bg-sun-500 p-7 text-navy-950 md:col-span-3 lg:col-span-5">
-            <p className="text-sm font-semibold">Proyectos en el portafolio</p>
+            <p className="text-sm font-semibold">{portafolio.titulo}</p>
             <div className="flex items-end justify-between gap-4">
               <CountUp
-                value={projects.length}
+                value={total}
                 className="font-heading text-[clamp(4rem,2.5rem+5vw,7rem)] leading-none font-extrabold tracking-[-0.04em] [font-stretch:115%]"
               />
               <p className="max-w-[14rem] pb-2 text-sm leading-snug font-medium">
-                Hoteles, colegios, alcaldías, empresas y parques de generación distribuida.
+                {portafolio.texto}
               </p>
             </div>
           </Tile>
 
-          {/* Maní: render */}
-          <Tile className="group md:col-span-3 lg:col-span-5" href="/proyectos/gd-bess-mani">
-            <Image
-              src={render.src}
-              alt={render.alt}
-              fill
-              placeholder="blur"
-              blurDataURL={render.blurDataURL}
+          {/* La unidad se elige en el CMS. La de Maní está por confirmar: su ficha dice kW (plan, D5). */}
+          {second && <Tile className="group md:col-span-3 lg:col-span-5" href={`/proyectos/${second.slug}`}>
+            <CmsPhoto
+              photo={secundario.foto}
               sizes="(min-width: 1024px) 42vw, 50vw"
               className="object-cover opacity-70 transition-[transform,opacity] duration-700 ease-out-quart group-hover:scale-[1.04] group-hover:opacity-90"
             />
             <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-950/95 to-navy-950/10" />
             <div className="relative mt-auto p-7">
-              <p className="text-sm text-white/70">GD + BESS Maní · En desarrollo</p>
+              <p className="text-sm text-white/70">{second.name} · {statusLabel[second.status]}</p>
               <p className="mt-1 flex items-baseline gap-2">
                 <CountUp
-                  value={(mani?.powerKw ?? 6000) / 1000}
+                  value={second.power / 1000}
                   className="font-heading text-6xl leading-none font-extrabold tracking-[-0.04em] text-white [font-stretch:115%]"
                 />
-                <span className="font-mono text-lg text-sun-500">MWp</span>
+                <span className="font-mono text-lg text-sun-500">{secundario.unidad}</span>
               </p>
             </div>
-          </Tile>
+          </Tile>}
 
           {/* Vida útil */}
           <Tile className="justify-between border border-white/10 bg-navy-900 p-7 md:col-span-2 lg:col-span-4">
-            <p className="text-sm text-white/65">Vida útil mínima de un sistema solar</p>
+            <p className="text-sm text-white/65">{life.titulo}</p>
             <div>
               <p className="flex items-baseline gap-2">
                 <CountUp
-                  value={25}
+                  value={life.anios ?? 0}
                   className="font-heading text-7xl text-sun-500 leading-none font-extrabold tracking-[-0.04em] [font-stretch:115%]"
                 />
                 <span className="font-heading text-2xl font-bold">años</span>
               </p>
-              <p className="mt-3 text-sm text-white/65">Retorno de inversión en el corto plazo.</p>
+              <p className="mt-3 text-sm text-white/65">{life.texto}</p>
             </div>
           </Tile>
 
           {/* Foto rural */}
           <Tile className="md:col-span-2 lg:col-span-4">
-            <Image
-              src={rural.src}
-              alt={rural.alt}
-              fill
-              placeholder="blur"
-              blurDataURL={rural.blurDataURL}
+            <CmsPhoto
+              photo={clientes.foto}
               sizes="(min-width: 1024px) 33vw, 50vw"
               className="object-cover"
             />
             <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-navy-950/90 to-transparent" />
-            <p className="relative mt-auto p-7 font-heading text-xl font-bold">Empresas, fincas e industrias</p>
+            <p className="relative mt-auto p-7 font-heading text-xl font-bold">{clientes.texto}</p>
           </Tile>
 
           {/* CTA calculadora */}
@@ -133,7 +124,7 @@ export function HomeImpact() {
           >
             <p className="text-sm text-sun-300">Calculadora</p>
             <div className="flex items-end justify-between gap-4">
-              <p className="font-heading text-2xl leading-tight font-bold">¿Cuánto podría ahorrar su empresa?</p>
+              <p className="font-heading text-2xl leading-tight font-bold">{content.calculadora}</p>
               <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-sun-500 text-navy-950 transition-transform duration-300 ease-out-quart group-hover:-rotate-45">
                 <ArrowUpRightIcon className="size-5" aria-hidden />
               </span>
