@@ -50,7 +50,11 @@ export async function uploadPrivateFile(projectId: string, recordId: string, fil
         access: "private",
         handleUploadUrl: `${base}/upload`,
         contentType: content.type || file.type,
-      }).catch(() => undefined);
+      }).catch((error: unknown) => {
+        // Solo el motivo que da el almacén, para soporte; nunca el contenido del archivo.
+        console.warn("[subida directa]", error instanceof Error ? error.message : error);
+        return undefined;
+      });
       if (!uploaded) return failed("No pudimos subir el archivo. Revise su internet e intente de nuevo.");
       return readResult(
         await fetch(`${base}/files`, {

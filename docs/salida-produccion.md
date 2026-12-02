@@ -1,6 +1,29 @@
 # Salida a producción
 
-Guía para publicar la plataforma (CMS, portal y referidos) con datos reales. **Nada de esto se ha hecho todavía:** la versión publicada sigue sin base de datos. Cada servicio se crea a nombre de la empresa y con la autorización del usuario. Quien crea las cuentas acepta los términos y escribe las claves directamente en Vercel o en su gestor de contraseñas; **las claves nunca van al chat ni al repositorio**.
+Guía para publicar la plataforma (CMS, portal y referidos) con datos reales. **Producción todavía no existe:** la versión publicada sigue sin base de datos. Solo hay un entorno de pruebas (abajo). Cada servicio se crea a nombre de la empresa y con la autorización del usuario. Quien crea las cuentas acepta los términos y escribe las claves directamente en Vercel o en su gestor de contraseñas; **las claves nunca van al chat ni al repositorio**.
+
+## Entorno de pruebas en la nube (creado el 2 de diciembre de 2026)
+
+En la cuenta personal de Vercel (plan Hobby, `david-04c9`), **solo para pruebas y con datos ficticios**. No está conectado a Producción: el sitio publicado no cambió.
+
+| Servicio | Nombre | Región | Conectado a |
+| --- | --- | --- | --- |
+| Neon (plan gratuito) | `team-energy-pruebas` (variables con prefijo `NEON_`) | Washington (iad1) | Development y Preview |
+| Vercel Blob privado | `team-energy-privado-pruebas` | Washington (iad1) | Development y Preview |
+
+- **Configuración local:** `.local/pruebas-nube.env` (Git lo ignora). Usa los nombres de la plataforma: `DATABASE_MIGRATION_URL` (dueño de Neon, conexión directa), `DATABASE_URL` (usuario `team_energy_app` con *pooler*, contraseña propia), `PRIVATE_BLOB_READ_WRITE_TOKEN`, `BETTER_AUTH_*` de prueba y `CMS_CONTENT=0`.
+- **Iniciar el sitio contra la nube:** `node .local/nube-dev.cjs` (puerto 3100). Cuentas ficticias: `.local/nube-seed.ts`.
+- **Comprobado con los servicios reales:**
+  - Migraciones en Neon (PostgreSQL 18.7). El usuario de la aplicación entra por el *pooler* y no puede borrar la auditoría.
+  - Subida directa desde el navegador de un PDF ficticio de 5,6 MB (más que el límite de 4,5 MB de Vercel) en 9,4 s. El servidor lo revisó y lo guardó en `privado/`; la cuarentena quedó vacía.
+  - Descarga con los encabezados de protección y registro de la entrega en Neon.
+  - Limpieza diaria contra Neon y el almacén.
+  - Ensayo de copia y restauración en una base temporal de Neon: totales iguales, 11 s. La base temporal se borró.
+- **Lecciones:**
+  - `vercel blob create-store` y `vercel integration add` reescriben `.env.local`: use `--no-env-pull`.
+  - Copie las claves **sin comillas**: con comillas, la firma de la subida directa no coincide y el almacén responde «Access denied».
+  - Use `sslmode=verify-full` en las direcciones de Neon.
+- **Pendiente:** cuando exista la cuenta Pro de la empresa, crear allí los servicios de producción. Este entorno puede borrarse (`vercel blob delete-store` y el recurso de Neon en el panel de Vercel) o quedar para pruebas.
 
 ## 0. Decisiones previas
 
