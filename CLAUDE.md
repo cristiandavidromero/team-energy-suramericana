@@ -192,7 +192,7 @@ docs/brief.md
 
 ## Academia Team Energy (versión 3, en curso)
 
-Centro de educación energética en `/academia`. Por ahora **solo en local**: no subir a GitHub ni a Vercel hasta que el usuario lo pida.
+Centro de educación energética en `/academia`. **Publicado el 2 de diciembre de 2026** (versión 3), por pedido del usuario, aunque el equipo técnico todavía no revisa los capítulos.
 
 - **Secciones** (submenú pedido por el usuario): `/academia/videos`, `/academia/articulos` y `/academia/cursos`. `/academia` es la portada. Los capítulos son los artículos técnicos (`/academia/articulos/[slug]`).
 - **Videos:** un archivo por video en `content/videos/`, con su enlace de YouTube (`lib/videos.ts`). Todavía no hay. Sin videos, la página lleva `noindex` y no está en el sitemap.
@@ -209,7 +209,7 @@ Centro de educación energética en `/academia`. Por ahora **solo en local**: no
 
 ### Cursos y capacitaciones (nueva línea de negocio)
 
-También están **solo en local**. Todavía no hay cursos reales; nunca inventar cursos, fechas, precios, instructores ni certificados.
+Publicados con la versión 3. Todavía no hay cursos reales; nunca inventar cursos, fechas, precios, instructores ni certificados.
 
 - **Cursos:** un archivo por curso en `content/cursos/NN-nombre.md`, con su guía y plantilla. `_00-ejemplo.md` es ficticio: solo se ve en desarrollo, si no hay cursos publicados.
 - **Cierre:** las inscripciones se cierran con `inscripciones: "cerradas"` o al terminar el día de `cierre` (hora de Colombia). Las páginas usan `cachedToday()`, que se renueva cada hora. La Server Action comprueba la fecha exacta y que el curso exista.
@@ -220,7 +220,7 @@ También están **solo en local**. Todavía no hay cursos reales; nunca inventar
 
 ## Catálogo TESA (versión 3, en curso)
 
-Catálogo de productos propios en `/catalogo`. También está **solo en local** hasta que el usuario pida publicarlo.
+Catálogo de productos propios en `/catalogo`. Publicado con la versión 3.
 
 - **Productos:** un archivo por producto en `content/catalogo/NN-nombre.md`, con su guía (`_LEEME.md`) y plantilla (`_plantilla.md`). Los textos de la portada están en `pagina_catalogo`, en `content/site-data.ts` o en el CMS.
 - **Código:** `lib/catalog.ts` (datos, precio y enlaces para cotizar) y `components/catalog/`. El esquema de conexión se arma con `entradas` y `salidas`. Al compilar se comprueba que existan las fotos y el PDF.
@@ -236,7 +236,7 @@ Catálogo de productos propios en `/catalogo`. También está **solo en local** 
 
 ## Resultados en la factura (versión 3, en curso)
 
-Comparación de facturas antes y después en `/resultados`. También está **solo en local** hasta que el usuario pida publicarla.
+Comparación de facturas antes y después en `/resultados`. Publicada con la versión 3, pero sin casos responde 404.
 
 - **No hay casos reales todavía.** No se encontraron facturas ni ahorros medidos en el material. **Nunca inventar un caso ni publicar el ejemplo.**
 - **Casos:** un archivo por caso en `content/resultados/NN-nombre.md`, con su guía (`_LEEME.md`) y plantilla (`_plantilla.md`). Los textos de la página están en `pagina_resultados`, en `content/site-data.ts` o en el CMS.
@@ -251,7 +251,7 @@ Comparación de facturas antes y después en `/resultados`. También está **sol
 
 ## Factura adjunta en la evaluación energética (versión 3, en curso)
 
-Campo opcional en el formulario de `/contacto`. También está **solo en local** hasta que el usuario pida publicarlo.
+Campo opcional en el formulario de `/contacto`. Publicado con la versión 3.
 
 - **Límites (`lib/bill-files.ts`):** hasta 3 archivos (PDF, JPG, PNG o WebP) que sumen 4 MB. `bodySizeLimit` es de 4,3 MB en `next.config.ts` y se aplica a todas las Server Actions. Vercel rechaza solicitudes de más de 4,5 MB: para aceptar más habría que subir los archivos a un almacenamiento privado.
 - **Navegador:** `components/contact/bill-upload.tsx` y `lib/prepare-bill.ts`. Las fotos se vuelven a crear en JPG (máximo 2400 px), sin EXIF ni GPS; los PDF no cambian. Los archivos están en el estado de `ContactForm` y se agregan al enviar, para conservarlos si hay errores o falla la conexión.
@@ -388,9 +388,15 @@ Estado: `[ ]` pendiente · `[~]` en curso · `[x]` hecho. Actualizar este bloque
 
 ## Cómo publicar cambios
 
+Producción (**versión 3, publicada el 2 de diciembre de 2026**) sale de la rama limpia, nunca de la carpeta de trabajo: `.vercelignore` reemplaza a `.gitignore`, y la carpeta tiene `.local` (claves de prueba y base local) y `.env.local`.
+
+1. Commit en `main`.
+2. Rama limpia `version3` (o la siguiente): el árbol de `main` sin `CLAUDE.md`, `docs/` ni `.claude/`, con la identidad noreply y como hijo de la versión anterior. Se arma con un índice temporal (`GIT_INDEX_FILE`, `git read-tree main`, `git rm --cached`, `git write-tree`, `git commit-tree`) sin tocar la carpeta de trabajo.
+3. `git archive version3` a una carpeta temporal, copiar `.vercel/project.json` y, desde allí, `npx vercel deploy --prod`.
+4. GitHub: solo la rama limpia, y solo con el repositorio privado (D3).
+
 ```bash
-npx vercel deploy --prod   # sube y publica en producción
-npx vercel env add RESEND_API_KEY production   # agrega una variable (luego redeploy)
+npx vercel env add RESEND_API_KEY production   # agrega una variable (luego otra publicación)
 ```
 
 ## Comandos
