@@ -24,6 +24,8 @@ Una persona del equipo también puede ser cliente. En ese caso, siempre necesita
    - Si ya tiene cuenta, el acceso es inmediato.
    - Si no, recibe una invitación que vence en 72 horas.
 
+**Cambiar el nombre:** en la ficha de la empresa, **Cambiar nombre** (debajo del título) cambia el de la empresa, y el que está debajo de cada proyecto cambia el del proyecto. No se puede repetir el nombre de otra empresa. Los clientes ven el nombre nuevo de inmediato y el cambio queda en la auditoría. El gestor asignado también puede cambiar el del proyecto en **Datos**.
+
 Para quitar el acceso de una persona, use **Quitar**. Para cortar el acceso de toda la empresa, use **Suspender el acceso**. Ninguno de los dos borra información.
 
 ## 2. Cargar el proyecto (gestor)
