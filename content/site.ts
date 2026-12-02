@@ -41,5 +41,5 @@ export const site = {
    * propósito: cambiar el correo público en el CMS no desvía las solicitudes
    * ni las facturas de los clientes.
    */
-  formsEmail: "teamenergycomercial@gmail.com",
+  formsEmail: "teamenergysuramerica@gmail.com",
 } as const;

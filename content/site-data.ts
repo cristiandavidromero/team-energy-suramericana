@@ -27,12 +27,10 @@ function logo(id: LogoId, nombre: string) {
 
 export const fileSingles: { [K in SingleType]: ContentData[K] } = {
   empresa: {
-    // TODO(confirmar): el brochure y la web anterior no coinciden.
-    //   Brochure: +57 320 760 6785 · teamenergycomercial@gmail.com
-    //   Web vieja: +57 322 760 6774 · teamenergysuramerica@gmail.com
-    // Se usan los del brochure (material más reciente) hasta confirmar.
+    // TODO(confirmar): teléfono. El brochure dice +57 320 760 6785 y la web vieja, +57 322 760 6774.
+    // Correo confirmado por el usuario el 2 de diciembre de 2026.
     telefono: "+573207606785",
-    correo: "teamenergycomercial@gmail.com",
+    correo: "teamenergysuramerica@gmail.com",
     direccion: { calle: "Calle 24 #10-77", ciudad: "Yopal", departamento: "Casanare" },
     // TODO(confirmar): días de atención.
     horario: "9:00 a. m. – 6:00 p. m.",
