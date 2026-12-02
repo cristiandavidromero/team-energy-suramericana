@@ -3,7 +3,7 @@
 Administrador de contenidos (CMS), portal de clientes **Mi Team Energy** y programa de referidos.
 
 - **Fecha:** 1 de diciembre de 2026
-- **Estado:** aprobado el 1 de diciembre de 2026. La fase 0 está lista, excepto hacer privado el repositorio (D3, recomendado). **Las fases 1 a 5 están aprobadas (falta la capacitación del CMS). La fase 6 está terminada en local, con condiciones ficticias, y espera su aprobación.** Vea `docs/guia-referidos.md`. Vea `docs/guia-cms.md`, `docs/guia-portal.md` y `docs/inventario-textos.md`. Todavía usa una base y archivos locales en lugar de Neon (D4) y Vercel Blob. No se han creado cuentas ni contratado servicios.
+- **Estado:** aprobado el 1 de diciembre de 2026. La fase 0 está lista, excepto hacer privado el repositorio (D3, recomendado). **Las fases 1 a 6 están aprobadas (falta la capacitación del CMS; referidos sigue cerrado hasta D14). La fase 7 (monitoreo) depende del inventario de inversores (D15).** Vea `docs/guia-referidos.md`. Vea `docs/guia-cms.md`, `docs/guia-portal.md` y `docs/inventario-textos.md`. Todavía usa una base y archivos locales en lugar de Neon (D4) y Vercel Blob. No se han creado cuentas ni contratado servicios.
 - **Documento interno:** no subir al repositorio público de GitHub.
 
 ## 1. Resumen
@@ -316,7 +316,7 @@ El tamaño sirve para comparar el esfuerzo; no es una promesa de fecha. Cada fas
 
 **Se aprueba cuando:** dos registros simultáneos del mismo prospecto no crean duplicados, los cálculos coinciden con casos aprobados por Finanzas, cada comisión exige tres personas distintas y cada referidor ve solo sus datos.
 
-**Estado (1 de diciembre de 2026):** terminada en local, pendiente de aprobación.
+**Estado:** aprobada el 1 de diciembre de 2026, solo en local y con condiciones ficticias. Falta que Finanzas compare los cálculos con casos aprobados.
 - Página pública `/referidos` (con `noindex` y fuera del menú), área del referidor en `/referidos/panel`, revisión comercial en `/admin/referidos`, condiciones en `/admin/referidos/condiciones` y comisiones en `/admin/comisiones`.
 - La base impide dos prospectos activos con la misma identificación (también si llegan al mismo tiempo) y que una misma persona solicite, apruebe y pague una comisión, o que sea el referidor.
 - Pruebas: 13 automáticas nuevas y una prueba en el navegador con cuentas ficticias de cada rol. En la versión compilada, las condiciones ficticias dejan el programa cerrado.

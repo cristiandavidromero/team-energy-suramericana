@@ -149,11 +149,11 @@ docs/brief.md
 - **Nunca stock.** Un proyecto sin fotos no muestra galería.
 - **Fotos por proyecto:** la prueba de cada asignación está en `docs/fotos-proyectos.md`. No asignar fotos sin prueba (brochure, GPS, letrero o confirmación de la empresa). Las imágenes sacadas del brochure están en `assets/brochure/` y se declaran en el manifiesto con `local: true`.
 
-## Plataforma: CMS, portal de clientes y referidos (fase 6 terminada, espera aprobación)
+## Plataforma: CMS, portal de clientes y referidos (fases 1 a 6 aprobadas)
 
 - **Plan:** `docs/plan-plataforma.md`, aprobado el 1 de diciembre de 2026. **Cada fase necesita la aprobación del usuario antes de empezar la siguiente.**
 - **Guías:** `docs/base-de-datos.md` (técnica; léala antes de cambiar la base, el acceso, los permisos, el CMS, el portal o la caché), `docs/guia-cms.md` y `docs/guia-portal.md` (manuales del equipo) y `docs/inventario-textos.md` (dónde se edita cada texto).
-- **Fase 6 (terminada en local, espera aprobación):** referidos con condiciones **ficticias**. Página `/referidos` (noindex, fuera del menú y del sitemap), área `/referidos/panel`, Comercial en `/admin/referidos`, condiciones en `/admin/referidos/condiciones` (administrador) y comisiones en `/admin/comisiones` (Finanzas). Guía: `docs/guia-referidos.md`.
+- **Fase 6 (aprobada, solo en local, cerrada hasta D14):** referidos con condiciones **ficticias**. Página `/referidos` (noindex, fuera del menú y del sitemap), área `/referidos/panel`, Comercial en `/admin/referidos`, condiciones en `/admin/referidos/condiciones` (administrador) y comisiones en `/admin/comisiones` (Finanzas). Guía: `docs/guia-referidos.md`.
   - **No activar el programa sin D14.** Una versión ficticia nunca abre el programa en producción; una real necesita `REFERRALS_ENABLED=1`.
   - **Nunca inventar porcentajes, bases, causación ni condiciones reales.** El 2 % y el 4 % de las pruebas son ficticios.
   - La base impide prospectos activos duplicados y exige tres personas distintas (y distintas del referidor) en cada comisión.
