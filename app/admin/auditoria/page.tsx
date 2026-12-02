@@ -87,6 +87,7 @@ const actionLabels: Partial<Record<string, string>> = {
   "monitoreo.fuente_mostrada": "Mostró la generación al cliente",
   "monitoreo.fuente_ocultada": "Ocultó la generación al cliente",
   "monitoreo.lecturas_cargadas": "Cargó lecturas de generación",
+  "sistema.limpieza": "Limpieza diaria de datos vencidos",
   "soporte.creado": "Creó un caso de soporte",
   "soporte.respuesta_cliente": "Respondió en un caso de soporte (cliente)",
   "soporte.respuesta_equipo": "Respondió en un caso de soporte (equipo)",

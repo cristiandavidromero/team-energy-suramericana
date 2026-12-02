@@ -159,12 +159,8 @@ const upload = (project: { projectId: string; manager: Actor }, recordId: string
   uploadProjectFile(project.manager, project.projectId, recordId, { name: "Plano.pdf", bytes });
 
 async function read(actor: Actor, id: string) {
-  const { file, ...details } = await openProjectFile(actor, id);
-  try {
-    return { ...details, content: await file.readFile() };
-  } finally {
-    await file.close();
-  }
+  const { stream, ...details } = await openProjectFile(actor, id);
+  return { ...details, content: Buffer.from(await new Response(stream).arrayBuffer()) };
 }
 
 /** Documento visible, con un archivo visible. */

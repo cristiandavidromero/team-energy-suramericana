@@ -8,6 +8,7 @@ import { formatBytes } from "@/lib/portal/file-limits";
 import { kindFromSlug } from "@/lib/portal/paths";
 import { undefinedIfMissing } from "@/lib/server/errors";
 import { getManagedRecord } from "@/lib/server/managed-projects";
+import { usesDirectUpload } from "@/lib/server/private-storage";
 import { requirePage } from "@/lib/server/session";
 
 export const metadata: Metadata = { title: "Editar registro" };
@@ -31,6 +32,7 @@ export default async function RecordPage({ params }: Props) {
         key={record.id}
         projectId={id}
         stages={stages}
+        directUpload={usesDirectUpload()}
         record={{
           ...data,
           files: files.map(({ bytes, createdAt, ...file }) => ({

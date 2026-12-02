@@ -1,14 +1,13 @@
 import { handleApiResponse } from "@/lib/server/api";
-import { streamFile } from "@/lib/server/file-stream";
 import { openProjectFile } from "@/lib/server/project-files";
 
 /** Entrega un archivo privado. El servicio comprueba el acceso y registra la entrega. */
 export async function GET(request: Request, { params }: RouteContext<"/api/v1/files/[id]">) {
   const response = await handleApiResponse(request, async (actor) => {
-    const { file, name, contentType, bytes } = await openProjectFile(actor, (await params).id);
+    const { stream, name, contentType, bytes } = await openProjectFile(actor, (await params).id);
     // Las fotos se ven en la página. Los PDF siempre se descargan: nunca se abren en nuestro dominio.
     const disposition = contentType.startsWith("image/") ? "inline" : "attachment";
-    return new Response(streamFile(file), {
+    return new Response(stream, {
       headers: {
         "Content-Type": contentType,
         "Content-Length": String(bytes),

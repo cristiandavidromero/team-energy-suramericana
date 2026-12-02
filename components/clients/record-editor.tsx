@@ -105,10 +105,12 @@ type RecordEditorProps = {
     files: ManagedFile[];
   };
   stages: StageOption[];
+  /** Subida directa al almacén privado. */
+  directUpload: boolean;
 };
 
 /** Un registro con sus archivos. El cliente solo ve lo que se marca como visible. */
-export function RecordEditor({ projectId, record, stages }: RecordEditorProps) {
+export function RecordEditor({ projectId, record, stages, directUpload }: RecordEditorProps) {
   const { id, kind, title, data, visible, archived, files } = record;
   const type = getRecordType(kind);
   const missingFile = type.needsFile(data) && !files.some((file) => file.visible);
@@ -155,7 +157,7 @@ export function RecordEditor({ projectId, record, stages }: RecordEditorProps) {
               action={() => archiveRecordAction(projectId, id, !archived)}
             />
           </VisibilityPanel>
-          <RecordFiles projectId={projectId} recordId={id} accepts={type.files} files={files} locked={archived} />
+          <RecordFiles projectId={projectId} recordId={id} accepts={type.files} files={files} locked={archived} direct={directUpload} />
         </>
       )}
     >

@@ -3,7 +3,7 @@
 Administrador de contenidos (CMS), portal de clientes **Mi Team Energy** y programa de referidos.
 
 - **Fecha:** 1 de diciembre de 2026
-- **Estado:** aprobado el 1 de diciembre de 2026. La fase 0 está lista, excepto hacer privado el repositorio (D3, recomendado). **Las fases 1 a 6 están aprobadas (falta la capacitación del CMS; referidos sigue cerrado hasta D14). La base sin marca de la fase 7 está aprobada, en local; el piloto con la API de un fabricante depende del inventario de inversores (D15).** Vea `docs/guia-referidos.md`. Vea `docs/guia-cms.md`, `docs/guia-portal.md` y `docs/inventario-textos.md`. Todavía usa una base y archivos locales en lugar de Neon (D4) y Vercel Blob. No se han creado cuentas ni contratado servicios.
+- **Estado:** aprobado el 1 de diciembre de 2026. La fase 0 está lista, excepto hacer privado el repositorio (D3, recomendado). **Las fases 1 a 6 están aprobadas (falta la capacitación del CMS; referidos sigue cerrado hasta D14). La base sin marca de la fase 7 está aprobada, en local; el piloto con la API de un fabricante depende del inventario de inversores (D15). La fase 8 está preparada en local, sin crear servicios: vea `docs/salida-produccion.md`.** Vea `docs/guia-referidos.md`. Vea `docs/guia-cms.md`, `docs/guia-portal.md` y `docs/inventario-textos.md`. Todavía usa una base y archivos locales en lugar de Neon (D4) y Vercel Blob. No se han creado cuentas ni contratado servicios.
 - **Documento interno:** no subir al repositorio público de GitHub.
 
 ## 1. Resumen
@@ -344,6 +344,13 @@ Los pasos que correspondan se repiten **cada vez que se publique una fase**; no 
 - Capacitar al equipo, empezar con pocos usuarios y tener un plan para volver a la versión anterior. Las migraciones deben permitirlo sin perder datos.
 
 **Se aprueba cuando:** pasan las pruebas, la restauración cumple la meta y las personas responsables de Operaciones, Finanzas y Legal aprueban lo que les corresponde.
+
+**Preparación (1 de diciembre de 2026, solo en local, sin crear cuentas):**
+- Almacén privado en Vercel Blob con subida directa a una cuarentena: se activa con `PRIVATE_BLOB_READ_WRITE_TOKEN`. Probado con un sustituto en memoria, no con el servicio real.
+- Limpieza diaria de datos vencidos (`vercel.json`, `/api/cron/limpieza`, `npm run db:limpiar`).
+- Copia cifrada (`npm run db:copia`) y restauración en una base vacía (`npm run db:restaurar`), ensayadas en las pruebas.
+- Alertas de npm: corregidas la crítica y las altas; quedan 4 moderadas de `drizzle-kit`, que no viaja al sitio.
+- Guía de pasos, variables, copias y vuelta atrás: `docs/salida-produccion.md`.
 
 ### Cómo pasar el contenido actual
 

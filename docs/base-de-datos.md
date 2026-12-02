@@ -40,6 +40,9 @@ Git ignora `.local` y `.env.development.local`. No los comparta: tienen claves y
 | `npm run db:generate` | Crea el SQL después de cambiar `db/schema.ts` |
 | `npm run db:migrate` | Aplica las migraciones a la base configurada |
 | `npm run admin:invitar` | Invita al primer administrador; no funciona si ya hay uno |
+| `npm run db:limpiar` | Borra los datos vencidos (en producción lo hace Vercel cada día) |
+| `npm run db:copia` | Copia cifrada de la base en `.local/copias` (necesita `BACKUP_KEY`) |
+| `npm run db:restaurar -- archivo` | Restaura una copia en `RESTORE_DATABASE_URL`, que debe estar vacía |
 | `npm run cms:importar` | Pasa el contenido de `content/` al CMS. Es todo o nada y comprueba que quede igual al sitio. Al repetirlo, no duplica ni cambia lo que ya existe |
 | `npm test` | Prueba la seguridad con un PostgreSQL temporal que se borra al terminar |
 
@@ -170,6 +173,15 @@ Manual del equipo: `docs/guia-referidos.md`.
 - **Energía en Wh enteros.** El máximo de un día es la potencia del proyecto × 24 h; sin potencia, un tope amplio.
 - **Fechas:** días de Colombia (`todayInBogota`). La gráfica llega hasta ayer, porque hoy no ha terminado.
 - **Pendiente (D15):** conectores por fabricante. Cada uno debe guardar sus lecturas en las mismas tablas, con la misma llave, y sus credenciales fuera del código.
+
+## Producción
+
+Pasos, variables y vuelta atrás: `docs/salida-produccion.md`.
+
+- **Archivos privados** (`lib/server/private-storage.ts`): con `PRIVATE_BLOB_READ_WRITE_TOKEN` van a Vercel Blob privado (`privado/<uuid>`); sin ella, solo en desarrollo, a `.local/privado`. Cada archivo guarda dónde está (`project_file.storage`).
+- **Subida directa:** `/upload` entrega un permiso de 10 minutos para `cuarentena/<proyecto>/<registro>/`; `/files` con JSON saca el archivo de la cuarentena (siempre lo borra de allí), lo revisa como cualquier otro y lo guarda.
+- **Limpieza** (`lib/server/maintenance.ts`): sesiones vencidas hace más de un día, verificaciones y contadores vencidos, archivos en cuarentena por más de una hora (se rechazan) y subidas abandonadas.
+- **Copias** (`lib/server/backup.ts`): todas las tablas en JSON, comprimidas y cifradas con AES-256-GCM. La restauración exige una base vacía con las mismas migraciones; ordena las tablas por sus referencias, rompe los ciclos con las columnas que pueden quedar vacías (por ejemplo, la revisión publicada de un contenido) y ajusta los contadores automáticos.
 
 ## Reglas de seguridad
 

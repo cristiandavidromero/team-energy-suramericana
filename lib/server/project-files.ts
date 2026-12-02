@@ -18,7 +18,15 @@ import { getDb, type Executor } from "./db";
 import { ServiceError } from "./errors";
 import { findRecord } from "./managed-projects";
 import { authorizeClient, authorizeManager, notFound, requireId } from "./private-projects";
-import { openPrivateFile, removePrivateFile, requirePrivateStorage, storePrivateFile } from "./private-storage";
+import {
+  openPrivateStream,
+  privateStorageMode,
+  quarantinePrefix,
+  removePrivateFile,
+  requirePrivateStorage,
+  storePrivateFile,
+  takeQuarantined,
+} from "./private-storage";
 
 // Archivos privados de los proyectos. Nadie puede abrir un archivo en
 // cuarentena. La revisión no reemplaza un antivirus: por eso solo el equipo
@@ -38,6 +46,51 @@ export async function authorizeProjectUpload(actor: Actor, projectId: string, re
     await findRecord(tx, project.id, recordId);
   });
   requirePrivateStorage();
+}
+
+/** Tipos que acepta cada registro, para la subida directa al almacén. */
+const contentTypes = (allowed: { pdf: boolean; image: boolean }) => [
+  ...(allowed.pdf ? ["application/pdf"] : []),
+  ...(allowed.image ? ["image/jpeg", "image/png", "image/webp"] : []),
+];
+
+/** Una ruta de la cuarentena de este registro, sin trucos para salir de ella. */
+function checkQuarantinePath(projectId: string, recordId: string, pathname: string) {
+  const prefix = quarantinePrefix(requireId(projectId), requireId(recordId));
+  const rest = pathname.slice(prefix.length);
+  if (!pathname.startsWith(prefix) || !/^[A-Za-z0-9._-]{1,200}$/.test(rest) || rest.includes("..")) {
+    throw invalid("La ruta del archivo no es válida.");
+  }
+}
+
+/**
+ * Antes de que el navegador suba un archivo directo al almacén: el mismo
+ * permiso que una subida normal. Devuelve los tipos aceptados.
+ */
+export async function authorizeDirectUpload(actor: Actor, projectId: string, recordId: string, pathname: string) {
+  if (privateStorageMode() !== "blob") throw new ServiceError("no_disponible", "La subida directa no está activa.");
+  checkQuarantinePath(projectId, recordId, pathname);
+  const kind = await getDb().transaction(async (tx) => {
+    const project = await authorizeManager(tx, actor, projectId);
+    return (await findRecord(tx, project.id, recordId)).kind;
+  });
+  return contentTypes(getRecordType(kind).files);
+}
+
+/**
+ * Termina una subida directa: saca el archivo de la cuarentena (siempre se
+ * borra de allí) y lo revisa y guarda como cualquier otro.
+ */
+export async function uploadProjectFileFromQuarantine(
+  actor: Actor,
+  projectId: string,
+  recordId: string,
+  input: { pathname: string; name: string },
+) {
+  checkQuarantinePath(projectId, recordId, input.pathname);
+  await authorizeProjectUpload(actor, projectId, recordId);
+  const bytes = await takeQuarantined(input.pathname, MAX_PRIVATE_BYTES);
+  return uploadProjectFile(actor, projectId, recordId, { name: input.name, bytes });
 }
 
 type Prepared = { bytes: Uint8Array; contentType: string; extension: string };
@@ -97,7 +150,7 @@ export async function uploadProjectFile(
     return (await findRecord(tx, project.id, recordId)).kind;
   });
   const file = await prepare(input.bytes, getRecordType(kind).files);
-  const stored = await storePrivateFile(file.bytes);
+  const stored = await storePrivateFile(file.bytes, file.contentType);
 
   let created: { id: string; projectId: string; number: number };
   try {
@@ -128,7 +181,7 @@ export async function uploadProjectFile(
       return row;
     });
   } catch (error) {
-    await removePrivateFile(stored.key);
+    await removePrivateFile(stored.storage, stored.key);
     throw error;
   }
 
@@ -152,7 +205,7 @@ export async function uploadProjectFile(
     });
   });
   if (problem) {
-    await removePrivateFile(stored.key);
+    await removePrivateFile(stored.storage, stored.key);
     throw invalid(problem);
   }
   return { id: created.id, number: created.number };
@@ -223,7 +276,7 @@ async function clientCanOpen(tx: Executor, actor: Actor, projectId: string, file
  */
 export async function openProjectFile(actor: Actor, fileId: string) {
   const id = requireId(fileId);
-  let file: Awaited<ReturnType<typeof openPrivateFile>> | undefined;
+  let stream: ReadableStream<Uint8Array> | undefined;
   try {
     return await getDb().transaction(async (tx) => {
       const [row] = await tx
@@ -236,12 +289,12 @@ export async function openProjectFile(actor: Actor, fileId: string) {
         (await managerCanOpen(tx, actor, projectId)) || (await clientCanOpen(tx, actor, projectId, id));
       if (!row || !allowed) throw notFound();
 
-      file = await openPrivateFile(row.storageKey);
+      stream = await openPrivateStream(row.storage, row.storageKey);
       await tx.insert(projectFileAccess).values({ projectId: row.projectId, fileId: row.id, userId: actor.userId });
-      return { file, name: row.name, contentType: row.contentType, bytes: row.bytes };
+      return { stream, name: row.name, contentType: row.contentType, bytes: row.bytes };
     });
   } catch (error) {
-    await file?.close();
+    await stream?.cancel().catch(() => {});
     throw error;
   }
 }

@@ -149,10 +149,11 @@ docs/brief.md
 - **Nunca stock.** Un proyecto sin fotos no muestra galería.
 - **Fotos por proyecto:** la prueba de cada asignación está en `docs/fotos-proyectos.md`. No asignar fotos sin prueba (brochure, GPS, letrero o confirmación de la empresa). Las imágenes sacadas del brochure están en `assets/brochure/` y se declaran en el manifiesto con `local: true`.
 
-## Plataforma: CMS, portal de clientes y referidos (fases 1 a 6 y base de la 7 aprobadas)
+## Plataforma: CMS, portal de clientes y referidos (fases 1 a 6 y base de la 7 aprobadas; fase 8 preparada)
 
 - **Plan:** `docs/plan-plataforma.md`, aprobado el 1 de diciembre de 2026. **Cada fase necesita la aprobación del usuario antes de empezar la siguiente.**
 - **Guías:** `docs/base-de-datos.md` (técnica; léala antes de cambiar la base, el acceso, los permisos, el CMS, el portal o la caché), `docs/guia-cms.md` y `docs/guia-portal.md` (manuales del equipo) y `docs/inventario-textos.md` (dónde se edita cada texto).
+- **Fase 8 (preparada en local, sin crear servicios):** guía `docs/salida-produccion.md`. Almacén privado en Vercel Blob con subida directa (`PRIVATE_BLOB_READ_WRITE_TOKEN`), limpieza diaria (`vercel.json`, `CRON_SECRET`), copias cifradas (`npm run db:copia`, `BACKUP_KEY`) y restauración (`npm run db:restaurar`). **Crear Neon, Blob o dominios necesita la autorización del usuario.** El `overrides` de `zod` en `package.json` corrige una alerta de `@vercel/blob`: no lo quite.
 - **Fase 7 (base sin marca aprobada, solo en local; falta el piloto):** «Mi generación» con lecturas diarias cargadas en CSV por el gestor (`/admin/proyectos-clientes/[id]/generacion`). Una lectura por fuente y día; un día sin lectura es «Sin datos», nunca 0. Falta D15: inventario de inversores, piloto y conexión con la API del fabricante. **No inventar marcas, modelos ni lecturas.**
 - **Fase 6 (aprobada, solo en local, cerrada hasta D14):** referidos con condiciones **ficticias**. Página `/referidos` (noindex, fuera del menú y del sitemap), área `/referidos/panel`, Comercial en `/admin/referidos`, condiciones en `/admin/referidos/condiciones` (administrador) y comisiones en `/admin/comisiones` (Finanzas). Guía: `docs/guia-referidos.md`.
   - **No activar el programa sin D14.** Una versión ficticia nunca abre el programa en producción; una real necesita `REFERRALS_ENABLED=1`.

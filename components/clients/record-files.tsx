@@ -36,6 +36,8 @@ type RecordFilesProps = {
   files: ManagedFile[];
   /** Un registro archivado no recibe archivos. */
   locked: boolean;
+  /** Subida directa al almacén privado (Vercel Blob). */
+  direct: boolean;
 };
 
 const statusText: Record<FileStatus, string> = {
@@ -45,7 +47,7 @@ const statusText: Record<FileStatus, string> = {
 };
 
 /** Versiones de un archivo privado. Las anteriores siempre se conservan. */
-export function RecordFiles({ projectId, recordId, accepts, files, locked }: RecordFilesProps) {
+export function RecordFiles({ projectId, recordId, accepts, files, locked, direct }: RecordFilesProps) {
   return (
     <section aria-labelledby="archivos" className="mt-16 max-w-3xl">
       <h2 id="archivos" className="text-title">
@@ -104,14 +106,14 @@ export function RecordFiles({ projectId, recordId, accepts, files, locked }: Rec
           })}
         </ol>
       )}
-      {!locked && <UploadFile projectId={projectId} recordId={recordId} accepts={accepts} />}
+      {!locked && <UploadFile projectId={projectId} recordId={recordId} accepts={accepts} direct={direct} />}
     </section>
   );
 }
 
 const IMAGES = "image/jpeg,image/png,image/webp";
 
-function UploadFile({ projectId, recordId, accepts }: Pick<RecordFilesProps, "projectId" | "recordId" | "accepts">) {
+function UploadFile({ projectId, recordId, accepts, direct }: Pick<RecordFilesProps, "projectId" | "recordId" | "accepts" | "direct">) {
   const id = fieldId("archivo");
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -126,7 +128,7 @@ function UploadFile({ projectId, recordId, accepts }: Pick<RecordFilesProps, "pr
     setMessage("");
     if (!file) return setError("Elija un archivo.");
     setPending(true);
-    const result = await uploadPrivateFile(projectId, recordId, file);
+    const result = await uploadPrivateFile(projectId, recordId, file, direct);
     if (result.ok) {
       if (inputRef.current) inputRef.current.value = "";
       setMessage(`Se guardó la versión ${result.number}. Todavía está oculta.`);
