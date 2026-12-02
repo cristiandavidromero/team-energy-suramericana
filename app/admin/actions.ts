@@ -9,7 +9,7 @@ import { toActionResult, type ActionResult } from "@/lib/server/action";
 import { inviteUser, revokeInvitation, type InviteInput } from "@/lib/server/invitations";
 import { closeOtherSessions, confirmIdentity } from "@/lib/server/own-account";
 import { requireActor } from "@/lib/server/session";
-import { resetSecondFactor, setStaffRoles, setUserBlocked } from "@/lib/server/users";
+import { deleteUser, resetSecondFactor, setStaffRoles, setUserBlocked } from "@/lib/server/users";
 
 // Cada servicio comprueba la sesión, el permiso y los datos. Aquí solo se lee
 // quién hace la solicitud y se actualiza la página.
@@ -43,6 +43,11 @@ export async function setStaffRolesAction(userId: string, roles: StaffRole[]): P
 
 export async function setUserBlockedAction(userId: string, blocked: boolean): Promise<ActionResult> {
   return run("/admin/usuarios", (actor) => setUserBlocked(actor, userId, blocked));
+}
+
+export async function deleteUserAction(userId: string): Promise<ActionResult> {
+  // También cambia las empresas y los proyectos de clientes.
+  return run("/admin", (actor) => deleteUser(actor, userId));
 }
 
 export async function resetSecondFactorAction(userId: string): Promise<ActionResult> {

@@ -1,11 +1,14 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 
 import {
   addMemberAction,
   createClientProjectAction,
   createOrganizationAction,
+  deleteClientProjectAction,
+  deleteOrganizationAction,
   removeMemberAction,
   renameClientProjectAction,
   renameOrganizationAction,
@@ -16,6 +19,7 @@ import {
 } from "@/app/admin/client-actions";
 import { FormError, formText, SubmitButton, TextField } from "@/components/access/form-parts";
 import { ConfirmButton } from "@/components/admin/confirm-button";
+import { clientsPath } from "@/lib/portal/paths";
 import { runAction } from "@/lib/run-action";
 
 import { NameForm, RenameForm } from "./name-form";
@@ -63,6 +67,33 @@ export function RenameClientProject({ id, name }: { id: string; name: string }) 
       subject={`del proyecto ${name}`}
       current={name}
       rename={(value) => renameClientProjectAction(id, value)}
+    />
+  );
+}
+
+export function DeleteClientProject({ id, name }: { id: string; name: string }) {
+  return (
+    <ConfirmButton
+      label="Eliminar proyecto"
+      subject={name}
+      warning="Se borra para siempre con sus etapas, documentos, fotos, soporte y generación. El cliente deja de verlo. No se puede si tiene pagos registrados. No se puede deshacer."
+      action={() => deleteClientProjectAction(id)}
+    />
+  );
+}
+
+export function DeleteOrganization({ id, name, projects }: { id: string; name: string; projects: number }) {
+  const router = useRouter();
+  if (projects > 0) {
+    return <p className="text-muted-foreground">Para eliminar la empresa, primero elimine sus proyectos.</p>;
+  }
+  return (
+    <ConfirmButton
+      label="Eliminar empresa"
+      subject={name}
+      warning="Se borra la empresa y sus invitaciones. Sus usuarios conservan la cuenta, pero sin esta empresa: puede eliminarlas en Usuarios. No se puede deshacer."
+      action={() => deleteOrganizationAction(id)}
+      onDone={() => router.push(clientsPath())}
     />
   );
 }

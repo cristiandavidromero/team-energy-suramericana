@@ -18,7 +18,7 @@ Una persona del equipo también puede ser cliente. En ese caso, siempre necesita
 
 1. En **Clientes**, confirme su identidad con un código de su aplicación.
 2. Cree la empresa con su nombre.
-3. Abra la empresa y cree el proyecto. **Empieza oculto.**
+3. Abra la empresa y cree el proyecto. **Empieza oculto: los usuarios de la empresa no lo ven** hasta que un gestor asignado lo abra en **Proyectos de clientes** y pulse **Mostrar al cliente**. Mientras tanto, la ficha de la empresa lo marca con un aviso.
 4. En el proyecto, pulse **Asignar al proyecto** junto al gestor. Si no aparece nadie, primero dele el rol Gestor de proyectos en **Usuarios**.
 5. En **Dar acceso a una persona**, escriba el nombre y el correo **comprobado con el cliente**. Esa persona verá todos los proyectos visibles de la empresa.
    - Si ya tiene cuenta, el acceso es inmediato.
@@ -27,6 +27,13 @@ Una persona del equipo también puede ser cliente. En ese caso, siempre necesita
 **Cambiar el nombre:** en la ficha de la empresa, **Cambiar nombre** (debajo del título) cambia el de la empresa, y el que está debajo de cada proyecto cambia el del proyecto. No se puede repetir el nombre de otra empresa. Los clientes ven el nombre nuevo de inmediato y el cambio queda en la auditoría. El gestor asignado también puede cambiar el del proyecto en **Datos**.
 
 Para quitar el acceso de una persona, use **Quitar**. Para cortar el acceso de toda la empresa, use **Suspender el acceso**. Ninguno de los dos borra información.
+
+**Eliminar (para siempre, no se puede deshacer):**
+- **Eliminar proyecto** (debajo de cada proyecto): borra el proyecto con sus etapas, documentos, fotos, soporte y generación, también los archivos guardados. **No se puede si tiene pagos**, porque los pagos nunca se borran: en ese caso, ocúltelo.
+- **Eliminar empresa** (al final de la ficha): solo cuando ya no tiene proyectos. Borra la empresa y sus invitaciones; sus usuarios conservan la cuenta, sin esa empresa.
+- **Eliminar cuenta** (en **Usuarios** → **Cambiar el acceso**): la persona no vuelve a ingresar y se borran su correo, contraseña, roles, empresas y proyectos asignados. Su nombre queda en la auditoría y en lo que hizo. El correo queda libre para invitarla otra vez. Nadie puede eliminar su propia cuenta ni la del último administrador activo.
+
+Todo queda en la auditoría y exige confirmar la identidad.
 
 ## 2. Cargar el proyecto (gestor)
 

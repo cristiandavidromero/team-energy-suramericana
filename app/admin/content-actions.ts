@@ -8,6 +8,7 @@ import type { Actor } from "@/lib/server/access";
 import { toActionResult } from "@/lib/server/action";
 import {
   createEntry,
+  deleteEntry,
   moveEntry,
   publishEntry,
   restoreRevision,
@@ -72,6 +73,10 @@ export async function publishEntryAction(type: ContentType, id: string, revision
 
 export async function hideEntryAction(type: ContentType, id: string, hidden: boolean) {
   return changeSite(type, (actor, checked) => setEntryHidden(actor, checked, id, hidden));
+}
+
+export async function deleteEntryAction(type: ContentType, id: string) {
+  return changeSite(type, (actor, checked) => deleteEntry(actor, checked, id));
 }
 
 export async function restoreEntryAction(type: ContentType, id: string, revisionId: string, baseRevisionId: string) {

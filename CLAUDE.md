@@ -173,6 +173,7 @@ docs/brief.md
 - **Fase 2 (aprobada, solo en local):** `/admin/proyectos`, con su propio editor, orden e indicadores, y la biblioteca en `/admin/archivos`.
 - **Pendiente de la empresa (D5):** unidad de Maní (6.000 kW o 6 MWp) y qué proyectos suman potencia. ECO SUN (3.500 kW) está culminado, pero fue un diseño. **No mostrar la suma al público sin aprobación.**
 - **Fase 1 (aprobada):** ingreso en `/acceso`, panel en `/admin` (usuarios, auditoría y cuenta propia), API `/api/v1` y límites de los formularios en la base. Falta probar Neon y los correos reales.
+- **Borrar (2 de diciembre de 2026, pedido del usuario):** el administrador elimina cuentas (`deleteUser`: sin correo ni acceso, la fila queda con `deleted_at`), empresas sin proyectos y proyectos de clientes sin pagos; el Publicador elimina contenidos de colecciones que el público no ve. Las tablas que solo agregan registros solo dejan borrar a las funciones de `drizzle/0015_permisos_borrar.sql`. La auditoría y los pagos nunca se borran.
 - **Reglas del código:**
   - Cada servicio de `lib/server/` empieza con `authorize`. Los cambios de usuarios toman antes `lockUserManagement` y la auditoría se guarda en la misma transacción.
   - Una tabla nueva necesita permisos en otra migración y en las pruebas. Nunca cambie una migración ya aplicada.

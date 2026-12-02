@@ -82,7 +82,7 @@ En la vista previa, el contenido que está editando es el borrador y el resto de
 - **Equipo:** la autorización debe incluir el nombre, el cargo y, si la usa, la foto. Si alguien la retira, quite a la persona y publique el cambio.
 - **Testimonios:** copie las palabras de la persona, sin cambiarlas ni completarlas.
 - **Facturas:** compare períodos de la misma época, antes y después de que el sistema empezara a operar. **Los porcentajes se calculan solos**, también si un valor sube. Antes de subir una imagen, oculte los datos personales y los códigos. Deje vacío el proyecto si el cliente pidió no ser identificado.
-- Quitar u ocultar contenido lo saca del sitio, pero **no lo borra del historial**. Si alguien pide eliminar sus datos por completo, avise al equipo técnico.
+- Quitar u ocultar contenido lo saca del sitio, pero **no lo borra del historial**. Para borrarlo todo, use **Eliminar** (ver «Ocultar, ordenar y restaurar»).
 
 ### Calculadora
 
@@ -140,6 +140,7 @@ Si alguien sube por error un archivo privado, **avise de inmediato al equipo té
 - **Flechas de las listas:** cambian el orden en el sitio **de inmediato**, sin revisión. Las flechas dentro de un formulario sí hacen parte del borrador.
 - **Historial:** muestra todas las versiones, quién las guardó y cuándo.
 - **Restaurar:** crea un borrador nuevo con los datos de una versión anterior. Para publicarlo, hay que enviarlo a revisión. No borra las demás versiones.
+- **Eliminar** (Publicador): borra para siempre un proyecto, artículo, curso u otro contenido de una colección, con todas sus versiones. Solo aparece si el público no lo ve: un borrador que nunca se publicó, o uno que antes se ocultó. Sus fotos y videos quedan en la biblioteca, donde se pueden eliminar si nada más los usa. Queda en la auditoría y no se puede deshacer.
 
 Las páginas y secciones fijas, como **Inicio** o **Calculadora**, no se pueden ocultar, ordenar ni duplicar.
 
@@ -163,7 +164,7 @@ Están al final de **Proyectos** y se calculan solo con los proyectos visibles. 
 - Agregar campos o tipos de contenido.
 - Cambiar a dónde llegan los formularios o los textos de autorización de datos.
 - Cambiar el título «Lo que dicen nuestros clientes», los diagramas o la imagen que aparece al compartir el sitio.
-- Eliminar por completo un archivo o datos personales.
+- Eliminar datos personales que quedaron en la auditoría.
 
 ## Ejercicio para la capacitación
 

@@ -130,7 +130,7 @@ describe("base de datos", () => {
     const all = "DELETE,INSERT,SELECT,UPDATE";
     expect(granted).toEqual({
       audit_event: "INSERT,SELECT",
-      auth_account: "INSERT,SELECT,UPDATE",
+      auth_account: all,
       auth_rate_limit: all,
       auth_session: all,
       auth_two_factor: all,

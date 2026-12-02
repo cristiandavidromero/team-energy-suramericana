@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import {
+  deleteEntryAction,
   hideEntryAction,
   publishEntryAction,
   restoreEntryAction,
@@ -15,7 +16,7 @@ import { ConfirmButton } from "@/components/admin/confirm-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { draftLabel, visibilityLabel } from "@/lib/cms/entry-labels";
-import { ownPagePrefix, previewPath, publicPath } from "@/lib/cms/public-paths";
+import { adminPath, ownPagePrefix, previewPath, publicPath } from "@/lib/cms/public-paths";
 import { isSingleType, type ContentType } from "@/lib/cms/type-names";
 import { runAction } from "@/lib/run-action";
 import type { EntryState } from "@/lib/server/content";
@@ -191,6 +192,7 @@ function Publishing({ type, entry, can, slug, summary, issues, synced, dirty }: 
   const ownPage = ownPagePrefix(type) !== undefined;
   const newSlug = ownPage && entry.slug !== null && slug !== entry.slug;
   const single = isSingleType(type);
+  const router = useRouter();
 
   async function submit() {
     setPending(true);
@@ -319,6 +321,15 @@ function Publishing({ type, entry, can, slug, summary, issues, synced, dirty }: 
                 : "Dejará de aparecer en el sitio. No se borra, y sus fotos seguirán disponibles para quien tenga el enlace directo."
             }
             action={() => hideEntryAction(type, id, entry.visibility !== "oculto")}
+          />
+        )}
+        {can.publish && !single && entry.visibility !== "publicado" && (
+          <ConfirmButton
+            label="Eliminar"
+            subject={title}
+            warning="Se borra para siempre, con todas sus versiones. Sus fotos y videos quedan en la biblioteca. No se puede deshacer."
+            action={() => deleteEntryAction(type, id)}
+            onDone={() => router.push(adminPath(type))}
           />
         )}
       </div>

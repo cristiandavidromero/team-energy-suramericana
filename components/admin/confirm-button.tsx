@@ -16,6 +16,8 @@ type ConfirmButtonProps = {
   /** Para la acción principal de la página. */
   variant?: "default" | "outline";
   disabled?: boolean;
+  /** Después de un cambio que se hizo, por ejemplo para salir de lo que se eliminó. */
+  onDone?: () => void;
 };
 
 /** Botón para un cambio delicado: primero explica qué va a pasar y pide confirmarlo. */
@@ -26,6 +28,7 @@ export function ConfirmButton({
   action,
   variant = "outline",
   disabled,
+  onDone,
 }: ConfirmButtonProps) {
   const [asking, setAsking] = useState(false);
   // Al cerrar la pregunta, el foco vuelve al botón.
@@ -43,8 +46,10 @@ export function ConfirmButton({
     setError(undefined);
     startTransition(async () => {
       const result = await runAction(action);
-      if (result.ok) close();
-      else setError(result.message);
+      if (result.ok) {
+        close();
+        onDone?.();
+      } else setError(result.message);
     });
   }
 

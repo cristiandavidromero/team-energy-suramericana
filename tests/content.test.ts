@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { auditEvent, contentEntry, contentRedirect, contentRevision, contentRevisionMedia, mediaAsset } from "@/db/schema";
@@ -9,6 +9,7 @@ import { roleNames } from "@/lib/roles";
 import type { Actor } from "@/lib/server/access";
 import {
   createEntry,
+  deleteEntry,
   getEntry,
   getRevisionForPreview,
   listEntries,
@@ -385,5 +386,52 @@ describe("eliminar archivos de la biblioteca", () => {
     await expect(deleteMedia(publisher, id)).rejects.toEqual(code("sin_permiso"));
     await expect(deleteMedia(editor, "no-es-un-id")).rejects.toEqual(code("no_encontrado"));
     expect(await exists(id)).toBe(true);
+  });
+});
+
+describe("eliminar contenidos", () => {
+  const revisions = async (id: string) =>
+    getDb().select().from(contentRevision).where(eq(contentRevision.entryId, id));
+
+  it("no elimina lo que el público está viendo: primero hay que ocultarlo", async () => {
+    const photo = await asset();
+    const { id, revisionId, data } = await published(project({ gallery: [{ assetId: photo, alt: "Foto" }] }));
+    // Una dirección anterior, para comprobar que también se borra.
+    await update(id, revisionId, { ...data, slug: `${data.slug}-nuevo` });
+    await expect(deleteEntry(publisher, "proyecto", id)).rejects.toEqual(code("conflicto"));
+    expect(await row(id)).toBeDefined();
+
+    await setEntryHidden(publisher, "proyecto", id, true);
+    await deleteEntry(publisher, "proyecto", id);
+    expect(await row(id)).toBeUndefined();
+    expect(await revisions(id)).toEqual([]);
+    expect(await getDb().select().from(contentRedirect).where(eq(contentRedirect.entryId, id))).toEqual([]);
+    // La foto queda en la biblioteca y, como ya nada la usa, se puede eliminar.
+    await expect(deleteMedia(editor, photo)).resolves.toEqual({ name: "ficticio" });
+    const [event] = await getDb()
+      .select()
+      .from(auditEvent)
+      .where(and(eq(auditEvent.entityId, id), eq(auditEvent.action, "contenido.eliminado")));
+    expect(event).toMatchObject({ actorId: publisher.userId, details: { versiones: 2 } });
+  });
+
+  it("elimina un borrador que nunca se publicó", async () => {
+    const { id } = await createEntry(editor, "proyecto", project());
+    await deleteEntry(publisher, "proyecto", id);
+    expect(await row(id)).toBeUndefined();
+  });
+
+  it("solo el Publicador, nunca una sección fija, y la base no deja borrar versiones por fuera", async () => {
+    const { id } = await createEntry(editor, "proyecto", project());
+    await expect(deleteEntry(editor, "proyecto", id)).rejects.toEqual(code("sin_permiso"));
+    await expect(deleteEntry(publisher, "articulo", id)).rejects.toEqual(code("no_encontrado"));
+    await expect(deleteEntry(publisher, "empresa", id)).rejects.toEqual(code("conflicto"));
+    await expect(
+      getDb().transaction(async (tx) => {
+        await tx.execute(sql`select set_config('team_energy.borrado', 'si', true)`);
+        await tx.delete(contentRevision).where(eq(contentRevision.entryId, id));
+      }),
+    ).rejects.toThrow();
+    expect(await revisions(id)).toHaveLength(1);
   });
 });

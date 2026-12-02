@@ -9,6 +9,7 @@ import {
   invitation,
   organization,
   organizationMember,
+  paymentEntry,
   projectAssignment,
   projectStage,
   userRole,
@@ -22,6 +23,7 @@ import { recordAudit } from "./audit";
 import { getDb, type Executor } from "./db";
 import { ServiceError } from "./errors";
 import { createInvitation, deliverOrCancel } from "./invitations";
+import { removePrivateFile } from "./private-storage";
 import { lockUserManagement } from "./user-lock";
 
 // Empresas, sus usuarios y los gestores de cada proyecto. Este permiso no deja
@@ -434,6 +436,71 @@ export async function setProjectManager(actor: Actor, projectId: string, userId:
       entityType: "proyecto_privado",
       entityId: id,
       details: { usuario: userId },
+    });
+  });
+}
+
+/* ---------- Eliminar ---------- */
+
+/**
+ * Elimina un proyecto con todo lo suyo: etapas, registros, documentos, soporte y
+ * generación. No se puede si tiene pagos, que nunca se borran. La auditoría
+ * conserva que existió.
+ */
+export async function deleteClientProject(actor: Actor, projectId: string) {
+  const files = await manage(actor, async (tx) => {
+    const [project] = await tx
+      .select({ id: clientProject.id, name: clientProject.name, organizationId: clientProject.organizationId })
+      .from(clientProject)
+      .where(eq(clientProject.id, requireId(projectId)))
+      .for("update");
+    if (!project) throw missing();
+    const [payment] = await tx
+      .select({ id: paymentEntry.id })
+      .from(paymentEntry)
+      .where(eq(paymentEntry.projectId, project.id))
+      .limit(1);
+    if (payment) {
+      throw new ServiceError(
+        "conflicto",
+        "Este proyecto tiene pagos registrados y los pagos no se borran. Puede ocultarlo para que el cliente no lo vea.",
+      );
+    }
+    const { rows } = await tx.execute<{ file_storage: "local" | "blob"; file_key: string }>(
+      sql`select file_storage, file_key from delete_client_project(${project.id})`,
+    );
+    await recordAudit(tx, {
+      actorId: actor.userId,
+      action: "proyecto_privado.eliminado",
+      entityType: "proyecto_privado",
+      entityId: project.id,
+      details: { nombre: project.name, empresa: project.organizationId, archivos: rows.length },
+    });
+    return rows;
+  });
+  // Después de confirmar: si algo falla aquí, el proyecto ya no existe y el archivo queda sin uso.
+  const results = await Promise.allSettled(files.map((file) => removePrivateFile(file.file_storage, file.file_key)));
+  const failed = results.filter((result) => result.status === "rejected").length;
+  if (failed > 0) console.error(`No se pudieron borrar ${failed} archivos del proyecto eliminado.`);
+}
+
+/** Elimina una empresa sin proyectos. Sus usuarios conservan la cuenta, pero sin esta empresa. */
+export async function deleteOrganization(actor: Actor, organizationId: string) {
+  await manage(actor, async (tx) => {
+    const { id, name: currentName } = await findOrganization(tx, organizationId);
+    const [project] = await tx
+      .select({ id: clientProject.id })
+      .from(clientProject)
+      .where(eq(clientProject.organizationId, id))
+      .limit(1);
+    if (project) throw new ServiceError("conflicto", "Primero elimine los proyectos de esta empresa.");
+    await tx.execute(sql`select delete_organization(${id})`);
+    await recordAudit(tx, {
+      actorId: actor.userId,
+      action: "empresa.eliminada",
+      entityType: "empresa",
+      entityId: id,
+      details: { nombre: currentName },
     });
   });
 }
