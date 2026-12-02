@@ -11,6 +11,8 @@ export type LibraryItem = {
   archived: boolean;
   /** Contenidos que lo usan en alguna revisión. */
   uses: number;
+  /** Se subió al panel (no es parte del repositorio): se puede eliminar si nada lo usa. */
+  uploaded: boolean;
 };
 
 const normalize = (text: string) =>
@@ -27,7 +29,7 @@ export function filterItems(items: LibraryItem[], query: string) {
 
 type Asset = Pick<
   typeof mediaAsset.$inferSelect,
-  "id" | "kind" | "name" | "url" | "posterUrl" | "defaultAlt"
+  "id" | "kind" | "name" | "url" | "posterUrl" | "defaultAlt" | "storage"
 > & { archivedAt: Date | string | null; uses?: number };
 
 export function toLibraryItem(asset: Asset): LibraryItem {
@@ -39,5 +41,6 @@ export function toLibraryItem(asset: Asset): LibraryItem {
     defaultAlt: asset.defaultAlt,
     archived: asset.archivedAt !== null,
     uses: asset.uses ?? 0,
+    uploaded: asset.storage !== "repositorio",
   };
 }

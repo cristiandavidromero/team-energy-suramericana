@@ -126,6 +126,8 @@ Para agregar una foto, un video de YouTube o un diagrama, **use los botones que 
 - **Videos:** MP4 (H.264) de máximo 30 MB, optimizado para la web y sin ubicación. La portada se crea automáticamente. Si es más grande o largo, súbalo a YouTube. Los proyectos, artículos, cursos, productos, noticias y comparaciones de facturas pueden mostrar videos de YouTube. Los del Inicio y Nosotros deben estar en la biblioteca.
 - **Al elegir un archivo:** cuando termine de subir uno nuevo, elíjalo en la lista. En la galería de un proyecto se agrega solo.
 - **Archivar:** el archivo deja de estar disponible para contenido nuevo. **No se borra** ni desaparece de donde ya se usa.
+- **Eliminar:** borra para siempre un archivo que usted subió, también del almacenamiento, para liberar espacio. Solo aparece si **ningún contenido lo usa en ninguna de sus versiones** (si lo usó un borrador anterior, tampoco se puede: archívelo). Las fotos que vienen con el sitio no se eliminan desde el panel. Queda en la auditoría.
+- **Videos educativos, artículos y demás contenidos:** no se eliminan; use **Ocultar del sitio**. Casi no ocupan espacio, porque los videos están en YouTube.
 
 Si alguien sube por error un archivo privado, **avise de inmediato al equipo técnico**. Archivarlo no basta, porque seguirá disponible en su enlace.
 
