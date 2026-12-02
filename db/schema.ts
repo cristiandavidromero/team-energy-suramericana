@@ -21,13 +21,18 @@ import {
 
 import { contentTypes } from "../lib/cms/type-names";
 import {
+  applicationStatuses,
   caseCategories,
   caseEventKinds,
   casePriorities,
   caseStatuses,
+  commissionStatuses,
   fileStatuses,
+  leadModalities,
+  leadStatuses,
   paymentKinds,
   recordKinds,
+  termsStatuses,
 } from "../lib/portal/kinds";
 import { roleNames } from "../lib/roles";
 
@@ -652,6 +657,251 @@ export const supportEvent = pgTable(
       sql`(${t.kind} in ('mensaje', 'nota_interna')) = (${t.body} is not null and ${t.value} is null)`,
     ),
   ],
+);
+
+/* ---------- Referidos ---------- */
+
+export const termsStatusEnum = pgEnum("referral_terms_status", termsStatuses);
+export const applicationStatusEnum = pgEnum("referral_application_status", applicationStatuses);
+export const leadStatusEnum = pgEnum("referral_lead_status", leadStatuses);
+export const leadModalityEnum = pgEnum("referral_modality", leadModalities);
+export const commissionStatusEnum = pgEnum("referral_commission_status", commissionStatuses);
+
+/**
+ * Versión de las condiciones del programa. Su contenido no cambia: para
+ * corregirlo se crea otra versión. Solo una puede estar vigente.
+ */
+export const referralTerms = pgTable(
+  "referral_terms",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    number: integer("number").notNull().unique().generatedAlwaysAsIdentity(),
+    /** Ficticia: solo funciona en desarrollo. */
+    example: boolean("example").notNull(),
+    title: text("title").notNull(),
+    /** Porcentajes en puntos básicos: 2 % = 200. */
+    commercialRate: integer("commercial_rate").notNull(),
+    managedRate: integer("managed_rate").notNull(),
+    base: text("base").notNull(),
+    causation: text("causation").notNull(),
+    payment: text("payment").notNull(),
+    participation: text("participation").notNull(),
+    protectionDays: integer("protection_days").notNull(),
+    body: text("body").notNull(),
+    status: termsStatusEnum("status").notNull().default("borrador"),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => authUser.id, { onDelete: "restrict" }),
+    createdAt: moment("created_at").notNull().defaultNow(),
+    publishedAt: moment("published_at"),
+    retiredAt: moment("retired_at"),
+  },
+  (t) => [
+    uniqueIndex("referral_terms_current_idx").on(t.status).where(sql`${t.status} = 'vigente'`),
+    check("referral_terms_rates", sql`${t.commercialRate} between 1 and 5000 and ${t.managedRate} between 1 and 5000`),
+    check("referral_terms_protection", sql`${t.protectionDays} between 1 and 3650`),
+  ],
+);
+
+/** Solicitud pública para participar. El equipo la revisa antes de invitar. */
+export const referralApplication = pgTable(
+  "referral_application",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    phone: text("phone").notNull(),
+    city: text("city").notNull(),
+    message: text("message"),
+    status: applicationStatusEnum("status").notNull().default("pendiente"),
+    reviewedBy: text("reviewed_by").references(() => authUser.id, { onDelete: "restrict" }),
+    reviewedAt: moment("reviewed_at"),
+    createdAt: moment("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("referral_application_pending_idx").on(t.email).where(sql`${t.status} = 'pendiente'`),
+    check("referral_application_email_lower", sql`${t.email} = lower(${t.email})`),
+  ],
+);
+
+/** Código del referidor. Solo identifica a quién recomienda: nunca sirve para entrar. */
+export const referrer = pgTable("referrer", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => authUser.id, { onDelete: "restrict" }),
+  code: text("code").notNull().unique(),
+  createdAt: moment("created_at").notNull().defaultNow(),
+});
+
+/** Qué versión de las condiciones aceptó cada referidor y cuándo. Solo se puede agregar. */
+export const referralAcceptance = pgTable(
+  "referral_acceptance",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => referrer.userId, { onDelete: "restrict" }),
+    termsId: uuid("terms_id")
+      .notNull()
+      .references(() => referralTerms.id, { onDelete: "restrict" }),
+    acceptedAt: moment("accepted_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.termsId] })],
+);
+
+/** Prospecto recomendado. La identificación principal es el NIT o el documento, sin puntos ni guiones. */
+export const referralLead = pgTable(
+  "referral_lead",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    referrerId: text("referrer_id")
+      .notNull()
+      .references(() => referrer.userId, { onDelete: "restrict" }),
+    /** Versión que el referidor había aceptado al registrarlo. */
+    registeredTermsId: uuid("registered_terms_id")
+      .notNull()
+      .references(() => referralTerms.id, { onDelete: "restrict" }),
+    name: text("name").notNull(),
+    document: text("document").notNull(),
+    contactName: text("contact_name").notNull(),
+    phone: text("phone").notNull(),
+    email: text("email"),
+    city: text("city").notNull(),
+    notes: text("notes"),
+    status: leadStatusEnum("status").notNull().default("recibido"),
+    /** Otro prospecto activo con la misma identificación. Queda en revisión. */
+    duplicateOf: uuid("duplicate_of").references((): AnyPgColumn => referralLead.id, { onDelete: "restrict" }),
+    modality: leadModalityEnum("modality"),
+    /** Por qué se eligió la modalidad. */
+    modalityReason: text("modality_reason"),
+    /** Versión vigente cuando el equipo lo aceptó. No cambia después. */
+    appliedTermsId: uuid("applied_terms_id").references(() => referralTerms.id, { onDelete: "restrict" }),
+    version: integer("version").notNull().default(1),
+    createdAt: moment("created_at").notNull().defaultNow(),
+    updatedAt: moment("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    // Dos prospectos activos con la misma identificación son imposibles, aunque lleguen al mismo tiempo.
+    uniqueIndex("referral_lead_document_idx")
+      .on(t.document)
+      .where(sql`${t.duplicateOf} is null and ${t.status} not in ('perdido', 'no_aceptado', 'vencido', 'retirado')`),
+    index("referral_lead_referrer_idx").on(t.referrerId),
+    index("referral_lead_status_idx").on(t.status, t.updatedAt),
+    check("referral_lead_document", sql`${t.document} ~ '^[0-9]{5,15}$'`),
+    check("referral_lead_duplicate_review", sql`${t.duplicateOf} is null or ${t.status} in ('en_revision', 'no_aceptado', 'retirado')`),
+    check(
+      "referral_lead_accepted_terms",
+      sql`(${t.status} in ('recibido', 'en_revision', 'no_aceptado', 'retirado')) or (${t.appliedTermsId} is not null and ${t.modality} is not null)`,
+    ),
+  ],
+);
+
+/** Historial de cada prospecto. Las notas son internas. Solo se puede agregar. */
+export const referralLeadEvent = pgTable(
+  "referral_lead_event",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    leadId: uuid("lead_id")
+      .notNull()
+      .references(() => referralLead.id, { onDelete: "restrict" }),
+    authorId: text("author_id")
+      .notNull()
+      .references(() => authUser.id, { onDelete: "restrict" }),
+    status: leadStatusEnum("status").notNull(),
+    note: text("note"),
+    createdAt: moment("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("referral_lead_event_lead_idx").on(t.leadId, t.id)],
+);
+
+/**
+ * Comisión de un prospecto ganado. La solicitan, la aprueban y registran su
+ * pago tres personas distintas, y ninguna puede ser el referidor. La base lo exige.
+ */
+export const referralCommission = pgTable(
+  "referral_commission",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    leadId: uuid("lead_id")
+      .notNull()
+      .unique()
+      .references(() => referralLead.id, { onDelete: "restrict" }),
+    /** Copia del referidor del prospecto, para comprobar quién participa. */
+    referrerId: text("referrer_id")
+      .notNull()
+      .references(() => referrer.userId, { onDelete: "restrict" }),
+    termsId: uuid("terms_id")
+      .notNull()
+      .references(() => referralTerms.id, { onDelete: "restrict" }),
+    modality: leadModalityEnum("modality").notNull(),
+    /** Puntos básicos de la versión aplicada. */
+    rate: integer("rate").notNull(),
+    status: commissionStatusEnum("status").notNull().default("pendiente"),
+    /** Base aprobada, en pesos enteros. */
+    baseAmount: bigint("base_amount", { mode: "number" }),
+    amount: bigint("amount", { mode: "number" }),
+    requestedBy: text("requested_by").references(() => authUser.id, { onDelete: "restrict" }),
+    requestedAt: moment("requested_at"),
+    approvedBy: text("approved_by").references(() => authUser.id, { onDelete: "restrict" }),
+    approvedAt: moment("approved_at"),
+    scheduledOn: date("scheduled_on", { mode: "string" }),
+    paidBy: text("paid_by").references(() => authUser.id, { onDelete: "restrict" }),
+    paidOn: date("paid_on", { mode: "string" }),
+    paymentReference: text("payment_reference"),
+    version: integer("version").notNull().default(1),
+    createdAt: moment("created_at").notNull().defaultNow(),
+    updatedAt: moment("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("referral_commission_status_idx").on(t.status),
+    check(
+      "referral_commission_people",
+      sql`(${t.requestedBy} is null or ${t.requestedBy} <> ${t.referrerId})
+        and (${t.approvedBy} is null or (${t.approvedBy} <> ${t.referrerId} and ${t.approvedBy} <> ${t.requestedBy}))
+        and (${t.paidBy} is null or (${t.paidBy} <> ${t.referrerId} and ${t.paidBy} <> ${t.requestedBy} and ${t.paidBy} <> ${t.approvedBy}))`,
+    ),
+    check(
+      "referral_commission_steps",
+      sql`(${t.status} not in ('en_aprobacion', 'aprobada', 'programada', 'pagada') or (${t.requestedBy} is not null and ${t.baseAmount} > 0 and ${t.amount} >= 0))
+        and (${t.status} not in ('aprobada', 'programada', 'pagada') or ${t.approvedBy} is not null)
+        and (${t.status} <> 'pagada' or (${t.paidBy} is not null and ${t.paidOn} is not null))`,
+    ),
+  ],
+);
+
+/** Cambios de cada comisión. Solo se puede agregar. */
+export const referralCommissionEvent = pgTable(
+  "referral_commission_event",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    commissionId: uuid("commission_id")
+      .notNull()
+      .references(() => referralCommission.id, { onDelete: "restrict" }),
+    authorId: text("author_id")
+      .notNull()
+      .references(() => authUser.id, { onDelete: "restrict" }),
+    status: commissionStatusEnum("status").notNull(),
+    note: text("note"),
+    createdAt: moment("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("referral_commission_event_idx").on(t.commissionId, t.id)],
+);
+
+/** Devoluciones y correcciones de una comisión pagada. Solo se puede agregar. */
+export const referralCommissionAdjustment = pgTable(
+  "referral_commission_adjustment",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    commissionId: uuid("commission_id")
+      .notNull()
+      .references(() => referralCommission.id, { onDelete: "restrict" }),
+    amount: bigint("amount", { mode: "number" }).notNull(),
+    reason: text("reason").notNull(),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => authUser.id, { onDelete: "restrict" }),
+    createdAt: moment("created_at").notNull().defaultNow(),
+  },
+  (t) => [check("referral_commission_adjustment_amount", sql`${t.amount} <> 0`)],
 );
 
 /* ---------- Límite de intentos (formularios y acceso) ---------- */

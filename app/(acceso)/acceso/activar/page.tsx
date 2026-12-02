@@ -20,10 +20,10 @@ export default async function Page() {
     <>
       <h1 className="mb-8 font-heading text-3xl font-bold tracking-tight">Verificación en dos pasos</h1>
       <TwoFactorSetup />
-      {/* Para los clientes es opcional: pueden volver sin activarla. */}
-      {access.portal && (
+      {/* Para los clientes y los referidores es opcional: pueden volver sin activarla. */}
+      {(access.portal || access.referrals) && (
         <p className="mt-6 text-center">
-          <Link href="/mi-team-energy/cuenta" className="underline underline-offset-4 hover:text-sun-300">
+          <Link href={access.portal ? "/mi-team-energy/cuenta" : "/referidos/cuenta"} className="underline underline-offset-4 hover:text-sun-300">
             Volver sin activarla
           </Link>
         </p>

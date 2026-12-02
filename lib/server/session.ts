@@ -48,10 +48,20 @@ export async function requirePortalPage(): Promise<Access> {
   return access;
 }
 
+/** Para las páginas privadas de /referidos. Los servicios también comprueban de quién son los datos. */
+export async function requireReferrerPage(): Promise<Access> {
+  const access = await getCurrentAccess();
+  if (!access) redirect("/acceso");
+  if (!access.permissions.has("referidos.entrar")) redirect("/acceso/entrar");
+  if (!access.referrals) redirect("/acceso/activar");
+  return access;
+}
+
 /** Página que le corresponde a cada persona después de ingresar. */
 export function homeFor(access: Access): string {
   if (access.permissions.has("panel.entrar")) return access.strong ? "/admin" : "/acceso/activar";
   if (access.permissions.has("portal.entrar")) return access.portal ? "/mi-team-energy" : "/acceso/activar";
+  if (access.permissions.has("referidos.entrar")) return access.referrals ? "/referidos/panel" : "/acceso/activar";
   return "/acceso/sin-permiso";
 }
 

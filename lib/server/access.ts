@@ -32,6 +32,8 @@ export type Access = {
    * ni activó el segundo factor. En los demás casos, la sesión debe ser fuerte.
    */
   portal: boolean;
+  /** Puede usar el área de referidos, con la misma regla del portal. */
+  referrals: boolean;
 };
 
 /** Estado actual de la sesión, o `undefined` si venció, se cerró o la cuenta está bloqueada. */
@@ -74,6 +76,7 @@ export async function loadAccess(executor: Executor, actor: Actor): Promise<Acce
     confirmed: strong && first.confirmed,
     twoFactorEnabled: first.twoFactorEnabled,
     portal: permissions.has("portal.entrar") && (strong || passwordIsEnough),
+    referrals: permissions.has("referidos.entrar") && (strong || passwordIsEnough),
   };
 }
 
@@ -110,11 +113,19 @@ export async function authorizePortal(executor: Executor, actor: Actor): Promise
   return access;
 }
 
-/** Para la propia cuenta: personas del equipo y clientes. */
+/** Igual que `authorizePortal`, para el área de referidos. Cada servicio filtra por la persona. */
+export async function authorizeReferrer(executor: Executor, actor: Actor): Promise<Access> {
+  const access = await loadAccess(executor, actor);
+  if (!access) throw new ServiceError("sin_sesion", "Su sesión terminó. Ingrese de nuevo.");
+  if (!access.referrals) throw new ServiceError("sin_permiso", "No tiene permiso para hacer esto.");
+  return access;
+}
+
+/** Para la propia cuenta: personas del equipo, clientes y referidores. */
 export async function authorizeAccount(executor: Executor, actor: Actor): Promise<Access> {
   const access = await loadAccess(executor, actor);
   if (!access) throw new ServiceError("sin_sesion", "Su sesión terminó. Ingrese de nuevo.");
-  if (!access.portal && !(access.strong && access.permissions.has("panel.entrar"))) {
+  if (!access.portal && !access.referrals && !(access.strong && access.permissions.has("panel.entrar"))) {
     throw new ServiceError("sin_permiso", "No tiene permiso para hacer esto.");
   }
   return access;

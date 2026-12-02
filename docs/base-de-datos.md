@@ -150,6 +150,18 @@ Manual del equipo: `docs/guia-portal.md`.
 - **Avisos** (`lib/server/notify.ts`): solo dicen que hay algo nuevo y llevan un enlace. Nunca incluyen el texto del caso. Si un envío falla, la acción ya quedó guardada. En desarrollo quedan en `.local/correos`.
 - **Mantenimiento** es otro tipo de registro (`mantenimiento`), con las reglas de la fase 4.
 
+## Referidos
+
+Manual del equipo: `docs/guia-referidos.md`.
+
+- **Servicios:** `lib/server/referrals.ts` (programa, solicitudes, prospectos y condiciones) y `lib/server/commissions.ts` (comisiones). Reglas sin base de datos: `lib/referrals/rules.ts`.
+- **Programa abierto** (`isOpen`): hay una versión vigente y, si es ficticia, solo en desarrollo; si es real, solo con `REFERRALS_ENABLED=1`. Sin eso, `/referidos` responde "no encontrada" y no se reciben solicitudes ni recomendaciones.
+- **Referidor:** rol `referidor`, permiso `referidos.entrar` y `Access.referrals`, con la misma regla de segundo factor que los clientes. Su código (`referrer.code`) solo identifica sus recomendaciones; nunca sirve para entrar.
+- **Duplicados:** índice único parcial sobre `referral_lead.document` para los activos que no son duplicados, más `pg_advisory_xact_lock(730004, hashtext(documento))` al registrar. El segundo registro queda en revisión con `duplicate_of`.
+- **Comisiones:** `referral_commission_people` y `referral_commission_steps` (restricciones de la base) exigen tres personas distintas y distintas del referidor, y que cada estado tenga sus datos. El porcentaje y la versión no se pueden cambiar (permisos por columna).
+- **Solo agregar:** `referral_acceptance`, `referral_lead_event`, `referral_commission_event` y `referral_commission_adjustment`. El contenido de `referral_terms` tampoco cambia: solo su estado.
+- **Turnos:** 730004 (identificación de un prospecto) y 730005 (publicar condiciones).
+
 ## Reglas de seguridad
 
 - **Acceso:** no hay registro público. `/api/auth` solo permite las rutas de `allowedAuthRoutes` y las solicitudes que vienen de `BETTER_AUTH_URL`.

@@ -64,6 +64,20 @@
       "when": 1796176392614,
       "tag": "0008_permisos_pagos_soporte",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796177950634,
+      "tag": "0009_referidos",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796177963746,
+      "tag": "0010_permisos_referidos",
+      "breakpoints": true
     }
   ]
 }

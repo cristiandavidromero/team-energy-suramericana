@@ -54,5 +54,6 @@ export async function closeOtherSessionsAction(): Promise<ActionResult> {
     await closeOtherSessions(await requireActor(await headers()));
     revalidatePath("/admin/cuenta");
     revalidatePath("/mi-team-energy/cuenta");
+    revalidatePath("/referidos/cuenta");
   });
 }

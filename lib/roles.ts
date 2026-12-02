@@ -12,7 +12,7 @@ export const staffRoles = [
   "soporte",
 ] as const;
 
-/** "cliente" se asigna al invitar a una persona a su empresa. "referidor", en la fase 6. */
+/** "cliente" se asigna al invitar a una persona a su empresa; "referidor", al aprobar su solicitud. */
 export const externalRoles = ["cliente", "referidor"] as const;
 
 export const roleNames = [...staffRoles, ...externalRoles] as const;
@@ -25,8 +25,8 @@ export const roleInfo: Record<Role, { label: string; description: string }> = {
   editor: { label: "Editor", description: "Crea y edita borradores del sitio." },
   publicador: { label: "Publicador", description: "Revisa, publica, oculta y restaura contenido." },
   gestor_proyectos: { label: "Gestor de proyectos", description: "Actualiza los proyectos privados que tiene asignados." },
-  comercial: { label: "Comercial", description: "Revisa prospectos y actualiza su avance." },
-  finanzas: { label: "Finanzas", description: "Registra los pagos de los proyectos de clientes." },
+  comercial: { label: "Comercial", description: "Revisa las solicitudes y los prospectos de referidos." },
+  finanzas: { label: "Finanzas", description: "Registra los pagos de los clientes y gestiona las comisiones." },
   soporte: { label: "Soporte", description: "Atiende los casos de soporte de los clientes." },
   cliente: { label: "Cliente", description: "Consulta sus proyectos y crea casos de soporte." },
   referidor: { label: "Referidor", description: "Registra prospectos y consulta los suyos." },
@@ -52,6 +52,14 @@ export const permissions = [
   "pagos.gestionar",
   /** Casos de soporte de todos los clientes. No permite ver sus documentos. */
   "soporte.atender",
+  /** Solicitudes y prospectos de referidos. No permite ver comisiones. */
+  "referidos.gestionar",
+  /** Versiones de las condiciones del programa de referidos. */
+  "referidos.condiciones",
+  /** Comisiones de referidos: solicitarlas, aprobarlas y registrar su pago. */
+  "comisiones.gestionar",
+  /** Área del referidor. Solo sus propios prospectos. */
+  "referidos.entrar",
 ] as const;
 
 export type Permission = (typeof permissions)[number];
@@ -59,16 +67,23 @@ export type Permission = (typeof permissions)[number];
 const staffBase: readonly Permission[] = ["panel.entrar"];
 
 const rolePermissions: Record<Role, readonly Permission[]> = {
-  administrador: [...staffBase, "usuarios.ver", "usuarios.gestionar", "auditoria.ver", "clientes.gestionar"],
+  administrador: [
+    ...staffBase,
+    "usuarios.ver",
+    "usuarios.gestionar",
+    "auditoria.ver",
+    "clientes.gestionar",
+    "referidos.condiciones",
+  ],
   editor: [...staffBase, "contenido.ver", "contenido.editar", "archivos.gestionar"],
   // Publica lo que otra persona preparó. Para editar también necesita el rol de Editor.
   publicador: [...staffBase, "contenido.ver", "contenido.publicar"],
   gestor_proyectos: [...staffBase, "proyectos_privados.gestionar"],
-  comercial: staffBase,
-  finanzas: [...staffBase, "pagos.gestionar"],
+  comercial: [...staffBase, "referidos.gestionar"],
+  finanzas: [...staffBase, "pagos.gestionar", "comisiones.gestionar"],
   soporte: [...staffBase, "soporte.atender"],
   cliente: ["portal.entrar"],
-  referidor: [],
+  referidor: ["referidos.entrar"],
 };
 
 export function permissionsFor(roles: readonly Role[]): ReadonlySet<Permission> {

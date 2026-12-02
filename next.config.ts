@@ -28,7 +28,15 @@ const nextConfig: NextConfig = {
       },
     ];
     // Páginas privadas y API: no se pueden mostrar dentro de otro sitio ni aparecer en buscadores.
-    const privatePaths = ["/admin/:path*", "/acceso/:path*", "/vista-previa/:path*", "/mi-team-energy/:path*", "/api/:path*"];
+    const privatePaths = [
+      "/admin/:path*",
+      "/acceso/:path*",
+      "/vista-previa/:path*",
+      "/mi-team-energy/:path*",
+      "/referidos/panel",
+      "/referidos/cuenta",
+      "/api/:path*",
+    ];
     return [
       ...privatePaths.map((source) => ({ source, headers: security })),
       // Archivos de los clientes: nunca pueden ejecutar nada en nuestro dominio. Va al final, y aquí y no en

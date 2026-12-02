@@ -153,6 +153,15 @@ describe("base de datos", () => {
       project_record: "INSERT,SELECT",
       project_stage: "DELETE,INSERT,SELECT",
       rate_counter: all,
+      referral_acceptance: "INSERT,SELECT",
+      referral_application: "INSERT,SELECT",
+      referral_commission: "INSERT,SELECT",
+      referral_commission_adjustment: "INSERT,SELECT",
+      referral_commission_event: "INSERT,SELECT",
+      referral_lead: "INSERT,SELECT",
+      referral_lead_event: "INSERT,SELECT",
+      referral_terms: "INSERT,SELECT",
+      referrer: "INSERT,SELECT",
       support_case: "INSERT,SELECT",
       support_event: "INSERT,SELECT",
       user_role: "DELETE,INSERT,SELECT",
@@ -176,6 +185,11 @@ describe("base de datos", () => {
       project_file: "status,visible_at",
       project_record: "archived_at,data,schema_version,stage_id,updated_at,version,visible_at",
       project_stage: "actual_end,actual_start,name,planned_end,planned_start,position,progress,weight",
+      referral_application: "reviewed_at,reviewed_by,status",
+      referral_commission:
+        "amount,approved_at,approved_by,base_amount,paid_by,paid_on,payment_reference,requested_at,requested_by,scheduled_on,status,updated_at,version",
+      referral_lead: "applied_terms_id,duplicate_of,modality,modality_reason,status,updated_at,version",
+      referral_terms: "published_at,retired_at,status",
       support_case: "assignee_id,priority,status,updated_at,version",
     });
   });
@@ -450,18 +464,18 @@ describe("invitaciones", () => {
 
 describe("permisos", () => {
   it("cada rol tiene solo los permisos acordados", () => {
-    const admin = ["auditoria.ver", "clientes.gestionar", "panel.entrar", "usuarios.gestionar", "usuarios.ver"];
+    const admin = ["auditoria.ver", "clientes.gestionar", "panel.entrar", "referidos.condiciones", "usuarios.gestionar", "usuarios.ver"];
     const staff = ["panel.entrar"];
     const expected: Record<(typeof roleNames)[number], string[]> = {
       administrador: admin,
       editor: ["archivos.gestionar", "contenido.editar", "contenido.ver", ...staff],
       publicador: ["contenido.publicar", "contenido.ver", ...staff],
       gestor_proyectos: [...staff, "proyectos_privados.gestionar"],
-      comercial: staff,
-      finanzas: ["pagos.gestionar", ...staff],
+      comercial: [...staff, "referidos.gestionar"],
+      finanzas: ["comisiones.gestionar", "pagos.gestionar", ...staff],
       soporte: [...staff, "soporte.atender"],
       cliente: ["portal.entrar"],
-      referidor: [],
+      referidor: ["referidos.entrar"],
     };
     for (const role of roleNames) expect([...permissionsFor([role])].sort(), role).toEqual(expected[role]);
     expect([...permissionsFor(roleNames)].sort()).toEqual([...permissions].sort());

@@ -58,6 +58,11 @@ async function Account() {
           Panel
         </Link>
       )}
+      {access.referrals && (
+        <Link href="/referidos/panel" className={linkClass}>
+          Mis recomendaciones
+        </Link>
+      )}
       <Link href={portalPath("cuenta")} className={linkClass}>
         Mi cuenta
       </Link>

@@ -26,6 +26,44 @@ export type CaseStatus = (typeof caseStatuses)[number];
 export const caseEventKinds = ["mensaje", "nota_interna", "estado", "prioridad", "asignacion"] as const;
 export type CaseEventKind = (typeof caseEventKinds)[number];
 
+/* ---------- Referidos ---------- */
+
+export const termsStatuses = ["borrador", "vigente", "retirada"] as const;
+export type TermsStatus = (typeof termsStatuses)[number];
+
+export const applicationStatuses = ["pendiente", "aprobada", "rechazada"] as const;
+export type ApplicationStatus = (typeof applicationStatuses)[number];
+
+export const leadStatuses = [
+  "recibido",
+  "en_revision",
+  "aceptado",
+  "en_gestion",
+  "propuesta",
+  "ganado",
+  "perdido",
+  "no_aceptado",
+  "vencido",
+  "retirado",
+] as const;
+export type LeadStatus = (typeof leadStatuses)[number];
+
+/** El referidor no la elige: la decide Team Energy con criterios escritos. */
+export const leadModalities = ["comercial", "gestionado"] as const;
+export type LeadModality = (typeof leadModalities)[number];
+
+export const commissionStatuses = [
+  "pendiente",
+  "causada",
+  "en_aprobacion",
+  "aprobada",
+  "programada",
+  "pagada",
+  "no_procede",
+  "anulada",
+] as const;
+export type CommissionStatus = (typeof commissionStatuses)[number];
+
 export function isRecordKind(value: unknown): value is RecordKind {
   return (recordKinds as readonly unknown[]).includes(value);
 }

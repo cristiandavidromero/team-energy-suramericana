@@ -3,7 +3,7 @@
 Administrador de contenidos (CMS), portal de clientes **Mi Team Energy** y programa de referidos.
 
 - **Fecha:** 1 de diciembre de 2026
-- **Estado:** aprobado el 1 de diciembre de 2026. La fase 0 está lista, excepto hacer privado el repositorio (D3, recomendado). **Las fases 1 a 4 están aprobadas (falta la capacitación del CMS). La fase 5 está terminada en local y espera su aprobación.** Vea `docs/guia-cms.md`, `docs/guia-portal.md` y `docs/inventario-textos.md`. Todavía usa una base y archivos locales en lugar de Neon (D4) y Vercel Blob. No se han creado cuentas ni contratado servicios.
+- **Estado:** aprobado el 1 de diciembre de 2026. La fase 0 está lista, excepto hacer privado el repositorio (D3, recomendado). **Las fases 1 a 5 están aprobadas (falta la capacitación del CMS). La fase 6 está terminada en local, con condiciones ficticias, y espera su aprobación.** Vea `docs/guia-referidos.md`. Vea `docs/guia-cms.md`, `docs/guia-portal.md` y `docs/inventario-textos.md`. Todavía usa una base y archivos locales en lugar de Neon (D4) y Vercel Blob. No se han creado cuentas ni contratado servicios.
 - **Documento interno:** no subir al repositorio público de GitHub.
 
 ## 1. Resumen
@@ -303,7 +303,7 @@ El tamaño sirve para comparar el esfuerzo; no es una promesa de fecha. Cada fas
 
 **Se aprueba cuando:** los saldos coinciden con casos verificados por Finanzas, las correcciones conservan el historial y cada caso de soporte se puede seguir de principio a fin.
 
-**Estado (1 de diciembre de 2026):** terminada en local, pendiente de aprobación.
+**Estado:** aprobada el 1 de diciembre de 2026, solo en local. Falta que Finanzas compare los saldos con casos verificados.
 - Mantenimiento es un módulo más del gestor (próximas visitas e historial). Pagos en `/admin/pagos` (rol Finanzas) y soporte en `/admin/soporte` (rol Soporte). En el portal: `/pagos` y `/soporte` de cada proyecto.
 - Los movimientos de pagos no se cambian ni se borran: se anulan con otro movimiento. El administrador registra qué personas de cada empresa ven los pagos, y Finanzas decide cuándo se muestran en cada proyecto.
 - Avisos por correo de soporte, sin el texto de los mensajes. **Sin adjuntos de clientes**, porque falta el antivirus (D11).
@@ -315,6 +315,12 @@ El tamaño sirve para comparar el esfuerzo; no es una promesa de fecha. Cada fas
 - Construirlo con condiciones ficticias y mantenerlo **desactivado en producción** hasta aprobar las condiciones reales.
 
 **Se aprueba cuando:** dos registros simultáneos del mismo prospecto no crean duplicados, los cálculos coinciden con casos aprobados por Finanzas, cada comisión exige tres personas distintas y cada referidor ve solo sus datos.
+
+**Estado (1 de diciembre de 2026):** terminada en local, pendiente de aprobación.
+- Página pública `/referidos` (con `noindex` y fuera del menú), área del referidor en `/referidos/panel`, revisión comercial en `/admin/referidos`, condiciones en `/admin/referidos/condiciones` y comisiones en `/admin/comisiones`.
+- La base impide dos prospectos activos con la misma identificación (también si llegan al mismo tiempo) y que una misma persona solicite, apruebe y pague una comisión, o que sea el referidor.
+- Pruebas: 13 automáticas nuevas y una prueba en el navegador con cuentas ficticias de cada rol. En la versión compilada, las condiciones ficticias dejan el programa cerrado.
+- **Falta para aprobarla:** que Finanzas compare los cálculos con casos aprobados por la empresa. **Falta para abrir el programa:** D14 completo.
 
 ### Fase 7. Monitoreo (por definir)
 - Confirmar las marcas, los modelos, los permisos, los costos y los límites de las API.
@@ -374,7 +380,7 @@ Se usarán datos ficticios y servicios de correo simulados. Las pruebas reales e
 | D11 | Antivirus para archivos | Comparar servicios, costos y privacidad | Archivos de clientes |
 | D12 | Fuente oficial de los pagos | Contabilidad como fuente oficial; el portal muestra los datos verificados. **Aplicada de forma provisional en la fase 5** | Fase 5 |
 | D13 | Tiempos de soporte y canal de emergencias | Definir responsables y horarios. **Mientras tanto, el portal no promete tiempos y remite las emergencias a la línea 123** | Fase 5 |
-| D14 | Condiciones de referidos | Ver la lista siguiente | Activar referidos |
+| D14 | Condiciones de referidos | Ver la lista siguiente. **El programa funciona con una versión ficticia y está cerrado en producción** | Activar referidos |
 | D15 | Inversores y permisos de monitoreo | Hacer un inventario por proyecto | Fase 7 |
 | D16 | Meta de recuperación y copia externa | Máximo 24 horas de datos y 8 horas para volver a operar | Primer uso con datos reales |
 
