@@ -3,7 +3,7 @@
 Administrador de contenidos (CMS), portal de clientes **Mi Team Energy** y programa de referidos.
 
 - **Fecha:** 1 de diciembre de 2026
-- **Estado:** aprobado el 1 de diciembre de 2026. La fase 0 está lista, excepto hacer privado el repositorio (D3, recomendado). **Las fases 1 a 6 están aprobadas (falta la capacitación del CMS; referidos sigue cerrado hasta D14). De la fase 7 está terminada la base sin marca, en local; el piloto con la API de un fabricante depende del inventario de inversores (D15).** Vea `docs/guia-referidos.md`. Vea `docs/guia-cms.md`, `docs/guia-portal.md` y `docs/inventario-textos.md`. Todavía usa una base y archivos locales en lugar de Neon (D4) y Vercel Blob. No se han creado cuentas ni contratado servicios.
+- **Estado:** aprobado el 1 de diciembre de 2026. La fase 0 está lista, excepto hacer privado el repositorio (D3, recomendado). **Las fases 1 a 6 están aprobadas (falta la capacitación del CMS; referidos sigue cerrado hasta D14). La base sin marca de la fase 7 está aprobada, en local; el piloto con la API de un fabricante depende del inventario de inversores (D15).** Vea `docs/guia-referidos.md`. Vea `docs/guia-cms.md`, `docs/guia-portal.md` y `docs/inventario-textos.md`. Todavía usa una base y archivos locales en lugar de Neon (D4) y Vercel Blob. No se han creado cuentas ni contratado servicios.
 - **Documento interno:** no subir al repositorio público de GitHub.
 
 ## 1. Resumen
@@ -328,7 +328,7 @@ El tamaño sirve para comparar el esfuerzo; no es una promesa de fecha. Cada fas
 
 **Se aprueba cuando:** los datos del piloto coinciden con la plataforma del fabricante, las lecturas no se duplican y las fallas se muestran con claridad.
 
-**Estado (1 de diciembre de 2026):** base sin marca terminada en local, pendiente de aprobación. El usuario eligió construirla antes del inventario.
+**Estado:** base sin marca aprobada el 1 de diciembre de 2026, solo en local. El usuario eligió construirla antes del inventario. La fase se cierra con el piloto.
 - El gestor crea fuentes y carga archivos CSV con la energía de cada día (`/admin/proyectos-clientes/[id]/generacion`, con plantilla). El cliente ve «Mi generación» cuando una fuente está visible.
 - Una lectura por fuente y día: cargar el mismo archivo otra vez, o al mismo tiempo, no duplica nada. Un valor distinto no se cambia sin pedir «Reemplazar». Se rechazan días futuros, valores imposibles para la potencia del proyecto y filas dudosas, con su motivo.
 - Un día sin lectura se muestra como «Sin datos», nunca como 0. Se ve la fecha de la última lectura y cuándo se cargó, y un aviso si los datos tienen más de tres días.
