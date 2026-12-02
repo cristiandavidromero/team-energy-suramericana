@@ -29,10 +29,11 @@ type ProjectHomeProps = {
   /** Módulos que no muestra la vista previa del gestor. */
   support?: boolean;
   payments?: boolean;
+  generation?: boolean;
 };
 
 /** Pantalla principal del proyecto. Solo muestra datos que el gestor marcó como visibles. */
-export function ProjectHome({ view, hrefFor, headingLevel, support = false, payments = false }: ProjectHomeProps) {
+export function ProjectHome({ view, hrefFor, headingLevel, support = false, payments = false, generation = false }: ProjectHomeProps) {
   const { name, info, stages, progress, records } = view;
   const hasSchedule = stages.length > 0;
 
@@ -67,7 +68,13 @@ export function ProjectHome({ view, hrefFor, headingLevel, support = false, paym
 
       <nav aria-label="Accesos directos" className="mt-14">
         <ul className="grid gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-2">
-          {[moduleLink("documento"), schedule, moduleLink("foto"), moduleLink("garantia")].map((item) => (
+          {[
+            moduleLink("documento"),
+            schedule,
+            ...(generation ? [{ href: hrefFor("generacion"), label: "Generación", detail: "Energía producida cada día" }] : []),
+            moduleLink("foto"),
+            moduleLink("garantia"),
+          ].map((item) => (
             <ModuleLink key={item.label} {...item} main />
           ))}
           {support && (
@@ -76,7 +83,8 @@ export function ProjectHome({ view, hrefFor, headingLevel, support = false, paym
               label="Soporte"
               detail="¿Necesita ayuda? Cree un caso y siga su respuesta aquí."
               main
-              wide
+              // Ocupa todo el ancho solo si quedaría sola en su fila.
+              wide={!generation}
             />
           )}
         </ul>

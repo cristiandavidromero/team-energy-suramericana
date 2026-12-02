@@ -904,6 +904,94 @@ export const referralCommissionAdjustment = pgTable(
   (t) => [check("referral_commission_adjustment_amount", sql`${t.amount} <> 0`)],
 );
 
+/* ---------- Monitoreo ---------- */
+
+/**
+ * Fuente de lecturas de un proyecto: por ahora, archivos CSV que carga el
+ * gestor. La conexión con la API de cada fabricante llegará con el piloto (D15).
+ */
+export const monitoringSource = pgTable(
+  "monitoring_source",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => clientProject.id, { onDelete: "restrict" }),
+    name: text("name").notNull(),
+    /** Marca y modelo del equipo, si se conocen. */
+    provider: text("provider"),
+    /** Lo nuevo empieza oculto. */
+    visibleAt: moment("visible_at"),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => authUser.id, { onDelete: "restrict" }),
+    createdAt: moment("created_at").notNull().defaultNow(),
+  },
+  (t) => [unique("monitoring_source_project_key").on(t.projectId, t.id)],
+);
+
+/** Cada carga de un archivo, con su resultado. Solo se puede agregar. */
+export const monitoringImport = pgTable(
+  "monitoring_import",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id").notNull(),
+    sourceId: uuid("source_id").notNull(),
+    fileName: text("file_name").notNull(),
+    /** Se pidió reemplazar los días que ya tenían otro valor. */
+    replace: boolean("replace").notNull(),
+    total: integer("total").notNull(),
+    inserted: integer("inserted").notNull(),
+    unchanged: integer("unchanged").notNull(),
+    replaced: integer("replaced").notNull(),
+    conflicts: integer("conflicts").notNull(),
+    rejected: integer("rejected").notNull(),
+    /** Primeras líneas con problemas: [{ line, message }]. */
+    problems: jsonb("problems").$type<{ line: number; message: string }[]>().notNull(),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => authUser.id, { onDelete: "restrict" }),
+    createdAt: moment("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    unique("monitoring_import_project_key").on(t.projectId, t.id),
+    index("monitoring_import_source_idx").on(t.sourceId, t.createdAt),
+    foreignKey({
+      name: "monitoring_import_source_fk",
+      columns: [t.projectId, t.sourceId],
+      foreignColumns: [monitoringSource.projectId, monitoringSource.id],
+    }),
+  ],
+);
+
+/** Energía de un día, en Wh. Un solo valor por fuente y día: las lecturas no se duplican. */
+export const monitoringReading = pgTable(
+  "monitoring_reading",
+  {
+    projectId: uuid("project_id").notNull(),
+    sourceId: uuid("source_id").notNull(),
+    day: date("day", { mode: "string" }).notNull(),
+    energyWh: bigint("energy_wh", { mode: "number" }).notNull(),
+    /** Carga que dejó este valor. */
+    importId: uuid("import_id").notNull(),
+    updatedAt: moment("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.sourceId, t.day] }),
+    foreignKey({
+      name: "monitoring_reading_source_fk",
+      columns: [t.projectId, t.sourceId],
+      foreignColumns: [monitoringSource.projectId, monitoringSource.id],
+    }),
+    foreignKey({
+      name: "monitoring_reading_import_fk",
+      columns: [t.projectId, t.importId],
+      foreignColumns: [monitoringImport.projectId, monitoringImport.id],
+    }),
+    check("monitoring_reading_energy", sql`${t.energyWh} >= 0`),
+  ],
+);
+
 /* ---------- Límite de intentos (formularios y acceso) ---------- */
 
 export const rateCounter = pgTable(

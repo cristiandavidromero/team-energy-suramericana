@@ -9,6 +9,7 @@ const sections = [
   { slug: undefined, label: "Datos" },
   { slug: "cronograma", label: "Cronograma" },
   ...recordKinds.map((kind) => ({ slug: kindSlug[kind], label: recordTypes[kind].plural })),
+  { slug: "generacion", label: "Generación" },
   { slug: "vista-previa", label: "Vista previa" },
 ];
 

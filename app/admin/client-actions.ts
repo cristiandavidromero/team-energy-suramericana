@@ -29,6 +29,7 @@ import {
 } from "@/lib/server/organizations";
 import { addPaymentEntry, reversePaymentEntry, setPaymentsVisible } from "@/lib/server/payments";
 import { setFileVisible } from "@/lib/server/project-files";
+import { createSource, importReadings, setSourceVisible } from "@/lib/server/monitoring";
 import { replyAsStaff, updateCase } from "@/lib/server/support";
 import type { PaymentEntryInput } from "@/lib/portal/payments";
 import type { CaseChange } from "@/lib/portal/support";
@@ -101,6 +102,24 @@ export async function replyStaffAction(caseId: string, body: string, internal: b
 
 export async function updateCaseAction(caseId: string, version: number, input: CaseChange) {
   return change((actor) => updateCase(actor, caseId, version, input));
+}
+
+/* ---------- Monitoreo (gestores) ---------- */
+
+export async function createSourceAction(projectId: string, input: { name: string; provider: string }) {
+  return change((actor) => createSource(actor, projectId, input));
+}
+
+export async function showSourceAction(projectId: string, sourceId: string, visible: boolean) {
+  return change((actor) => setSourceVisible(actor, projectId, sourceId, visible));
+}
+
+export async function importReadingsAction(
+  projectId: string,
+  sourceId: string,
+  input: { fileName: string; text: string; replace: boolean },
+) {
+  return change((actor) => importReadings(actor, projectId, sourceId, input));
 }
 
 /* ---------- Proyectos asignados (gestores) ---------- */

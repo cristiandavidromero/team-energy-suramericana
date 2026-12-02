@@ -51,7 +51,7 @@ Todo lo nuevo empieza **oculto**. El cliente ve algo solo cuando están visibles
 - **No declara que un proyecto cumple el RETIE** ni otra norma. Solo muestra los documentos que usted carga.
 - Una certificación **emitida** necesita su fecha y un soporte visible. Sin el soporte, el cliente no la ve.
 - Una garantía y un documento sin archivo visible tampoco se muestran.
-- "Mi generación" llegará con el monitoreo (fase 7).
+- La conexión automática de "Mi generación" con cada fabricante llegará con el piloto (D15).
 
 ### Si otra persona guarda al mismo tiempo
 
@@ -80,7 +80,20 @@ El portal dice que es información de referencia y que no es un estado de cuenta
 
 Es un módulo más del proyecto. Registre cada visita con su fecha, tipo y estado. Las visitas programadas aparecen al cliente como **próximas visitas**; las realizadas, en el **historial**. Puede adjuntar el informe en PDF o una foto.
 
-## 6. Lo que ve el cliente
+## 6. Generación (gestor)
+
+Por ahora, la generación se carga con archivos. La conexión automática con la plataforma del fabricante llegará con el proyecto piloto.
+
+1. En el proyecto, abra **Generación** y descargue la plantilla: una fila por día, con la fecha y la energía en kWh.
+2. Agregue una **fuente** por inversor o por planta, como la muestre el fabricante.
+3. Exporte los datos diarios de la plataforma del fabricante, páselos a la plantilla y cárguelos.
+   - Un día que ya existe con el mismo valor no cambia. Con otro valor, no se cambia salvo que marque **Reemplazar**: úselo solo para corregir.
+   - Se rechazan los días futuros, los valores imposibles para la potencia del proyecto y las filas dudosas. Cada rechazo dice la fila y el motivo.
+4. Compare los totales con la plataforma del fabricante y pulse **Mostrar al cliente**.
+
+El cliente ve los últimos 30 días, el mes y el total. Un día sin lectura aparece como «Sin datos», nunca como 0, y si los datos tienen más de tres días se le avisa.
+
+## 7. Lo que ve el cliente
 
 - La pantalla principal muestra la placa del proyecto, el avance y las etapas (si el cronograma es visible) y los accesos a cada módulo.
 - En **Mi cuenta** puede cerrar sus otras sesiones, cambiar la contraseña y activar la verificación en dos pasos, que es opcional para los clientes y la recomendamos.

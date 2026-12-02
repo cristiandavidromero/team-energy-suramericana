@@ -19,7 +19,7 @@ import { modalityHelp } from "@/lib/referrals/copy";
 import { leadStatusLabel, modalityLabel } from "@/lib/referrals/rules";
 import type { ActionResult } from "@/lib/server/action";
 
-import { ActionForm, type FormField } from "./action-form";
+import { ActionForm, type FormField } from "@/components/forms/action-form";
 
 /* ---------- Solicitudes ---------- */
 

@@ -162,6 +162,15 @@ Manual del equipo: `docs/guia-referidos.md`.
 - **Solo agregar:** `referral_acceptance`, `referral_lead_event`, `referral_commission_event` y `referral_commission_adjustment`. El contenido de `referral_terms` tampoco cambia: solo su estado.
 - **Turnos:** 730004 (identificación de un prospecto) y 730005 (publicar condiciones).
 
+## Monitoreo
+
+- **Servicios:** `lib/server/monitoring.ts`. Reglas sin base de datos: `lib/monitoring/csv.ts` (lectura de archivos) y `lib/monitoring/series.ts` (días, meses y totales).
+- **Acceso:** el gestor asignado (`authorizeManager`) carga y muestra; el cliente (`authorizeClient`) ve solo las fuentes visibles. La vista previa del gestor usa el mismo armado.
+- **Sin duplicados:** la llave de `monitoring_reading` es fuente + día. Cada carga bloquea su fuente, así que dos cargas a la vez pasan de una en una. Las lecturas no se borran; solo se reemplazan con otra carga marcada como «Reemplazar». `monitoring_import` solo admite agregar.
+- **Energía en Wh enteros.** El máximo de un día es la potencia del proyecto × 24 h; sin potencia, un tope amplio.
+- **Fechas:** días de Colombia (`todayInBogota`). La gráfica llega hasta ayer, porque hoy no ha terminado.
+- **Pendiente (D15):** conectores por fabricante. Cada uno debe guardar sus lecturas en las mismas tablas, con la misma llave, y sus credenciales fuera del código.
+
 ## Reglas de seguridad
 
 - **Acceso:** no hay registro público. `/api/auth` solo permite las rutas de `allowedAuthRoutes` y las solicitudes que vienen de `BETTER_AUTH_URL`.

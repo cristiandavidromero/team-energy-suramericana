@@ -17,7 +17,7 @@ export default async function PortalProjectPage({ params }: PageProps<"/mi-team-
 
   return (
     <PortalFrame {...nav}>
-      <ProjectHome view={view} hrefFor={(section) => portalPath(view.id, section)} support payments={nav.payments} />
+      <ProjectHome view={view} hrefFor={(section) => portalPath(view.id, section)} support payments={nav.payments} generation={nav.generation} />
     </PortalFrame>
   );
 }

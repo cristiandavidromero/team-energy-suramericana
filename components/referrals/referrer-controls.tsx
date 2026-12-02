@@ -3,7 +3,7 @@
 import { acceptTermsAction, registerLeadAction, withdrawLeadAction } from "@/app/(referidor)/referidos/actions";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 
-import { ActionForm } from "./action-form";
+import { ActionForm } from "@/components/forms/action-form";
 
 export function AcceptTerms({ termsId, number }: { termsId: string; number: number }) {
   return (

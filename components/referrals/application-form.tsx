@@ -2,7 +2,7 @@
 
 import { submitApplicationAction } from "@/app/(site)/referidos/actions";
 
-import { ActionForm } from "./action-form";
+import { ActionForm } from "@/components/forms/action-form";
 
 export function ApplicationForm() {
   return (

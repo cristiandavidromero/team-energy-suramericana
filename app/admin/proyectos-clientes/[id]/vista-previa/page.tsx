@@ -10,6 +10,8 @@ import { kindSlug } from "@/lib/portal/paths";
 import { recordTypes } from "@/lib/portal/record-types";
 import { undefinedIfMissing } from "@/lib/server/errors";
 import { getManagerPreview } from "@/lib/server/managed-projects";
+import { getManagerGeneration } from "@/lib/server/monitoring";
+import { GenerationView } from "@/components/monitoring/generation-view";
 import { requirePage } from "@/lib/server/session";
 
 export const metadata: Metadata = { title: "Vista previa del cliente" };
@@ -23,7 +25,10 @@ export default async function ManagerPreviewPage({
 }: PageProps<"/admin/proyectos-clientes/[id]/vista-previa">) {
   const access = await requirePage("proyectos_privados.gestionar");
   const { id } = await params;
-  const view = await getManagerPreview(access, id).catch(undefinedIfMissing);
+  const [view, generation] = await Promise.all([
+    getManagerPreview(access, id).catch(undefinedIfMissing),
+    getManagerGeneration(access, id).catch(() => []),
+  ]);
   if (!view) notFound();
 
   return (
@@ -33,7 +38,12 @@ export default async function ManagerPreviewPage({
         Esto es lo que el cliente puede ver cuando el proyecto está visible. En su portal, cada módulo es una página. Si
         usted abre archivos desde aquí, la entrega queda registrada a su nombre. Los pagos y el soporte no aparecen aquí.
       </p>
-      <ProjectHome view={view} headingLevel="h2" hrefFor={(section) => `#${section}`} />
+      <ProjectHome view={view} headingLevel="h2" hrefFor={(section) => `#${section}`} generation={generation.length > 0} />
+      {generation.length > 0 && (
+        <PreviewSection id="generacion" title="Mi generación">
+          <GenerationView sources={generation} headingLevel="h3" />
+        </PreviewSection>
+      )}
       <PreviewSection id="cronograma" title="Cronograma">
         <Schedule stages={view.stages} progress={view.progress} />
       </PreviewSection>

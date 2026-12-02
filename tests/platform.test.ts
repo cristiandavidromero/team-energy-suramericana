@@ -144,6 +144,9 @@ describe("base de datos", () => {
       media_asset: "INSERT,SELECT,UPDATE",
       // En el portal, los cambios se permiten por columna (siguiente prueba).
       client_project: "INSERT,SELECT",
+      monitoring_import: "INSERT,SELECT",
+      monitoring_reading: "INSERT,SELECT",
+      monitoring_source: "INSERT,SELECT",
       organization: "INSERT,SELECT",
       organization_member: "DELETE,INSERT,SELECT",
       payment_entry: "INSERT,SELECT",
@@ -180,6 +183,8 @@ describe("base de datos", () => {
     });
     expect(columns).toEqual({
       client_project: "data,name,payments_visible_at,schedule_visible_at,schema_version,updated_at,version,visible_at",
+      monitoring_reading: "energy_wh,import_id,updated_at",
+      monitoring_source: "name,provider,visible_at",
       organization: "name,suspended_at",
       organization_member: "can_see_payments",
       project_file: "status,visible_at",
