@@ -1,6 +1,6 @@
 # Salida a producción
 
-Guía para publicar la plataforma (CMS, portal y referidos) con datos reales. **Producción todavía no existe:** la versión publicada sigue sin base de datos. Solo hay un entorno de pruebas (abajo). Cada servicio se crea a nombre de la empresa y con la autorización del usuario. Quien crea las cuentas acepta los términos y escribe las claves directamente en Vercel o en su gestor de contraseñas; **las claves nunca van al chat ni al repositorio**.
+Guía para publicar la plataforma (CMS, portal y referidos) con datos reales. **Producción existe desde el 2 de diciembre de 2026** en `https://teamenergysuramerica.com`, en la cuenta personal de Vercel mientras llega la cuenta Pro (D7). El detalle está en `CLAUDE.md` («Producción»). Siguen pendientes: segundo administrador, D9 antes de invitar clientes reales y copias diarias externas (D16). Cada servicio se crea a nombre de la empresa y con la autorización del usuario. Quien crea las cuentas acepta los términos y escribe las claves directamente en Vercel o en su gestor de contraseñas; **las claves nunca van al chat ni al repositorio**.
 
 ## Entorno de pruebas en la nube (creado el 2 de diciembre de 2026)
 

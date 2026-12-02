@@ -7,7 +7,7 @@ Objetivo: un sitio premium, profesional y rápido que **no parezca una plantilla
 ## Fuente de verdad
 
 - **`docs/brief.md`**: posicionamiento, dirección visual, mapa del sitio, secciones del inicio, textos, proyectos y contacto. Léelo antes de cada hito.
-- El sitio anterior **https://teamenergysuramerica.com** es **solo referencia** de contenido y secciones. No se toca su dominio, DNS ni hosting, y no se le hacen redirecciones.
+- **https://teamenergysuramerica.com** es ahora este sitio (2 de diciembre de 2026; ver «Producción»). El WordPress anterior se borró. Cambios en el DNS de Hostinger solo con autorización del usuario.
 - Brochure original: `C:\Users\Usuario\Downloads\BROCHURE TEAM ENERGY.pdf` (476 MB; leerlo con `pdftotext`, no con Read).
 
 ## Reglas de contenido (no negociables)
@@ -189,6 +189,19 @@ docs/brief.md
 - **Arquitectura:** mismo proyecto de Next.js, Neon PostgreSQL con Drizzle, Better Auth, Vercel Blob (público y privado) y API REST solo donde haga falta.
 - **Publicación:** la versión publicada no tiene base de datos. Hasta crear Neon, publique sin `CMS_CONTENT`: el sitio usará los archivos. **Los cambios hechos en el panel local no pasan solos a los archivos.**
 - **Reglas fijas:** nunca usar datos reales fuera de producción ni en el repositorio público; no activar referidos sin condiciones aprobadas; no tocar el DNS de teamenergysuramerica.com sin autorización expresa.
+
+## Producción (creada el 2 de diciembre de 2026)
+
+Por decisión del usuario, en la cuenta personal de Vercel (Hobby, `david-04c9`) mientras llega la cuenta Pro de la empresa (D7).
+
+- **Dominio:** `https://teamenergysuramerica.com`. El DNS sigue en Hostinger (`dns-parking.com`): `A @` → 216.198.79.1 y 64.29.17.1, `CNAME www` → Vercel. `www` y `team-energy-suramerica.vercel.app` redirigen al dominio (308). El WordPress de Hostinger se borró. **No toque** el MX, el SPF, `MS=…` ni `autodiscover`: son del correo Microsoft 365 de la empresa.
+- **Base:** Neon `team-energy-produccion` (gratis, Washington; variables `NEON_PROD_*`, solo Production). `DATABASE_URL` es el usuario `team_energy_app` con *pooler*.
+- **Almacenes:** Blob `team-energy-privado` y `team-energy-publico`, solo Production (`PRIVATE_BLOB_READ_WRITE_TOKEN` y `PUBLIC_BLOB_READ_WRITE_TOKEN`).
+- **Correos:** Resend, cuenta `teamenergysuramerica`, dominio `teamenergysuramerica.com` verificado (São Paulo; registros `send`, `rsend`, `resend._domainkey` y `_dmarc` en Hostinger; **sin** el MX de recepción, que dañaría Microsoft 365). Remitente `no-reply@teamenergysuramerica.com`; respuestas (`AUTH_REPLY_TO_EMAIL`) y formularios (`CONTACT_TO_EMAIL`) a `teamenergysuramerica@gmail.com`. La clave `RESEND_API_KEY` la puso el usuario.
+- **Contenido:** `CMS_CONTENT=1` desde el 2 de diciembre (importado y comparado: 31 páginas, 0 diferencias). **Los cambios del panel de producción no vuelven a `content/`.**
+- **Primer administrador:** `teamenergysuramerica@gmail.com` (administrador, editor, publicador y gestor), con verificación en dos pasos.
+- **Claves locales:** `.local/produccion.env` (Git lo ignora): `DATABASE_MIGRATION_URL`, `BACKUP_KEY` y las demás. Copias: `.local/copias`.
+- **Falta:** segundo administrador, política de datos (D9) antes de clientes reales, copias diarias fuera del computador (D16), Google Search Console y redirecciones de las direcciones del WordPress anterior.
 
 ## Academia Team Energy (versión 3, en curso)
 
