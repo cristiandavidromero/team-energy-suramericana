@@ -14,7 +14,13 @@ import { authorize, type Actor } from "./access";
 import { recordAudit } from "./audit";
 import { getDb } from "./db";
 import { ServiceError } from "./errors";
-import { requireMediaStorage, storeMedia } from "./media-storage";
+import {
+  isMediaQuarantinePath,
+  requireMediaStorage,
+  storeMedia,
+  takeQuarantinedMedia,
+  usesDirectMediaUpload,
+} from "./media-storage";
 
 export type MediaAsset = typeof mediaAsset.$inferSelect;
 
@@ -146,6 +152,38 @@ export async function uploadVideo(
     height: poster.height,
     blurDataUrl: poster.blurDataUrl,
   });
+}
+
+/** Si el navegador debe subir los videos directo al almacén. */
+export async function mediaUploadMode(actor: Actor) {
+  await authorizeUpload(actor);
+  return { direct: usesDirectMediaUpload() };
+}
+
+/**
+ * Permiso para que el navegador suba un video a la cuarentena del almacén
+ * público. Devuelve los tipos permitidos.
+ */
+export async function authorizeDirectMediaUpload(actor: Actor, pathname: string) {
+  await authorizeUpload(actor);
+  if (!usesDirectMediaUpload()) throw new ServiceError("no_disponible", "La subida directa no está disponible.");
+  if (!isMediaQuarantinePath(pathname)) throw invalid("Ruta de subida no válida.");
+  return ["video/mp4"];
+}
+
+/** Termina la subida directa de un video: lo saca de la cuarentena y lo revisa como cualquier otro. */
+export async function uploadVideoFromQuarantine(
+  actor: Actor,
+  pathname: string,
+  posterInput: Uint8Array,
+  details: MediaDetails,
+) {
+  // El permiso y los datos se revisan antes de tocar la cuarentena.
+  await authorizeUpload(actor);
+  detailsSchema.parse(details);
+  if (!usesDirectMediaUpload()) throw new ServiceError("no_disponible", "La subida directa no está disponible.");
+  const video = await takeQuarantinedMedia(pathname, MAX_VIDEO_BYTES);
+  return uploadVideo(actor, video, posterInput, details);
 }
 
 /** Biblioteca completa, con los contenidos que usan cada archivo en alguna revisión. */

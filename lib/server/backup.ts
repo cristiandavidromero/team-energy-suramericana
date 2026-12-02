@@ -4,8 +4,8 @@ import { gunzipSync, gzipSync } from "node:zlib";
 import pg from "pg";
 
 // Copia externa de la base: todas las tablas en JSON, comprimidas y cifradas
-// con AES-256-GCM. Complementa el historial de Neon; no incluye los archivos de
-// Vercel Blob, que necesitan su propia copia. Sin la clave, la copia no sirve:
+// con AES-256-GCM. Complementa el historial de Neon; los archivos de Vercel Blob
+// tienen su propia copia (files-backup.ts). Sin la clave, la copia no sirve:
 // guárdela aparte (por ejemplo, en el gestor de contraseñas de la empresa).
 
 const MAGIC = Buffer.from("TECOPIA1");
@@ -26,7 +26,7 @@ export function backupKey(value = process.env.BACKUP_KEY) {
   return key;
 }
 
-async function withClient<T>(connectionString: string, run: (client: pg.Client) => Promise<T>) {
+export async function withClient<T>(connectionString: string, run: (client: pg.Client) => Promise<T>) {
   const client = new pg.Client({ connectionString });
   await client.connect();
   try {
@@ -50,14 +50,14 @@ async function migrationCount(client: pg.Client) {
   return rows[0].count;
 }
 
-function encrypt(data: Buffer, key: Buffer) {
+export function encrypt(data: Buffer, key: Buffer) {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", key, iv);
   const body = Buffer.concat([cipher.update(data), cipher.final()]);
   return Buffer.concat([MAGIC, iv, cipher.getAuthTag(), body]);
 }
 
-function decrypt(file: Buffer, key: Buffer) {
+export function decrypt(file: Buffer, key: Buffer) {
   if (!file.subarray(0, MAGIC.length).equals(MAGIC)) throw new Error("No es una copia de Team Energy.");
   const iv = file.subarray(8, 20);
   const tag = file.subarray(20, 36);

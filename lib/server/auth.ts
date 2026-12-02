@@ -18,6 +18,7 @@ import {
 import { MAX_PASSWORD, MIN_PASSWORD } from "@/lib/password-policy";
 
 import { accountUrl, sendAccountEmail } from "./account-email";
+import { noteLoginFailure } from "./alerts";
 import { recordAudit } from "./audit";
 import { getDb } from "./db";
 import { consumeLimit, resetLimit } from "./limits";
@@ -214,6 +215,7 @@ function createAuth() {
           // Límite por cuenta, aunque los intentos lleguen desde muchas direcciones.
           const email = typeof ctx.body?.email === "string" ? ctx.body.email : "";
           if (!(await consumeLimit(loginKey(email), LOGIN_LIMIT, LOGIN_WINDOW))) {
+            await noteLoginFailure();
             throw new APIError("TOO_MANY_REQUESTS", { code: "ACCOUNT_LIMITED" });
           }
         }
@@ -246,6 +248,10 @@ function createAuth() {
         }
       }),
       after: createAuthMiddleware(async (ctx) => {
+        // Contraseña o código equivocados: cuentan para la alerta de ingresos fallidos.
+        if ((ctx.path === "/sign-in/email" || SECOND_FACTOR_PATHS.has(ctx.path)) && ctx.context.returned instanceof APIError) {
+          await noteLoginFailure();
+        }
         const newSession = ctx.context.newSession;
         if (SECOND_FACTOR_PATHS.has(ctx.path) && newSession) {
           await resetLimit(loginKey(newSession.user.email));

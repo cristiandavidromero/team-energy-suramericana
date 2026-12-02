@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 
 import { connection } from "next/server";
 
+import { raiseAlert } from "@/lib/server/alerts";
 import { isPlatformConfigured } from "@/lib/server/db";
 import { cleanupExpired } from "@/lib/server/maintenance";
 
@@ -31,6 +32,7 @@ export async function GET(request: Request) {
     return Response.json({ data: await cleanupExpired() }, { headers: noStore });
   } catch (error) {
     console.error("[limpieza] Falló la limpieza:", error instanceof Error ? error.message : "error");
+    await raiseAlert("limpieza_fallida");
     return Response.json({ error: { code: "error_interno" } }, { status: 500, headers: noStore });
   }
 }

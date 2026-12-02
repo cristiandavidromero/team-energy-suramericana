@@ -36,6 +36,10 @@ import { ServiceError } from "./errors";
 
 export const notFound = () => new ServiceError("no_encontrado", "No encontramos lo que busca.");
 
+/** Proyecto ajeno o inexistente: para la persona es lo mismo, pero cuenta para las alertas. */
+const deniedProject = (actor: Actor) =>
+  new ServiceError("no_encontrado", "No encontramos lo que busca.", { deniedUserId: actor.userId });
+
 export function requireId(value: string) {
   const id = z.uuid().safeParse(value);
   if (!id.success) throw notFound();
@@ -51,7 +55,8 @@ export async function authorizeManager(
   projectId: string,
   { lock = false } = {},
 ): Promise<Project> {
-  const id = requireId(projectId);
+  const id = z.uuid().safeParse(projectId).data;
+  if (!id) throw deniedProject(actor);
   if (lock) {
     // Primero el turno y después el permiso, para comprobarlo con los datos más recientes.
     await tx.select({ id: clientProject.id }).from(clientProject).where(eq(clientProject.id, id)).for("update");
@@ -65,7 +70,7 @@ export async function authorizeManager(
       and(eq(projectAssignment.projectId, clientProject.id), eq(projectAssignment.userId, actor.userId)),
     )
     .where(eq(clientProject.id, id));
-  if (!row) throw notFound();
+  if (!row) throw deniedProject(actor);
   return row.project;
 }
 
@@ -74,7 +79,8 @@ const visibleToClient = (userId: string) =>
   and(eq(organizationMember.userId, userId), isNull(organization.suspendedAt), isNotNull(clientProject.visibleAt));
 
 export async function authorizeClient(tx: Executor, actor: Actor, projectId: string): Promise<Project> {
-  const id = requireId(projectId);
+  const id = z.uuid().safeParse(projectId).data;
+  if (!id) throw deniedProject(actor);
   await authorizePortal(tx, actor);
   const [row] = await tx
     .select({ project: clientProject })
@@ -82,7 +88,7 @@ export async function authorizeClient(tx: Executor, actor: Actor, projectId: str
     .innerJoin(organization, eq(organization.id, clientProject.organizationId))
     .innerJoin(organizationMember, eq(organizationMember.organizationId, organization.id))
     .where(and(eq(clientProject.id, id), visibleToClient(actor.userId)));
-  if (!row) throw notFound();
+  if (!row) throw deniedProject(actor);
   return row.project;
 }
 

@@ -53,6 +53,28 @@ async function capturePoster(file: File): Promise<Blob> {
   }
 }
 
+/** Con Vercel Blob, el video va directo al almacén y aquí solo se envía su ruta. */
+async function uploadsDirect() {
+  const response = await fetch("/api/v1/media/upload", { cache: "no-store" });
+  const body = await response.json().catch(() => null);
+  if (!response.ok) throw new UploadError(body?.error?.message ?? "No pudimos subir el archivo. Intente de nuevo.");
+  return body?.data?.direct === true;
+}
+
+async function uploadVideoDirect(file: File) {
+  const { upload } = await import("@vercel/blob/client");
+  const uploaded = await upload("cuarentena/medios/video.mp4", file, {
+    access: "public",
+    handleUploadUrl: "/api/v1/media/upload",
+    contentType: "video/mp4",
+  }).catch((error: unknown) => {
+    // Solo el motivo que da el almacén, para soporte.
+    console.warn("[subida directa]", error instanceof Error ? error.message : error);
+    throw new UploadError("No pudimos subir el video. Revise su internet e intente de nuevo.");
+  });
+  return uploaded.pathname;
+}
+
 type UploadInput = {
   kind: LibraryItem["kind"];
   file: File;
@@ -86,13 +108,17 @@ export async function uploadMedia({ kind, file, name, alt, logo }: UploadInput) 
     } catch {
       throw new UploadError("No pudimos abrir el video. Use un MP4 en formato H.264 o súbalo a YouTube.");
     }
-    form.set("video", file, "video.mp4");
   }
 
   let response: Response;
   try {
+    if (kind === "video") {
+      if (await uploadsDirect()) form.set("video_ruta", await uploadVideoDirect(file));
+      else form.set("video", file, "video.mp4");
+    }
     response = await fetch("/api/v1/media", { method: "POST", body: form });
-  } catch {
+  } catch (error) {
+    if (error instanceof UploadError) throw error;
     throw new UploadError("No hay conexión. Revise su internet e intente de nuevo.");
   }
   const body = await response.json().catch(() => null);

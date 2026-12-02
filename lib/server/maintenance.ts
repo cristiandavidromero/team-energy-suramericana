@@ -6,6 +6,7 @@ import { authRateLimit, authSession, authVerification, projectFile, rateCounter 
 
 import { recordAudit } from "./audit";
 import { getDb } from "./db";
+import { removeStaleMediaQuarantine } from "./media-storage";
 import { removePrivateFile, removeStaleQuarantine } from "./private-storage";
 
 // Limpieza diaria de datos vencidos. No toca la auditoría, los historiales ni
@@ -20,6 +21,7 @@ export type CleanupResult = {
   counters: number;
   stuckFiles: number;
   quarantine: number;
+  mediaQuarantine: number;
 };
 
 /** Se puede ejecutar varias veces: lo que ya se borró no cuenta otra vez. */
@@ -51,6 +53,7 @@ export async function cleanupExpired(now = new Date()): Promise<CleanupResult> {
 
   // Subidas directas que nunca se terminaron.
   const quarantine = await removeStaleQuarantine(new Date(now.getTime() - DAY));
+  const mediaQuarantine = await removeStaleMediaQuarantine(new Date(now.getTime() - DAY));
 
   const result = {
     sessions: sessions.length,
@@ -58,6 +61,7 @@ export async function cleanupExpired(now = new Date()): Promise<CleanupResult> {
     counters: counters.length + authCounters.length,
     stuckFiles: stuck.length,
     quarantine,
+    mediaQuarantine,
   };
   await recordAudit(db, {
     actorId: null,

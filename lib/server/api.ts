@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { z } from "zod";
 
 import type { Actor } from "./access";
+import { alertUnexpected, noteDenied, routeName } from "./alerts";
 import { ServiceError, type ServiceErrorCode } from "./errors";
 import { requireActor } from "./session";
 
@@ -49,6 +50,7 @@ export async function handleApiResponse(request: Request, run: (actor: Actor) =>
     return await run(await requireActor(request.headers));
   } catch (error) {
     if (error instanceof ServiceError) {
+      await noteDenied(error);
       return Response.json(
         { error: { code: error.code, message: error.message } },
         { status: statusByCode[error.code], headers: privateHeaders },
@@ -62,6 +64,7 @@ export async function handleApiResponse(request: Request, run: (actor: Actor) =>
       );
     }
     console.error("[api] Error inesperado:", error);
+    await alertUnexpected(`api ${request.method} ${routeName(new URL(request.url).pathname)}`, error);
     return Response.json(
       { error: { code: "error_interno", message: "Ocurrió un error. Intente de nuevo." } },
       { status: 500, headers: privateHeaders },

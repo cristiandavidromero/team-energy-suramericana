@@ -25,10 +25,10 @@ function hashKey(key: string) {
 }
 
 /**
- * Suma un intento y dice si sigue dentro del límite. Todo ocurre en una sola
- * instrucción, así que funciona con solicitudes simultáneas y varios servidores.
+ * Suma un intento y devuelve cuántos van en la ventana actual. Todo ocurre en
+ * una sola instrucción, así que funciona con solicitudes simultáneas y varios servidores.
  */
-export async function consumeLimit(key: string, limit: number, windowMs: number) {
+export async function countEvent(key: string, windowMs: number) {
   const db = getDb();
   const nextReset = sql`now() + ${windowMs} * interval '1 millisecond'`;
   const [counter] = await db
@@ -46,7 +46,12 @@ export async function consumeLimit(key: string, limit: number, windowMs: number)
   // Limpieza ocasional de los contadores vencidos.
   if (Math.random() < 0.01) await db.delete(rateCounter).where(lt(rateCounter.resetAt, sql`now()`));
 
-  return counter.count <= limit;
+  return counter.count;
+}
+
+/** Suma un intento y dice si sigue dentro del límite. */
+export async function consumeLimit(key: string, limit: number, windowMs: number) {
+  return (await countEvent(key, windowMs)) <= limit;
 }
 
 export async function resetLimit(key: string) {

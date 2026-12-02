@@ -13,6 +13,8 @@
     "db:limpiar": "tsx --conditions=react-server scripts/db/cleanup.ts",
     "db:copia": "tsx scripts/db/backup.ts",
     "db:restaurar": "tsx scripts/db/restore.ts",
+    "archivos:copia": "tsx --conditions=react-server scripts/db/files-backup.ts",
+    "archivos:restaurar": "tsx --conditions=react-server scripts/db/files-restore.ts",
     "db:local": "tsx scripts/db/local.ts",
     "test": "vitest run",
     "admin:invitar": "tsx --conditions=react-server scripts/admin-invite.ts",

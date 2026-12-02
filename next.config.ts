@@ -1,8 +1,22 @@
 import type { NextConfig } from "next";
 
+/**
+ * Dirección del almacén público de Vercel Blob (fotos del CMS), sacada de su
+ * clave: vercel_blob_rw_<almacén>_<secreto>. Así el optimizador de imágenes no
+ * sirve fotos de otros almacenes.
+ */
+function publicBlobImages() {
+  const store = process.env.PUBLIC_BLOB_READ_WRITE_TOKEN?.split("_")[3]?.toLowerCase();
+  if (!store || !/^[a-z0-9]+$/.test(store)) return [];
+  return [
+    { protocol: "https" as const, hostname: `${store}.public.blob.vercel-storage.com`, pathname: "/medios/**", search: "" },
+  ];
+}
+
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  images: { remotePatterns: publicBlobImages() },
   partialPrefetching: true,
   // Los capítulos y los productos se leen del disco: que viajen con el servidor.
   outputFileTracingIncludes: {

@@ -94,7 +94,7 @@ export async function authorize(
   const access = await loadAccess(executor, actor);
   if (!access) throw new ServiceError("sin_sesion", "Su sesión terminó. Ingrese de nuevo.");
   if (!access.strong || !access.permissions.has(permission)) {
-    throw new ServiceError("sin_permiso", "No tiene permiso para hacer esto.");
+    throw new ServiceError("sin_permiso", "No tiene permiso para hacer esto.", { deniedUserId: actor.userId });
   }
   if (options.confirmed && !access.confirmed) {
     throw new ServiceError("confirmar_identidad", "Confirme su identidad para continuar.");
@@ -109,7 +109,7 @@ export async function authorize(
 export async function authorizePortal(executor: Executor, actor: Actor): Promise<Access> {
   const access = await loadAccess(executor, actor);
   if (!access) throw new ServiceError("sin_sesion", "Su sesión terminó. Ingrese de nuevo.");
-  if (!access.portal) throw new ServiceError("sin_permiso", "No tiene permiso para hacer esto.");
+  if (!access.portal) throw new ServiceError("sin_permiso", "No tiene permiso para hacer esto.", { deniedUserId: actor.userId });
   return access;
 }
 
@@ -117,7 +117,7 @@ export async function authorizePortal(executor: Executor, actor: Actor): Promise
 export async function authorizeReferrer(executor: Executor, actor: Actor): Promise<Access> {
   const access = await loadAccess(executor, actor);
   if (!access) throw new ServiceError("sin_sesion", "Su sesión terminó. Ingrese de nuevo.");
-  if (!access.referrals) throw new ServiceError("sin_permiso", "No tiene permiso para hacer esto.");
+  if (!access.referrals) throw new ServiceError("sin_permiso", "No tiene permiso para hacer esto.", { deniedUserId: actor.userId });
   return access;
 }
 
@@ -126,7 +126,7 @@ export async function authorizeAccount(executor: Executor, actor: Actor): Promis
   const access = await loadAccess(executor, actor);
   if (!access) throw new ServiceError("sin_sesion", "Su sesión terminó. Ingrese de nuevo.");
   if (!access.portal && !access.referrals && !(access.strong && access.permissions.has("panel.entrar"))) {
-    throw new ServiceError("sin_permiso", "No tiene permiso para hacer esto.");
+    throw new ServiceError("sin_permiso", "No tiene permiso para hacer esto.", { deniedUserId: actor.userId });
   }
   return access;
 }

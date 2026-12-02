@@ -1,10 +1,11 @@
 import "server-only";
 
-import { mkdir, open, rm } from "node:fs/promises";
+import { mkdir, open, rm, stat } from "node:fs/promises";
 import path from "node:path";
 
-import { del, get, list, put } from "@vercel/blob";
+import { del, get, put } from "@vercel/blob";
 
+import { removeStaleFrom, takeFromQuarantine } from "./blob-quarantine";
 import { ServiceError } from "./errors";
 import { streamFile } from "./file-stream";
 
@@ -91,6 +92,41 @@ export async function removePrivateFile(storage: StorageKind, key: string) {
   await rm(/* turbopackIgnore: true */ localPath(key), { force: true });
 }
 
+/** Si el archivo sigue en el almacén. Lo usa la copia de los archivos. */
+export async function privateFileExists(storage: StorageKind, key: string) {
+  if (storage === "blob") {
+    const token = blobToken();
+    if (!token) throw unavailable();
+    if (!BLOB_KEY.test(key)) throw new Error("Identificador de archivo no válido");
+    const result = await get(key, { access: "private", token, useCache: false });
+    if (!result) return false;
+    await result.stream?.cancel();
+    return result.statusCode === 200;
+  }
+  return stat(/* turbopackIgnore: true */ localPath(key)).then(
+    () => true,
+    () => false,
+  );
+}
+
+/** Vuelve a poner un archivo perdido en su lugar, desde la copia. Nunca reemplaza uno que exista. */
+export async function restorePrivateFile(storage: StorageKind, key: string, bytes: Uint8Array, contentType: string) {
+  if (storage === "blob") {
+    const token = blobToken();
+    if (!token) throw unavailable();
+    if (!BLOB_KEY.test(key)) throw new Error("Identificador de archivo no válido");
+    await put(key, Buffer.from(bytes), { access: "private", token, contentType, addRandomSuffix: false, allowOverwrite: false });
+    return;
+  }
+  await mkdir(/* turbopackIgnore: true */ localFolder(), { recursive: true });
+  const file = await open(/* turbopackIgnore: true */ localPath(key), "wx");
+  try {
+    await file.writeFile(bytes);
+  } finally {
+    await file.close();
+  }
+}
+
 /** Contenido del archivo, por partes. Quien lo pide debe leerlo o cancelarlo. */
 export async function openPrivateStream(storage: StorageKind, key: string): Promise<ReadableStream<Uint8Array>> {
   if (storage === "blob") {
@@ -118,44 +154,8 @@ export const quarantinePrefix = (projectId: string, recordId: string) => `cuaren
 export async function takeQuarantined(pathname: string, maxBytes: number): Promise<Uint8Array> {
   const token = blobToken();
   if (!token) throw unavailable();
-  try {
-    const result = await get(pathname, { access: "private", token, useCache: false });
-    if (!result || result.statusCode !== 200) throw new ServiceError("datos_invalidos", "No encontramos el archivo subido. Súbalo de nuevo.");
-    if (result.blob.size > maxBytes) {
-      await result.stream.cancel();
-      throw new ServiceError("datos_invalidos", "El archivo debe pesar máximo 20 MB.");
-    }
-    const reader = result.stream.getReader();
-    const chunks: Uint8Array[] = [];
-    let total = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > maxBytes) {
-        await reader.cancel();
-        throw new ServiceError("datos_invalidos", "El archivo debe pesar máximo 20 MB.");
-      }
-      chunks.push(value);
-    }
-    return new Uint8Array(Buffer.concat(chunks));
-  } finally {
-    await del(pathname, { token }).catch(() => {});
-  }
+  return takeFromQuarantine(pathname, { token, access: "private", maxBytes, tooBig: "El archivo debe pesar máximo 20 MB." });
 }
 
 /** Borra lo que quedó en cuarentena sin terminar de subirse. Devuelve cuántos borró. */
-export async function removeStaleQuarantine(olderThan: Date) {
-  const token = blobToken();
-  if (!token) return 0;
-  let removed = 0;
-  let cursor: string | undefined;
-  do {
-    const page = await list({ prefix: "cuarentena/", token, cursor, limit: 1000 });
-    const stale = page.blobs.filter((blob) => blob.uploadedAt < olderThan).map((blob) => blob.pathname);
-    if (stale.length) await del(stale, { token });
-    removed += stale.length;
-    cursor = page.hasMore ? page.cursor : undefined;
-  } while (cursor);
-  return removed;
-}
+export const removeStaleQuarantine = (olderThan: Date) => removeStaleFrom(blobToken(), "cuarentena/", olderThan);

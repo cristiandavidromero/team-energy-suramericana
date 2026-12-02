@@ -94,7 +94,7 @@ Si faltan `DATABASE_URL`, `BETTER_AUTH_SECRET` o `BETTER_AUTH_URL`, el panel no 
 - **Vista previa:** `/vista-previa/[type]/[id]/[revision]` usa las mismas vistas del sitio (`components/cms/content-preview.tsx`). Exige sesión y permiso, no se guarda en caché y está bloqueada para buscadores. **Las vistas deben aceptar borradores incompletos**, por ejemplo, sin fotos o fechas.
 - **Editor:** `components/cms/`. `entry-workspace.tsx` tiene las protecciones contra la pérdida de texto, para los proyectos y los demás contenidos. Las Server Actions se llaman con `runAction`, para que una falla de conexión no cierre la página ni borre lo escrito.
 - **Correo de los formularios:** depende de `CONTACT_TO_EMAIL` y, si falta, de `site.formsEmail`. El correo público del CMS no lo cambia.
-- **Archivos:** `lib/server/media.ts`. Los logos se preparan en el navegador con `logoToPng`, que exige fondo transparente. Las fotos se vuelven a crear en WebP, sin datos ocultos. `lib/cms/mp4.ts` revisa los videos. Se guardan en `.local/media` con su huella como nombre y **son públicos en `/medios/`**. La carga está desactivada en producción hasta crear Vercel Blob; crearlo necesita su autorización.
+- **Archivos:** `lib/server/media.ts`. Los logos se preparan en el navegador con `logoToPng`, que exige fondo transparente. Las fotos se vuelven a crear en WebP, sin datos ocultos. `lib/cms/mp4.ts` revisa los videos. Se guardan con su huella como nombre: con `PUBLIC_BLOB_READ_WRITE_TOKEN`, en Vercel Blob público (`medios/<huella>.webp|mp4`, caché de un año); sin ella, solo en desarrollo, en `.local/media`, públicos en `/medios/`. Con Blob, los videos se suben directo a `cuarentena/medios/` (`/api/v1/media/upload`) y `/api/v1/media` los saca de allí con `video_ruta`, los revisa y los guarda. `next.config.ts` solo deja optimizar fotos de ese almacén (la dirección sale de la clave). Nunca se lee `BLOB_READ_WRITE_TOKEN`, para no confundir los dos almacenes.
 
 ### Caché de las rutas con `[slug]`
 
@@ -180,8 +180,10 @@ Pasos, variables y vuelta atrás: `docs/salida-produccion.md`.
 
 - **Archivos privados** (`lib/server/private-storage.ts`): con `PRIVATE_BLOB_READ_WRITE_TOKEN` van a Vercel Blob privado (`privado/<uuid>`); sin ella, solo en desarrollo, a `.local/privado`. Cada archivo guarda dónde está (`project_file.storage`).
 - **Subida directa:** `/upload` entrega un permiso de 10 minutos para `cuarentena/<proyecto>/<registro>/`; `/files` con JSON saca el archivo de la cuarentena (siempre lo borra de allí), lo revisa como cualquier otro y lo guarda.
-- **Limpieza** (`lib/server/maintenance.ts`): sesiones vencidas hace más de un día, verificaciones y contadores vencidos, archivos en cuarentena por más de una hora (se rechazan) y subidas abandonadas.
+- **Limpieza** (`lib/server/maintenance.ts`): sesiones vencidas hace más de un día, verificaciones y contadores vencidos, archivos en cuarentena por más de una hora (se rechazan) y subidas abandonadas de los dos almacenes.
 - **Copias** (`lib/server/backup.ts`): todas las tablas en JSON, comprimidas y cifradas con AES-256-GCM. La restauración exige una base vacía con las mismas migraciones; ordena las tablas por sus referencias, rompe los ciclos con las columnas que pueden quedar vacías (por ejemplo, la revisión publicada de un contenido) y ajusta los contadores automáticos.
+- **Copia de los archivos** (`lib/server/files-backup.ts`, `npm run archivos:copia` y `archivos:restaurar`): los privados `disponible` van cifrados uno por uno; las fotos y videos públicos, tal cual. Se compara la huella de la base antes de copiar y antes de restaurar. Para saber si un archivo público existe se pregunta al almacén (`head`), no a la red de distribución.
+- **Alertas** (`lib/server/alerts.ts`): `raiseAlert` registra en la auditoría, en la consola y avisa a los administradores (máximo un correo por hora por tipo; nunca interrumpe la solicitud). Los controles de permiso marcan sus errores con `deniedUserId` (`authorize*`, `authorizeManager`, `authorizeClient`) y los cuentan `handleApiResponse`, `toActionResult` y `undefinedIfMissing`, **fuera de la transacción**: contarlos dentro esperaría otra conexión del *pool* (máximo 5). Si agrega un control de acceso, márquelo igual.
 
 ## Reglas de seguridad
 
@@ -212,10 +214,9 @@ Los límites propios guardan un código (HMAC) en lugar de la IP o el correo. **
 - Probar Neon, incluidos el usuario limitado, el pooler y las migraciones.
 - Usar un plan comercial de Vercel, un dominio verificado para los correos y claves propias de producción.
 - Definir cómo eliminar datos personales del historial, que no se puede borrar, cuando una persona lo pida.
-- Crear Vercel Blob público y pasar allí los archivos subidos al CMS. También hay que definir cómo retirar un archivo privado que se suba por error: archivarlo no lo quita de su enlace.
+- Definir cómo retirar del almacén público un archivo que se suba por error: archivarlo no lo quita de su enlace.
 - Probar `CMS_CONTENT=1` en Vercel, sobre todo al ocultar y mostrar un proyecto: su caché puede funcionar distinto a la de este computador.
 - Probar los correos reales de invitación y cambio de contraseña.
 - Definir la política de datos, los tiempos de conservación y las copias externas. También hay que ensayar una restauración.
-- Agregar alertas de accesos sospechosos y errores. Los intentos fallidos se limitan, pero todavía no generan alertas.
 - Hacer la revisión de seguridad independiente del plan.
-- Portal: crear el almacén privado de Vercel Blob y subir los archivos directamente a él (Vercel rechaza solicitudes de más de 4,5 MB), elegir el antivirus (D11) y definir cuánto se conservan los archivos y el registro de descargas.
+- Portal: elegir el antivirus (D11) y definir cuánto se conservan los archivos y el registro de descargas.
