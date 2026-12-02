@@ -139,7 +139,9 @@ Suma del portafolio: ≈ 10,6 MW. Culminados: ≈ 4,6 MW (estados actualizados p
 
 Falta por proyecto: ubicación (municipio), año, fotos, sector (público / hotelero / industrial / agro).
 
-### Contacto [CONFIRMAR: el brochure y el sitio viejo no coinciden]
+### Contacto [CONFIRMAR el teléfono: el brochure y el sitio viejo no coinciden]
+
+**Correo confirmado (2 de diciembre de 2026): teamenergysuramerica@gmail.com.**
 
 | Dato | Brochure | Sitio anterior |
 |---|---|---|
