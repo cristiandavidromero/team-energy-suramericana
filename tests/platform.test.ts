@@ -141,7 +141,7 @@ describe("base de datos", () => {
       content_revision: "INSERT,SELECT",
       content_revision_media: "INSERT,SELECT",
       invitation: "INSERT,SELECT,UPDATE",
-      media_asset: "INSERT,SELECT,UPDATE",
+      media_asset: "DELETE,INSERT,SELECT,UPDATE",
       // En el portal, los cambios se permiten por columna (siguiente prueba).
       client_project: "INSERT,SELECT",
       monitoring_import: "INSERT,SELECT",

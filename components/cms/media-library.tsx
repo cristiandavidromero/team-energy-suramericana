@@ -4,7 +4,7 @@ import { useId, useState, useTransition } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 
-import { archiveMediaAction, updateMediaAction } from "@/app/admin/content-actions";
+import { archiveMediaAction, deleteMediaAction, updateMediaAction } from "@/app/admin/content-actions";
 import { FormError, formText, SubmitButton, TextField } from "@/components/access/form-parts";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -161,6 +161,34 @@ function ItemControls({ item }: { item: LibraryItem }) {
           action={() => archiveMediaAction(item.id, !item.archived)}
         />
       </div>
+      <DeleteControl item={item} />
     </details>
+  );
+}
+
+/** Solo los archivos subidos al panel que ningún contenido usa se pueden eliminar. */
+function DeleteControl({ item }: { item: LibraryItem }) {
+  if (!item.uploaded) {
+    return (
+      <p className="mt-3 text-sm text-muted-foreground">Es parte del sitio: se puede archivar, pero no eliminar.</p>
+    );
+  }
+  if (item.uses > 0) {
+    return (
+      <p className="mt-3 text-sm text-muted-foreground">
+        No se puede eliminar: {item.uses === 1 ? "un contenido lo usa" : `${item.uses} contenidos lo usan`} en alguna
+        de sus versiones. Puede archivarlo.
+      </p>
+    );
+  }
+  return (
+    <div className="mt-3">
+      <ConfirmButton
+        label="Eliminar"
+        subject={item.name}
+        warning="Se borra para siempre de la biblioteca y del almacenamiento. No se puede deshacer."
+        action={() => deleteMediaAction(item.id)}
+      />
+    </div>
   );
 }

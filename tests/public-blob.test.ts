@@ -7,6 +7,7 @@ import { closeDb } from "@/lib/server/db";
 import { cleanupExpired } from "@/lib/server/maintenance";
 import {
   authorizeDirectMediaUpload,
+  deleteMedia,
   mediaUploadMode,
   uploadImage,
   uploadVideoFromQuarantine,
@@ -152,6 +153,17 @@ describe("almacén público de Vercel Blob", () => {
     const result = await cleanupExpired();
     expect(result.mediaQuarantine).toBe(1);
     expect(store.has("cuarentena/medios/video-nuevo.mp4")).toBe(true);
+  });
+
+  it("al eliminar un archivo sin usar, también se borra del almacén (con su portada)", async () => {
+    const photo = await uploadImage(editor, await picture(), details);
+    quarantine("video-borrar.mp4", video);
+    const clip = await uploadVideoFromQuarantine(editor, "cuarentena/medios/video-borrar.mp4", await picture(), details);
+    // Si el video ya estaba (otra prueba lo subió), conserva su portada: la nueva no queda guardada.
+    expect([...store.keys()].filter((key) => key.startsWith("medios/"))).toHaveLength(clip.duplicate ? 2 : 3);
+    await deleteMedia(editor, photo.asset.id);
+    await deleteMedia(editor, clip.asset.id);
+    expect([...store.keys()]).toEqual([]);
   });
 
   it("el optimizador de imágenes solo acepta fotos de este almacén", async () => {

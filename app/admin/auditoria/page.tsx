@@ -88,6 +88,7 @@ const actionLabels: Partial<Record<string, string>> = {
   "monitoreo.fuente_ocultada": "Ocultó la generación al cliente",
   "monitoreo.lecturas_cargadas": "Cargó lecturas de generación",
   "sistema.limpieza": "Limpieza diaria de datos vencidos",
+  "archivo.eliminado": "Eliminó un archivo de la biblioteca",
   "alerta.error_inesperado": "Alerta: error inesperado en el sitio",
   "alerta.ingresos_fallidos": "Alerta: muchos ingresos fallidos en pocos minutos",
   "alerta.accesos_denegados": "Alerta: una cuenta intentó muchas veces abrir datos sin acceso",

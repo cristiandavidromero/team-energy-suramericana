@@ -21,6 +21,7 @@ import {
   submitForReview,
 } from "@/lib/server/content";
 import { closeDb, getDb } from "@/lib/server/db";
+import { deleteMedia } from "@/lib/server/media";
 
 import { clearLimits, signedIn } from "./helpers";
 
@@ -350,5 +351,39 @@ describe("permisos y orden", () => {
       .from(contentRevision)
       .where(and(eq(contentRevision.entryId, id)));
     expect(revisions).toHaveLength(1);
+  });
+});
+
+describe("eliminar archivos de la biblioteca", () => {
+  const exists = async (id: string) => (await getDb().select().from(mediaAsset).where(eq(mediaAsset.id, id))).length > 0;
+
+  it("borra un archivo subido que nada usa y lo deja en la auditoría", async () => {
+    const id = await asset();
+    await expect(deleteMedia(editor, id)).resolves.toEqual({ name: "ficticio" });
+    expect(await exists(id)).toBe(false);
+    const [event] = await getDb().select().from(auditEvent).where(and(eq(auditEvent.entityId, id), eq(auditEvent.action, "archivo.eliminado")));
+    expect(event).toMatchObject({ actorId: editor.userId, details: { nombre: "ficticio", tipo: "imagen" } });
+  });
+
+  it("no borra uno que usa alguna versión de un contenido, aunque ya no esté en la última", async () => {
+    const photo = await asset();
+    const { id, revisionId } = await createEntry(editor, "proyecto", project({ gallery: [{ assetId: photo, alt: "Foto" }] }));
+    await saveDraft(editor, "proyecto", id, revisionId, project({ gallery: [] }));
+    await expect(deleteMedia(editor, photo)).rejects.toEqual(code("conflicto"));
+    expect(await exists(photo)).toBe(true);
+  });
+
+  it("no borra los archivos que son parte del sitio", async () => {
+    const id = await asset();
+    await getDb().update(mediaAsset).set({ storage: "repositorio" }).where(eq(mediaAsset.id, id));
+    await expect(deleteMedia(editor, id)).rejects.toEqual(code("conflicto"));
+    expect(await exists(id)).toBe(true);
+  });
+
+  it("solo el Editor puede eliminar", async () => {
+    const id = await asset();
+    await expect(deleteMedia(publisher, id)).rejects.toEqual(code("sin_permiso"));
+    await expect(deleteMedia(editor, "no-es-un-id")).rejects.toEqual(code("no_encontrado"));
+    expect(await exists(id)).toBe(true);
   });
 });

@@ -2,7 +2,7 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
-import { desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, ne, or, sql } from "drizzle-orm";
 import sharp from "sharp";
 import { z } from "zod";
 
@@ -16,6 +16,7 @@ import { getDb } from "./db";
 import { ServiceError } from "./errors";
 import {
   isMediaQuarantinePath,
+  removeStoredMedia,
   requireMediaStorage,
   storeMedia,
   takeQuarantinedMedia,
@@ -141,7 +142,7 @@ export async function uploadVideo(
   const sha256 = hash(video);
   const storedPoster = await storeMedia(hash(poster.bytes), "webp", poster.bytes);
   const stored = await storeMedia(sha256, "mp4", video);
-  return registerAsset(actor, {
+  const result = await registerAsset(actor, {
     ...data,
     ...stored,
     kind: "video",
@@ -152,6 +153,21 @@ export async function uploadVideo(
     height: poster.height,
     blurDataUrl: poster.blurDataUrl,
   });
+  // El video ya estaba: conserva su portada, y la nueva no la usa nadie.
+  if (result.duplicate && result.asset.posterUrl !== storedPoster.url && !(await isReferenced(storedPoster.url))) {
+    await removeStoredMedia(storedPoster.url).catch(() => {});
+  }
+  return result;
+}
+
+/** Si algún archivo de la biblioteca usa esta dirección (como foto, portada o versión pequeña). */
+async function isReferenced(url: string) {
+  const [row] = await getDb()
+    .select({ id: mediaAsset.id })
+    .from(mediaAsset)
+    .where(or(eq(mediaAsset.url, url), eq(mediaAsset.posterUrl, url), eq(mediaAsset.smallUrl, url)))
+    .limit(1);
+  return Boolean(row);
 }
 
 /** Si el navegador debe subir los videos directo al almacén. */
@@ -207,6 +223,62 @@ export async function listMedia(actor: Actor) {
       .orderBy(desc(mediaAsset.createdAt), desc(mediaAsset.id));
     return rows.map((row) => ({ ...row.asset, uses: row.uses ?? 0 }));
   });
+}
+
+/**
+ * Elimina para siempre un archivo subido al panel, también de su almacén. Solo
+ * si ningún contenido lo usa en ninguna versión: así el historial nunca queda
+ * con fotos que faltan. Los archivos del repositorio no se borran desde aquí.
+ */
+export async function deleteMedia(actor: Actor, assetId: string) {
+  const id = z.uuid().safeParse(assetId);
+  if (!id.success) throw new ServiceError("no_encontrado", "El archivo no existe.");
+  const removed = await getDb().transaction(async (tx) => {
+    await authorize(tx, actor, "archivos.gestionar");
+    const [asset] = await tx.select().from(mediaAsset).where(eq(mediaAsset.id, id.data)).for("update");
+    if (!asset) throw new ServiceError("no_encontrado", "El archivo no existe.");
+    if (asset.storage === "repositorio") {
+      throw new ServiceError("conflicto", "Este archivo es parte del sitio y no se puede eliminar desde el panel. Archívelo.");
+    }
+    const [use] = await tx
+      .select({ total: sql<number>`count(distinct ${contentRevision.entryId})::int` })
+      .from(contentRevisionMedia)
+      .innerJoin(contentRevision, eq(contentRevision.id, contentRevisionMedia.revisionId))
+      .where(eq(contentRevisionMedia.assetId, asset.id));
+    if (use.total > 0) {
+      throw new ServiceError(
+        "conflicto",
+        use.total === 1
+          ? "No se puede eliminar: un contenido lo usa en alguna de sus versiones. Archívelo."
+          : `No se puede eliminar: ${use.total} contenidos lo usan en alguna de sus versiones. Archívelo.`,
+      );
+    }
+    await tx.delete(mediaAsset).where(eq(mediaAsset.id, asset.id));
+    await recordAudit(tx, {
+      actorId: actor.userId,
+      action: "archivo.eliminado",
+      entityType: "archivo",
+      entityId: asset.id,
+      details: { nombre: asset.name, tipo: asset.kind, bytes: asset.bytes },
+    });
+    // Un mismo archivo puede servir a otro registro (por ejemplo, una portada igual a una foto).
+    const urls = [asset.url, asset.posterUrl, asset.smallUrl].filter((url): url is string => Boolean(url));
+    const shared = await tx
+      .select({ url: mediaAsset.url, posterUrl: mediaAsset.posterUrl, smallUrl: mediaAsset.smallUrl })
+      .from(mediaAsset)
+      .where(and(ne(mediaAsset.id, asset.id), or(inArray(mediaAsset.url, urls), inArray(mediaAsset.posterUrl, urls), inArray(mediaAsset.smallUrl, urls))));
+    const inUse = new Set(shared.flatMap((row) => [row.url, row.posterUrl, row.smallUrl]));
+    return { name: asset.name, files: urls.filter((url) => !inUse.has(url)) };
+  });
+
+  // Después de confirmar el cambio en la base. Si el almacén falla, queda un
+  // archivo sin registro que no se muestra en ningún lado; se avisa en los registros.
+  for (const url of removed.files) {
+    await removeStoredMedia(url).catch((error: unknown) => {
+      console.error("[biblioteca] No se pudo borrar un archivo del almacén:", error instanceof Error ? error.message : "error");
+    });
+  }
+  return { name: removed.name };
 }
 
 /** Archivos indicados, para mostrar una vista previa. */

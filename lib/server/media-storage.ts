@@ -3,7 +3,7 @@ import "server-only";
 import { mkdir, open, rename, rm, stat } from "node:fs/promises";
 import path from "node:path";
 
-import { BlobNotFoundError, get, head, put } from "@vercel/blob";
+import { BlobNotFoundError, del, get, head, put } from "@vercel/blob";
 
 import { removeStaleFrom, takeFromQuarantine } from "./blob-quarantine";
 import { ServiceError } from "./errors";
@@ -126,6 +126,22 @@ export async function publicMediaExists(name: string) {
     if (error instanceof BlobNotFoundError) return false;
     throw error;
   }
+}
+
+/**
+ * Borra el archivo de una dirección de la biblioteca. Solo actúa sobre los que
+ * guardó storeMedia (local o Blob); los del repositorio no se tocan.
+ */
+export async function removeStoredMedia(url: string) {
+  const blob = /^https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\/medios\/([0-9a-f]{64}\.(?:webp|mp4))$/.exec(url);
+  if (blob) {
+    const token = blobToken();
+    if (!token) throw new Error("Falta PUBLIC_BLOB_READ_WRITE_TOKEN");
+    await del(`medios/${blob[1]}`, { token });
+    return;
+  }
+  const local = /^\/medios\/([0-9a-f]{64}\.(?:webp|mp4))$/.exec(url);
+  if (local) await rm(path.join(/* turbopackIgnore: true */ localFolder(), local[1]), { force: true });
 }
 
 /** Abre un archivo local para enviarlo, o `undefined` si no existe. */

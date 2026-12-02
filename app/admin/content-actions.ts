@@ -17,7 +17,7 @@ import {
   submitForReview,
 } from "@/lib/server/content";
 import { ServiceError } from "@/lib/server/errors";
-import { setMediaArchived, updateMedia, type MediaDetails } from "@/lib/server/media";
+import { deleteMedia, setMediaArchived, updateMedia, type MediaDetails } from "@/lib/server/media";
 import { requireActor } from "@/lib/server/session";
 import { contentTag } from "@/lib/server/site-content";
 
@@ -93,4 +93,8 @@ export async function updateMediaAction(id: string, details: MediaDetails) {
 
 export async function archiveMediaAction(id: string, archived: boolean) {
   return change((actor) => setMediaArchived(actor, id, archived));
+}
+
+export async function deleteMediaAction(id: string) {
+  return change((actor) => deleteMedia(actor, id));
 }
