@@ -35,7 +35,7 @@ export function NameForm({ label, help, button, done, create }: NameFormProps) {
   }
 
   return (
-    <form ref={formRef} onSubmit={submit} className="mt-6 flex max-w-md flex-col gap-5">
+    <form ref={formRef} onSubmit={submit} className="flex flex-col gap-5">
       <FormError message={error} />
       <TextField label={label} help={help} name="nombre" autoComplete="off" minLength={2} maxLength={120} />
       <SubmitButton pending={pending}>{button}</SubmitButton>

@@ -46,7 +46,7 @@ export function CreateProject() {
   }
 
   return (
-    <form onSubmit={submit} className="mt-6 flex max-w-md flex-col gap-5">
+    <form onSubmit={submit} className="flex flex-col gap-5">
       <FormError message={error} />
       <TextField label="Nombre del proyecto" name="proyecto" autoComplete="off" minLength={2} maxLength={120} />
       <TextField
@@ -65,8 +65,8 @@ export function CreateProject() {
 export function CreateClientProject({ organizationId }: { organizationId: string }) {
   return (
     <NameForm
-      label="Nombre del proyecto"
-      help="Empieza oculto. Después, asígnele un gestor para que cargue la información."
+      label="Otro proyecto para este cliente"
+      help="El cliente lo ve de una vez, y la cuenta principal queda asignada."
       button="Crear proyecto"
       done="Se creó el proyecto"
       create={(name) => createClientProjectAction(organizationId, name)}
@@ -168,7 +168,7 @@ export function AddMember({ organizationId }: { organizationId: string }) {
   }
 
   return (
-    <form ref={formRef} onSubmit={submit} className="mt-6 flex max-w-3xl flex-col gap-6">
+    <form ref={formRef} onSubmit={submit} className="flex flex-col gap-6">
       <FormError message={error} />
       <div className="grid gap-6 sm:grid-cols-2">
         <TextField label="Nombre" name="nombre" autoComplete="off" minLength={2} maxLength={80} />

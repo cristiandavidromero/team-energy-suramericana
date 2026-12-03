@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { Route } from "next";
 
+import { EmptyState, PageHeader, Status, type Tone } from "@/components/admin/page-parts";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatMoment } from "@/lib/format-moment";
 import { casePriorityLabel, caseStatusStaffLabel } from "@/lib/portal/support";
 import { requirePage } from "@/lib/server/session";
@@ -23,6 +25,14 @@ const owners: [CaseOwner, string][] = [
   ["sin_asignar", "Sin asignar"],
 ];
 
+const statusTone: Partial<Record<string, Tone>> = {
+  abierto: "attention",
+  en_proceso: "info",
+  esperando_cliente: "off",
+  resuelto: "ok",
+  cerrado: "off",
+};
+
 const pick = <T extends string>(options: [T, string][], value: unknown) =>
   options.find(([option]) => option === value)?.[0] ?? options[0][0];
 
@@ -36,14 +46,15 @@ export default async function SupportPage({ searchParams }: PageProps<"/admin/so
     `/admin/soporte?${new URLSearchParams({ ver: next.ver ?? view, de: next.de ?? owner })}` as Route;
 
   const filter = (label: string, options: [string, string][], current: string, key: "ver" | "de") => (
-    <nav aria-label={label}>
-      <ul className="flex flex-wrap gap-x-5">
+    <nav aria-label={label} className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <span className="text-sm text-muted-foreground">{label}</span>
+      <ul className="flex flex-wrap gap-1">
         {options.map(([option, text]) => (
           <li key={option}>
             <Link
               href={href({ [key]: option })}
               aria-current={option === current ? "page" : undefined}
-              className="inline-flex min-h-11 items-center text-muted-foreground hover:text-foreground aria-[current]:font-medium aria-[current]:text-sun-500"
+              className="inline-flex min-h-10 items-center rounded-sm border border-transparent px-3 text-sm text-muted-foreground hover:text-foreground aria-[current]:border-sun-500/40 aria-[current]:bg-sun-500/10 aria-[current]:font-medium aria-[current]:text-sun-300"
             >
               {text}
             </Link>
@@ -55,31 +66,54 @@ export default async function SupportPage({ searchParams }: PageProps<"/admin/so
 
   return (
     <>
-      <h1 className="text-headline">Soporte</h1>
-      <p className="mt-5 max-w-2xl text-lead text-muted-foreground">
-        Casos de los clientes. Las notas internas nunca las ve el cliente, y los correos de aviso no incluyen el texto.
-      </p>
-      <div className="mt-10 flex flex-col gap-1 border-y border-border py-2">
-        {filter("Estado de los casos", views, view, "ver")}
-        {filter("Persona asignada", owners, owner, "de")}
+      <PageHeader
+        title="Soporte"
+        description="Casos de los clientes. Las notas internas nunca las ve el cliente, y los correos de aviso no incluyen el texto."
+      />
+      <div className="mt-8 flex flex-col gap-3 rounded-lg border border-border bg-card px-5 py-4">
+        {filter("Estado", views, view, "ver")}
+        {filter("Asignados", owners, owner, "de")}
       </div>
       {cases.length > 0 ? (
-        <ul className="mt-8 max-w-5xl divide-y divide-border border-y border-border">
-          {cases.map((item) => (
-            <li key={item.id} className="py-4">
-              <Link href={`/admin/soporte/${item.id}`} className="inline-flex min-h-11 items-center font-medium break-words underline underline-offset-4 hover:text-sun-300">
-                N.º {item.number}: {item.title}
-              </Link>
-              <p className="text-sm text-muted-foreground">
-                {item.organization}, {item.project}. {caseStatusStaffLabel[item.status]}. Prioridad{" "}
-                {casePriorityLabel[item.priority].toLowerCase()}. {item.assignee ?? "Sin asignar"}. Actualizado:{" "}
-                {formatMoment(item.updatedAt)}
-              </p>
-            </li>
-          ))}
-        </ul>
+        <Table caption="Casos de soporte">
+          <TableHeader>
+            <TableRow>
+              <TableHead className="text-right">N.º</TableHead>
+              <TableHead>Caso</TableHead>
+              <TableHead>Cliente y proyecto</TableHead>
+              <TableHead>Estado</TableHead>
+              <TableHead>Prioridad</TableHead>
+              <TableHead>Asignado</TableHead>
+              <TableHead>Actualizado</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {cases.map((item) => (
+              <TableRow key={item.id}>
+                <TableCell className="text-right font-mono text-muted-foreground">{item.number}</TableCell>
+                <TableCell className="min-w-56">
+                  <Link href={`/admin/soporte/${item.id}`} className="inline-flex min-h-11 items-center font-medium break-words underline-offset-4 hover:text-sun-300 hover:underline">
+                    {item.title}
+                  </Link>
+                </TableCell>
+                <TableCell className="min-w-48">
+                  <p>{item.organization}</p>
+                  <p className="text-muted-foreground">{item.project}</p>
+                </TableCell>
+                <TableCell>
+                  <Status tone={statusTone[item.status] ?? "info"}>{caseStatusStaffLabel[item.status]}</Status>
+                </TableCell>
+                <TableCell className="whitespace-nowrap">{casePriorityLabel[item.priority]}</TableCell>
+                <TableCell className="whitespace-nowrap">
+                  {item.assignee ?? <span className="text-muted-foreground">Sin asignar</span>}
+                </TableCell>
+                <TableCell className="whitespace-nowrap text-muted-foreground">{formatMoment(item.updatedAt)}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       ) : (
-        <p className="mt-8">No hay casos con estos filtros.</p>
+        <EmptyState>No hay casos con estos filtros.</EmptyState>
       )}
     </>
   );

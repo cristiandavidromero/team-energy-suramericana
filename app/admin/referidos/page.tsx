@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { Route } from "next";
 
+import { EmptyState, PageHeader, Panel, Status } from "@/components/admin/page-parts";
 import { ReviewApplication } from "@/components/referrals/team-controls";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatMoment } from "@/lib/format-moment";
 import { leadStatusLabel } from "@/lib/referrals/rules";
 import { listApplications, listLeads } from "@/lib/server/referrals";
@@ -21,7 +23,7 @@ export default async function ReferralsAdminPage({ searchParams }: PageProps<"/a
     <Link
       href={`/admin/referidos?ver=${value}` as Route}
       aria-current={view === value ? "page" : undefined}
-      className="inline-flex min-h-11 items-center text-muted-foreground hover:text-foreground aria-[current]:font-medium aria-[current]:text-sun-500"
+      className="inline-flex min-h-10 items-center rounded-sm border border-transparent px-3 text-sm text-muted-foreground hover:text-foreground aria-[current]:border-sun-500/40 aria-[current]:bg-sun-500/10 aria-[current]:font-medium aria-[current]:text-sun-300"
     >
       {label}
     </Link>
@@ -29,66 +31,91 @@ export default async function ReferralsAdminPage({ searchParams }: PageProps<"/a
 
   return (
     <>
-      <h1 className="text-headline">Referidos</h1>
-      <p className="mt-5 max-w-2xl text-lead text-muted-foreground">
-        Revise quién quiere participar y el avance de cada recomendación. Las comisiones las gestiona Finanzas.
-      </p>
+      <PageHeader
+        title="Referidos"
+        description="Revise quién quiere participar y el avance de cada recomendación. Las comisiones las gestiona Finanzas."
+      />
 
-      <section aria-labelledby="solicitudes" className="mt-14 max-w-4xl">
-        <h2 id="solicitudes" className="text-title">
-          Solicitudes pendientes
-        </h2>
+      <Panel id="solicitudes" title="Solicitudes pendientes">
         {applications.length > 0 ? (
-          <ul className="mt-5 divide-y divide-border border-y border-border">
-            {applications.map((item) => (
-              <li key={item.id} className="flex flex-wrap items-start justify-between gap-4 py-5">
-                <div className="min-w-0">
-                  <p className="font-medium">{item.name}</p>
-                  <p className="text-sm break-all text-muted-foreground">
-                    {item.email}, {item.phone}, {item.city}
-                  </p>
-                  {item.message && <p className="mt-2 max-w-xl whitespace-pre-line">{item.message}</p>}
-                  <p className="mt-1 text-sm text-muted-foreground">Recibida: {formatMoment(item.createdAt)}</p>
-                </div>
-                <ReviewApplication id={item.id} name={item.name} />
-              </li>
-            ))}
-          </ul>
+          <Table caption="Solicitudes pendientes">
+            <TableHeader>
+            <TableRow>
+              <TableHead>Persona</TableHead>
+              <TableHead>Contacto</TableHead>
+              <TableHead>Mensaje</TableHead>
+              <TableHead>Recibida</TableHead>
+              <TableHead className="text-right"><span className="sr-only">Acciones</span></TableHead>
+            </TableRow>
+          </TableHeader>
+            <TableBody>
+              {applications.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell className="min-w-40 font-medium">{item.name}</TableCell>
+                  <TableCell className="min-w-48">
+                    <p className="break-all">{item.email}</p>
+                    <p className="text-muted-foreground">
+                      {item.phone}, {item.city}
+                    </p>
+                  </TableCell>
+                  <TableCell className="max-w-sm min-w-48 whitespace-pre-line">{item.message || "—"}</TableCell>
+                  <TableCell className="whitespace-nowrap text-muted-foreground">{formatMoment(item.createdAt)}</TableCell>
+                  <TableCell className="text-right">
+                    <ReviewApplication id={item.id} name={item.name} />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         ) : (
-          <p className="mt-4 text-muted-foreground">No hay solicitudes pendientes.</p>
+          <EmptyState>No hay solicitudes pendientes.</EmptyState>
         )}
-      </section>
+      </Panel>
 
-      <section aria-labelledby="prospectos" className="mt-16 max-w-4xl">
-        <h2 id="prospectos" className="text-title">
-          Prospectos
-        </h2>
-        <nav aria-label="Estado de los prospectos" className="mt-3 flex gap-5 border-b border-border">
-          {tab("activos", "Activos")}
-          {tab("cerrados", "Cerrados")}
-        </nav>
+      <Panel
+        id="prospectos"
+        title="Prospectos"
+        action={
+          <nav aria-label="Estado de los prospectos" className="flex gap-1">
+            {tab("activos", "Activos")}
+            {tab("cerrados", "Cerrados")}
+          </nav>
+        }
+      >
         {leads.length > 0 ? (
-          <ul className="mt-5 divide-y divide-border border-y border-border">
-            {leads.map((lead) => (
-              <li key={lead.id} className="py-4">
-                <Link
-                  href={`/admin/referidos/${lead.id}` as Route}
-                  className="inline-flex min-h-11 items-center font-medium break-words underline underline-offset-4 hover:text-sun-300"
-                >
-                  {lead.name}
-                </Link>
-                <p className="text-sm text-muted-foreground">
-                  {leadStatusLabel[lead.status]}
-                  {lead.duplicate && <span className="text-sun-300">. Posible duplicado</span>}. Referidor:{" "}
-                  {lead.referrer}. Actualizado: {formatMoment(lead.updatedAt)}
-                </p>
-              </li>
-            ))}
-          </ul>
+          <Table caption="Prospectos">
+            <TableHeader>
+            <TableRow>
+              <TableHead>Prospecto</TableHead>
+              <TableHead>Estado</TableHead>
+              <TableHead>Referidor</TableHead>
+              <TableHead>Actualizado</TableHead>
+            </TableRow>
+          </TableHeader>
+            <TableBody>
+              {leads.map((lead) => (
+                <TableRow key={lead.id}>
+                  <TableCell className="min-w-48">
+                    <Link href={`/admin/referidos/${lead.id}` as Route} className="inline-flex min-h-11 items-center font-medium break-words underline-offset-4 hover:text-sun-300 hover:underline">
+                      {lead.name}
+                    </Link>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-col gap-1">
+                      <span className="whitespace-nowrap">{leadStatusLabel[lead.status]}</span>
+                      {lead.duplicate && <Status tone="attention">Posible duplicado</Status>}
+                    </div>
+                  </TableCell>
+                  <TableCell>{lead.referrer}</TableCell>
+                  <TableCell className="whitespace-nowrap text-muted-foreground">{formatMoment(lead.updatedAt)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         ) : (
-          <p className="mt-4 text-muted-foreground">No hay prospectos aquí.</p>
+          <EmptyState>No hay prospectos aquí.</EmptyState>
         )}
-      </section>
+      </Panel>
     </>
   );
 }

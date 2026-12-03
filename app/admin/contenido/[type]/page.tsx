@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { PageHeader } from "@/components/admin/page-parts";
 import { BackLink } from "@/components/cms/back-link";
 import { CmsNotice } from "@/components/cms/cms-notice";
 import { EntryList } from "@/components/cms/entry-list";
@@ -30,15 +31,19 @@ export default async function ContentTypePage({ params }: PageProps<"/admin/cont
 
   return (
     <>
-      <BackLink href="/admin/contenido">Volver al contenido</BackLink>
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-5">
-        <h1 className="text-headline">{definition.plural}</h1>
-        {!single && access.permissions.has("contenido.editar") && (
-          <Link href={`${adminPath(type)}/nuevo`} className={buttonVariants({ size: "lg" })}>
-            Agregar: {definition.name.toLowerCase()}
-          </Link>
-        )}
-      </div>
+      <PageHeader
+        title={definition.plural}
+        action={
+          !single &&
+          access.permissions.has("contenido.editar") && (
+            <Link href={`${adminPath(type)}/nuevo`} className={buttonVariants({ size: "lg" })}>
+              Agregar: {definition.name.toLowerCase()}
+            </Link>
+          )
+        }
+      >
+        <BackLink href="/admin/contenido">Volver al contenido</BackLink>
+      </PageHeader>
       <CmsNotice />
       {single ? (
         <p className="mt-10">

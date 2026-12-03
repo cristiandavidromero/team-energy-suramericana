@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PageHeader } from "@/components/admin/page-parts";
 import { CmsNotice } from "@/components/cms/cms-notice";
 import { EntryList } from "@/components/cms/entry-list";
 import { buttonVariants } from "@/components/ui/button";
@@ -22,14 +23,17 @@ export default async function ProjectsAdminPage() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-5">
-        <h1 className="text-headline">Proyectos</h1>
-        {access.permissions.has("contenido.editar") && (
-          <Link href="/admin/proyectos/nuevo" className={buttonVariants({ size: "lg" })}>
-            Nuevo proyecto
-          </Link>
-        )}
-      </div>
+      <PageHeader
+        title="Proyectos"
+        description="Los proyectos que se muestran al público en el sitio web."
+        action={
+          access.permissions.has("contenido.editar") && (
+            <Link href="/admin/proyectos/nuevo" className={buttonVariants({ size: "lg" })}>
+              Nuevo proyecto
+            </Link>
+          )
+        }
+      />
 
       <CmsNotice />
 

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { Route } from "next";
 
+import { EmptyState, PageHeader, Panel } from "@/components/admin/page-parts";
 import { OpenCommission } from "@/components/referrals/team-controls";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatMoment } from "@/lib/format-moment";
 import { formatPesos } from "@/lib/portal/payments";
 import { commissionStatusLabel } from "@/lib/referrals/rules";
@@ -20,58 +22,72 @@ export default async function CommissionsPage() {
 
   return (
     <>
-      <h1 className="text-headline">Comisiones</h1>
-      <p className="mt-5 max-w-2xl text-lead text-muted-foreground">
-        Tres personas distintas solicitan, aprueban y registran el pago de cada comisión. Ninguna puede ser el referidor.
-      </p>
+      <PageHeader
+        title="Comisiones"
+        description="Tres personas distintas solicitan, aprueban y registran el pago de cada comisión. Ninguna puede ser el referidor."
+      />
 
-      <section aria-labelledby="abrir" className="mt-14 max-w-4xl">
-        <h2 id="abrir" className="text-title">
-          Prospectos ganados sin comisión
-        </h2>
+      <Panel id="abrir" title="Prospectos ganados sin comisión">
         {pending.length > 0 ? (
-          <ul className="mt-5 divide-y divide-border border-y border-border">
-            {pending.map((lead) => (
-              <li key={lead.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
-                <div>
-                  <p className="font-medium">{lead.name}</p>
-                  <p className="text-sm text-muted-foreground">
-                    Referidor: {lead.referrer}. Ganado: {formatMoment(lead.updatedAt)}
-                  </p>
-                </div>
-                <OpenCommission leadId={lead.id} name={lead.name} />
-              </li>
-            ))}
-          </ul>
+          <Table caption="Prospectos ganados sin comisión">
+            <TableHeader>
+            <TableRow>
+              <TableHead>Prospecto</TableHead>
+              <TableHead>Referidor</TableHead>
+              <TableHead>Ganado</TableHead>
+              <TableHead className="text-right"><span className="sr-only">Acciones</span></TableHead>
+            </TableRow>
+          </TableHeader>
+            <TableBody>
+              {pending.map((lead) => (
+                <TableRow key={lead.id}>
+                  <TableCell className="min-w-48 font-medium">{lead.name}</TableCell>
+                  <TableCell>{lead.referrer}</TableCell>
+                  <TableCell className="whitespace-nowrap text-muted-foreground">{formatMoment(lead.updatedAt)}</TableCell>
+                  <TableCell className="text-right">
+                    <OpenCommission leadId={lead.id} name={lead.name} />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         ) : (
-          <p className="mt-4 text-muted-foreground">No hay prospectos ganados pendientes.</p>
+          <EmptyState>No hay prospectos ganados pendientes.</EmptyState>
         )}
-      </section>
+      </Panel>
 
-      <section aria-labelledby="lista" className="mt-16 max-w-4xl">
-        <h2 id="lista" className="text-title">
-          Comisiones
-        </h2>
+      <Panel id="lista" title="Comisiones">
         {commissions.length > 0 ? (
-          <ul className="mt-5 divide-y divide-border border-y border-border">
-            {commissions.map((item) => (
-              <li key={item.id} className="grid gap-1 py-4 sm:grid-cols-[1fr_auto] sm:gap-x-6">
-                <div>
-                  <Link href={`/admin/comisiones/${item.id}` as Route} className="inline-flex min-h-11 items-center font-medium underline underline-offset-4 hover:text-sun-300">
-                    {item.lead}
-                  </Link>
-                  <p className="text-sm text-muted-foreground">
-                    {commissionStatusLabel[item.status]}. Referidor: {item.referrer}
-                  </p>
-                </div>
-                <p className="font-mono sm:text-right">{item.amount === null ? "Sin calcular" : formatPesos(item.amount)}</p>
-              </li>
-            ))}
-          </ul>
+          <Table caption="Comisiones">
+            <TableHeader>
+            <TableRow>
+              <TableHead>Prospecto</TableHead>
+              <TableHead>Referidor</TableHead>
+              <TableHead>Estado</TableHead>
+              <TableHead className="text-right">Valor</TableHead>
+            </TableRow>
+          </TableHeader>
+            <TableBody>
+              {commissions.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell className="min-w-48">
+                    <Link href={`/admin/comisiones/${item.id}` as Route} className="inline-flex min-h-11 items-center font-medium break-words underline-offset-4 hover:text-sun-300 hover:underline">
+                      {item.lead}
+                    </Link>
+                  </TableCell>
+                  <TableCell>{item.referrer}</TableCell>
+                  <TableCell className="whitespace-nowrap">{commissionStatusLabel[item.status]}</TableCell>
+                  <TableCell className="text-right font-mono whitespace-nowrap">
+                    {item.amount === null ? "Sin calcular" : formatPesos(item.amount)}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         ) : (
-          <p className="mt-4 text-muted-foreground">Todavía no hay comisiones.</p>
+          <EmptyState>Todavía no hay comisiones.</EmptyState>
         )}
-      </section>
+      </Panel>
     </>
   );
 }
