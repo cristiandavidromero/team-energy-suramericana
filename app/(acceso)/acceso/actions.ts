@@ -7,6 +7,7 @@ import { isPlatformConfigured } from "@/lib/server/db";
 import { ServiceError } from "@/lib/server/errors";
 import { acceptInvitation, getInvitationStatus, type InvitationStatus } from "@/lib/server/invitations";
 import { clientIp, consumeLimit } from "@/lib/server/limits";
+import { getCurrentAccess, homeFor } from "@/lib/server/session";
 
 /** No exige sesión: el permiso es el código personal de la invitación. */
 export async function acceptInvitationAction(input: {
@@ -34,4 +35,10 @@ export async function checkInvitationAction(token: string): Promise<ActionResult
     }
     return getInvitationStatus(String(token));
   });
+}
+
+/** Después de la contraseña: si la persona debe activar el segundo factor, se lo muestra de una vez. */
+export async function mustActivateSecondFactorAction(): Promise<boolean> {
+  const access = await getCurrentAccess();
+  return access !== undefined && access !== null && homeFor(access) === "/acceso/activar";
 }

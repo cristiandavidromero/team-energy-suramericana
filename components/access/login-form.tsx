@@ -3,10 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 
+import { mustActivateSecondFactorAction } from "@/app/(acceso)/acceso/actions";
 import { Button } from "@/components/ui/button";
 import { authPost } from "@/lib/auth-request";
 
 import { FormError, formText, SubmitButton, TextField } from "./form-parts";
+import { TwoFactorSetup, type Setup } from "./two-factor-setup";
 
 type Step = "contrasena" | "codigo" | "recuperacion";
 
@@ -15,6 +17,7 @@ export function LoginForm() {
   const [step, setStep] = useState<Step>("contrasena");
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState(false);
+  const [setup, setSetup] = useState<Setup>();
 
   function goTo(next: Step) {
     setError(undefined);
@@ -37,6 +40,16 @@ export function LoginForm() {
       } else if (result.data.twoFactorRedirect) {
         goTo("codigo");
       } else {
+        // Si debe activar el segundo factor, el código QR sale aquí mismo, sin pedir otra vez la contraseña.
+        const password = formText(form, "contrasena");
+        if (await mustActivateSecondFactorAction().catch(() => false)) {
+          const enabled = await authPost<Setup>("/two-factor/enable", { password });
+          if (enabled.ok) {
+            setSetup(enabled.data);
+            setPending(false);
+            return;
+          }
+        }
         // El servidor decide: portal, panel o activar el segundo factor.
         window.location.replace("/acceso/entrar");
         return;
@@ -56,6 +69,8 @@ export function LoginForm() {
     }
     setPending(false);
   }
+
+  if (setup) return <TwoFactorSetup initial={setup} />;
 
   if (step === "contrasena") {
     return (
