@@ -24,7 +24,8 @@ import { cleanFileName } from "@/lib/portal/file-limits";
 import { recordKinds, type RecordKind } from "@/lib/portal/kinds";
 import { checkPdf } from "@/lib/portal/pdf";
 import { projectInfoFields, recordTypes, type RecordData } from "@/lib/portal/record-types";
-import { initialStages, overallProgress, stagesSchema, type Stage } from "@/lib/portal/schedule";
+import { constructionTemplate } from "@/lib/portal/construction-template";
+import { overallProgress, stagesSchema, type Stage } from "@/lib/portal/schedule";
 import type { Role } from "@/lib/roles";
 import { authorize, loadAccess, type Actor } from "@/lib/server/access";
 import { getClientProject, listClientProjects } from "@/lib/server/client-portal";
@@ -632,6 +633,8 @@ describe("cronograma y avance", () => {
   const stage = (changes: Partial<Stage> = {}): Stage => ({
     id: "",
     name: "Etapa",
+    phase: "",
+    responsible: "",
     weight: 50,
     progress: 0,
     plannedStart: "",
@@ -672,27 +675,30 @@ describe("cronograma y avance", () => {
     ).toBe(true);
   });
 
-  it("empieza sin pesos y el cliente no lo ve hasta que sumen 100 %", async () => {
+  it("empieza con la plantilla de construcción, sin fechas y con el peso igual; el avance sale cuando los pesos suman 100 %", async () => {
     const project = await setup();
     const { projectId, client } = project;
     await showProject(project);
     let current = await getManagedProject(manager, projectId);
-    expect(current.stages.map(({ name }) => name)).toEqual(initialStages);
-    expect(current.stages.every(({ weight, progress }) => weight === 0 && progress === 0)).toBe(true);
-    expect(current.progress).toBeUndefined();
-    await expect(setScheduleVisible(manager, projectId, true)).rejects.toEqual(code("datos_invalidos"));
+    expect(current.stages.map(({ name }) => name)).toEqual(constructionTemplate.map(({ name }) => name));
+    expect(current.stages[0]).toMatchObject({ phase: constructionTemplate[0].phase, responsible: "team_energy_cliente" });
+    expect(current.stages.every(({ plannedStart, plannedEnd, progress }) => !plannedStart && !plannedEnd && progress === 0)).toBe(true);
+    expect(current.stages.reduce((sum, { weight }) => sum + weight, 0)).toBe(100);
+    expect(current.progress).toBe(0);
 
-    const stages = current.stages.slice(0, 2).map((item) => ({ ...item, weight: 50 }));
-    stages[0] = { ...stages[0], progress: 100, actualStart: "2026-01-01", actualEnd: "2026-01-20" };
+    // Se puede guardar aunque los pesos no sumen 100 %: el cliente no ve el avance total.
+    const stages = current.stages.slice(0, 2).map((item) => ({ ...item, weight: 40 }));
     await saveStages(manager, projectId, current.version, stages);
-    expect((await getClientProject(client.actor, projectId)).progress).toBeUndefined();
     await setScheduleVisible(manager, projectId, true);
-    expect(await getClientProject(client.actor, projectId)).toMatchObject({ progress: 50, stages });
+    expect((await getClientProject(client.actor, projectId)).progress).toBeUndefined();
 
     current = await getManagedProject(manager, projectId);
-    await expect(
-      saveStages(manager, projectId, current.version, [{ ...stages[0], weight: 40 }, stages[1]]),
-    ).rejects.toEqual(code("datos_invalidos"));
+    const done = [
+      { ...current.stages[0], weight: 50, progress: 100, actualStart: "2026-01-01", actualEnd: "2026-01-20" },
+      { ...current.stages[1], weight: 50 },
+    ];
+    await saveStages(manager, projectId, current.version, done);
+    expect(await getClientProject(client.actor, projectId)).toMatchObject({ progress: 50, stages: done });
     await setScheduleVisible(manager, projectId, false);
     expect(await getClientProject(client.actor, projectId)).toMatchObject({ stages: [] });
   });

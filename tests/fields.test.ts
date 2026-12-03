@@ -2,6 +2,9 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
+import { constructionTemplate, stagesFromTemplate } from "@/lib/portal/construction-template";
+import { daysBetween, evenWeights, stageStatus } from "@/lib/portal/schedule";
+
 import { contentDefinitions, fieldTypes, isFieldType, typeIssues, type ContentData } from "@/lib/cms/definitions";
 import {
   assetRefs,
@@ -220,5 +223,32 @@ describe("reglas de cada contenido", () => {
     const item = { ...emptyValues(fieldTypes.pagina_soluciones.fields), lineas: [] };
     const linea = { ancla: "igual", titulo: "x", texto: "x", incluye: ["x"], tipos: [] };
     expect(messages("pagina_soluciones", { ...item, lineas: [linea, linea] })).toContain("dos con la misma dirección");
+  });
+});
+
+describe("cronograma: plantilla y estados", () => {
+  it("arma las 27 actividades con las fechas de la plantilla de la empresa", () => {
+    const stages = stagesFromTemplate("2026-01-05");
+    expect(stages).toHaveLength(27);
+    expect(constructionTemplate.filter(({ days }) => days === 0).map(({ name }) => name)).toEqual([
+      "Instalación del banco de baterías",
+    ]);
+    expect(stages[0]).toMatchObject({ plannedStart: "2026-01-05", plannedEnd: "2026-01-05" });
+    // Ingeniería de detalle: un día después del inicio, 7 días.
+    expect(stages[2]).toMatchObject({ plannedStart: "2026-01-06", plannedEnd: "2026-01-12" });
+    // Pago total: el último, 2 días, termina el día 42.
+    expect(stages.at(-1)).toMatchObject({ plannedStart: "2026-02-14", plannedEnd: "2026-02-15" });
+    expect(daysBetween("2026-01-05", "2026-02-15")).toBe(42);
+    expect(stages.reduce((sum, { weight }) => sum + weight, 0)).toBe(100);
+  });
+
+  it("reparte el peso por igual y calcula el estado", () => {
+    expect(evenWeights(3)).toEqual([34, 33, 33]);
+    expect(evenWeights(27).reduce((a, b) => a + b, 0)).toBe(100);
+    const base = { progress: 0, actualStart: "", plannedEnd: "2026-01-10" };
+    expect(stageStatus(base, "2026-01-05")).toBe("sin_empezar");
+    expect(stageStatus({ ...base, progress: 30, actualStart: "2026-01-06" }, "2026-01-08")).toBe("en_proceso");
+    expect(stageStatus({ ...base, progress: 30 }, "2026-01-11")).toBe("atrasado");
+    expect(stageStatus({ ...base, progress: 100 }, "2026-02-01")).toBe("completado");
   });
 });

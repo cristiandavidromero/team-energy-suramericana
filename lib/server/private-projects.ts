@@ -22,7 +22,7 @@ import {
   type ProjectInfo,
 } from "@/lib/portal/record-types";
 import { todayInBogota } from "@/lib/portal/format-day";
-import { overallProgress, type Stage } from "@/lib/portal/schedule";
+import { overallProgress, responsibles, type Responsible, type Stage } from "@/lib/portal/schedule";
 
 import { authorize, authorizePortal, type Actor } from "./access";
 import type { Executor } from "./db";
@@ -131,9 +131,11 @@ export async function readStages(tx: Executor, projectId: string): Promise<Stage
     .from(projectStage)
     .where(eq(projectStage.projectId, projectId))
     .orderBy(asc(projectStage.position), asc(projectStage.id));
-  return rows.map(({ id, name, weight, progress, plannedStart, plannedEnd, actualStart, actualEnd }) => ({
+  return rows.map(({ id, name, phase, responsible, weight, progress, plannedStart, plannedEnd, actualStart, actualEnd }) => ({
     id,
     name,
+    phase,
+    responsible: (responsibles as readonly string[]).includes(responsible) ? (responsible as Responsible) : "",
     weight,
     progress,
     plannedStart: plannedStart ?? "",

@@ -113,6 +113,20 @@
       "when": 1796255577703,
       "tag": "0015_permisos_borrar",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796309265802,
+      "tag": "0016_fases_cronograma",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796309268353,
+      "tag": "0017_permisos_fases_cronograma",
+      "breakpoints": true
     }
   ]
 }

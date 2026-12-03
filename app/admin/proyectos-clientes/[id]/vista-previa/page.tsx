@@ -45,7 +45,7 @@ export default async function ManagerPreviewPage({
         </PreviewSection>
       )}
       <PreviewSection id="cronograma" title="Cronograma">
-        <Schedule stages={view.stages} progress={view.progress} />
+        <Schedule stages={view.stages} progress={view.progress} today={view.today} />
       </PreviewSection>
       {recordKinds.map((kind) => (
         <PreviewSection key={kind} id={kindSlug[kind]} title={recordTypes[kind].plural} note={kindNote[kind]}>

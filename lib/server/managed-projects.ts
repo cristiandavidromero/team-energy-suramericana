@@ -293,16 +293,13 @@ export async function setProjectVisible(actor: Actor, projectId: string, visible
   });
 }
 
-const WEIGHTS = "Los pesos de las etapas deben sumar exactamente 100 %.";
-
 /** Guarda todas las etapas. Las que ya no están en la lista se borran. */
 export async function saveStages(actor: Actor, projectId: string, version: number, input: unknown) {
   const stages = stagesSchema.parse(input);
   return changeProject(actor, projectId, async (tx, project) => {
     if (project.version !== version) throw changed();
-    if (project.scheduleVisibleAt && totalWeight(stages) !== 100) {
-      throw new ServiceError("datos_invalidos", `${WEIGHTS} El cliente ya ve el cronograma.`);
-    }
+    // El cronograma siempre es visible: se guarda aunque los pesos no sumen 100 %;
+    // el avance total solo aparece cuando suman 100 %.
 
     const current = await readStages(tx, project.id);
     const currentIds = new Set(current.map(({ id }) => id));
@@ -342,9 +339,11 @@ export async function saveStages(actor: Actor, projectId: string, version: numbe
   });
 }
 
-function stageValues({ name, weight, progress, ...dates }: Stage) {
+function stageValues({ name, phase, responsible, weight, progress, ...dates }: Stage) {
   return {
     name,
+    phase,
+    responsible,
     weight,
     progress,
     plannedStart: dates.plannedStart || null,
@@ -357,9 +356,6 @@ function stageValues({ name, weight, progress, ...dates }: Stage) {
 export async function setScheduleVisible(actor: Actor, projectId: string, visible: boolean) {
   await changeProject(actor, projectId, async (tx, project) => {
     if ((project.scheduleVisibleAt !== null) === visible) return;
-    if (visible && totalWeight(await readStages(tx, project.id)) !== 100) {
-      throw new ServiceError("datos_invalidos", WEIGHTS);
-    }
     await tx
       .update(clientProject)
       .set({ scheduleVisibleAt: visible ? sql`now()` : null, updatedAt: sql`now()` })

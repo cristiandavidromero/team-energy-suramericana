@@ -38,7 +38,7 @@ type TextInputProps = {
   multiline?: boolean;
   /** Alto inicial del texto de varias líneas. */
   className?: string;
-} & Pick<React.ComponentProps<"input">, "maxLength" | "inputMode" | "type" | "onBlur" | "placeholder">;
+} & Pick<React.ComponentProps<"input">, "maxLength" | "inputMode" | "type" | "onBlur" | "placeholder" | "list" | "disabled">;
 
 export function TextInput({ id, label, value, onChange, help, error, multiline, className, ...props }: TextInputProps) {
   const describedBy = [error && `${id}-error`, help && `${id}-ayuda`].filter(Boolean).join(" ") || undefined;

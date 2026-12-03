@@ -16,7 +16,7 @@ import {
 } from "@/db/schema";
 import { emptyValues } from "@/lib/cms/fields";
 import { PORTAL_SCHEMA_VERSION, projectInfoFields } from "@/lib/portal/record-types";
-import { initialStages } from "@/lib/portal/schedule";
+import { templateWithoutDates } from "@/lib/portal/construction-template";
 
 import { authorize, type Actor } from "./access";
 import { recordAudit } from "./audit";
@@ -444,9 +444,17 @@ async function insertProject(tx: Executor, actor: Actor, id: string, value: stri
     .returning({ id: clientProject.id });
   const permanent = await permanentManagerId(tx);
   if (permanent) await tx.insert(projectAssignment).values({ projectId: created.id, userId: permanent });
-  await tx
-    .insert(projectStage)
-    .values(initialStages.map((stage, position) => ({ projectId: created.id, position, name: stage })));
+  // Empieza con las fases y actividades de la plantilla de construcción, sin fechas.
+  await tx.insert(projectStage).values(
+    templateWithoutDates().map(({ phase, name, responsible, weight }, position) => ({
+      projectId: created.id,
+      position,
+      phase,
+      name,
+      responsible,
+      weight,
+    })),
+  );
   await recordAudit(tx, {
     actorId: actor.userId,
     action: "proyecto_privado.creado",
