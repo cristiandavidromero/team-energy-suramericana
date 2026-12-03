@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { z } from "zod";
 
+import { EmptyState, PageHeader } from "@/components/admin/page-parts";
 import { buttonVariants } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatMoment } from "@/lib/format-moment";
 import { listAudit } from "@/lib/server/audit";
 import { requirePage } from "@/lib/server/session";
@@ -111,6 +113,14 @@ const actionLabels: Partial<Record<string, string>> = {
   "archivo_privado.ocultado": "Ocultó un archivo privado al cliente",
 };
 
+/** Detalles legibles: «clave: valor», uno por línea. */
+function detailLines(details: Record<string, unknown>) {
+  return Object.entries(details).map(([key, value]) => {
+    const text = Array.isArray(value) ? value.join(", ") : typeof value === "object" && value !== null ? JSON.stringify(value) : String(value);
+    return `${key.replace(/_/g, " ")}: ${text}`;
+  });
+}
+
 const cursor = z.coerce.number().int().positive().optional().catch(undefined);
 
 // Espera a comprobar la sesión (ver el layout).
@@ -123,37 +133,45 @@ export default async function AuditPage({ searchParams }: PageProps<"/admin/audi
 
   return (
     <>
-      <h1 className="text-headline">Auditoría</h1>
-      <p className="mt-5 max-w-2xl text-lead text-muted-foreground">
-        Registro de accesos y cambios. No se puede modificar ni borrar desde el panel.
-      </p>
+      <PageHeader
+        title="Auditoría"
+        description="Registro de accesos y cambios. No se puede modificar ni borrar desde el panel."
+      />
 
       {events.length > 0 ? (
-        <ol className="mt-12 divide-y divide-border border-y border-border">
-          {events.map((event) => (
-            <li key={event.id} className="grid gap-2 py-5 md:grid-cols-[13rem_1fr] md:gap-6">
-              <time dateTime={event.occurredAt.toISOString()} className="text-sm text-muted-foreground">
-                {formatMoment(event.occurredAt)}
-              </time>
-              <div className="min-w-0">
-                <p>
-                  <span className="font-medium">{event.actorName ?? "Sistema"}</span>:{" "}
-                  {actionLabels[event.action] ?? event.action}
-                </p>
-                <p className="mt-1 font-mono text-xs break-all text-muted-foreground">
-                  {event.entityType} {event.entityId}
-                </p>
-                {Object.keys(event.details).length > 0 && (
-                  <pre className="mt-2 font-mono text-xs break-all whitespace-pre-wrap text-muted-foreground">
-                    {JSON.stringify(event.details)}
-                  </pre>
-                )}
-              </div>
-            </li>
-          ))}
-        </ol>
+        <Table caption="Eventos de la auditoría">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Fecha</TableHead>
+              <TableHead>Persona</TableHead>
+              <TableHead>Qué pasó</TableHead>
+              <TableHead>Detalles</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {events.map((event) => (
+              <TableRow key={event.id} className="align-top">
+                <TableCell className="whitespace-nowrap text-muted-foreground">
+                  <time dateTime={event.occurredAt.toISOString()}>{formatMoment(event.occurredAt)}</time>
+                </TableCell>
+                <TableCell className="min-w-36 font-medium">{event.actorName ?? "Sistema"}</TableCell>
+                <TableCell className="min-w-44">{actionLabels[event.action] ?? event.action}</TableCell>
+                <TableCell className="min-w-52 text-xs text-muted-foreground">
+                  <p className="font-mono break-all">
+                    {event.entityType} {event.entityId}
+                  </p>
+                  {detailLines(event.details).map((line) => (
+                    <p key={line} className="mt-1 break-all">
+                      {line}
+                    </p>
+                  ))}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       ) : (
-        <p className="mt-12">No hay más eventos.</p>
+        <EmptyState>No hay más eventos.</EmptyState>
       )}
 
       <div className="mt-8 flex flex-wrap gap-3">

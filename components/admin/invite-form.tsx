@@ -28,7 +28,7 @@ export function InviteForm() {
   }
 
   return (
-    <form ref={formRef} onSubmit={submit} className="mt-6 flex max-w-3xl flex-col gap-6">
+    <form ref={formRef} onSubmit={submit} className="flex max-w-3xl flex-col gap-6">
       <FormError message={error} />
       <div className="grid gap-6 sm:grid-cols-2">
         <TextField label="Nombre" name="nombre" autoComplete="off" minLength={2} maxLength={80} />

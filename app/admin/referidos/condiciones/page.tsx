@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 
+import { EmptyState, PageHeader, Panel, Status } from "@/components/admin/page-parts";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
 import { TermsButtons, TermsForm } from "@/components/referrals/team-controls";
 import { formatMoment } from "@/lib/format-moment";
 import { formatRate } from "@/lib/referrals/rules";
@@ -24,11 +27,10 @@ export default async function TermsPage() {
 
   return (
     <>
-      <h1 className="text-headline">Condiciones de referidos</h1>
-      <p className="mt-5 max-w-2xl text-lead text-muted-foreground">
-        Cada versión queda fija. Para corregir algo, cree otra. Los prospectos aceptados conservan la versión con la que
-        se aceptaron.
-      </p>
+      <PageHeader
+        title="Condiciones de referidos"
+        description="Cada versión queda fija. Para corregir algo, cree otra. Los prospectos aceptados conservan la versión con la que se aceptaron."
+      />
       <p role="note" className="mt-8 max-w-3xl rounded-md bg-sun-500/10 p-5 leading-relaxed">
         {current && isOpen(current)
           ? current.example
@@ -37,33 +39,47 @@ export default async function TermsPage() {
           : "El programa está cerrado. Las condiciones reales deben aprobarlas Gerencia, Finanzas, Contabilidad y un abogado antes de publicarlas."}
       </p>
 
-      <section aria-labelledby="versiones" className="mt-14 max-w-4xl">
-        <h2 id="versiones" className="text-title">
-          Versiones
-        </h2>
+      <Panel id="versiones" title="Versiones">
         {versions.length > 0 ? (
-          <ul className="mt-5 divide-y divide-border border-y border-border">
-            {versions.map((version) => (
-              <li key={version.id} className="flex flex-wrap items-start justify-between gap-4 py-5">
-                <div className="min-w-0">
-                  <p className="font-medium break-words">
-                    Versión {version.number}: {version.title}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {statusLabel[version.status]}
-                    {version.example && <span className="text-sun-300">. Ficticia</span>}. Comercial{" "}
-                    {formatRate(version.commercialRate)}, gestionado {formatRate(version.managedRate)}. Creada:{" "}
-                    {formatMoment(version.createdAt)}
-                  </p>
-                </div>
-                <TermsButtons id={version.id} number={version.number} status={version.status} />
-              </li>
-            ))}
-          </ul>
+          <Table caption="Versiones de las condiciones">
+            <TableHeader>
+              <TableRow>
+                <TableHead className="text-right">N.º</TableHead>
+                <TableHead>Título</TableHead>
+                <TableHead>Estado</TableHead>
+                <TableHead className="text-right">Comercial</TableHead>
+                <TableHead className="text-right">Gestionado</TableHead>
+                <TableHead>Creada</TableHead>
+                <TableHead className="text-right">
+                  <span className="sr-only">Acciones</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {versions.map((version) => (
+                <TableRow key={version.id}>
+                  <TableCell className="text-right font-mono text-muted-foreground">{version.number}</TableCell>
+                  <TableCell className="min-w-48 font-medium break-words">{version.title}</TableCell>
+                  <TableCell>
+                    <div className="flex flex-col gap-1">
+                      <span className="whitespace-nowrap">{statusLabel[version.status]}</span>
+                      {version.example && <Status tone="attention">Ficticia</Status>}
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right font-mono">{formatRate(version.commercialRate)}</TableCell>
+                  <TableCell className="text-right font-mono">{formatRate(version.managedRate)}</TableCell>
+                  <TableCell className="whitespace-nowrap text-muted-foreground">{formatMoment(version.createdAt)}</TableCell>
+                  <TableCell className="text-right">
+                    <TermsButtons id={version.id} number={version.number} status={version.status} />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         ) : (
-          <p className="mt-4 text-muted-foreground">Todavía no hay versiones.</p>
+          <EmptyState>Todavía no hay versiones.</EmptyState>
         )}
-      </section>
+      </Panel>
 
       <section aria-labelledby="nueva" className="mt-16">
         <h2 id="nueva" className="text-title">

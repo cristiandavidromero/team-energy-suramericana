@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { EmptyState, PageHeader, Panel } from "@/components/admin/page-parts";
 import { DeleteClientProject } from "@/components/clients/organization-controls";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { managedPath } from "@/lib/portal/paths";
 import { listManagedProjects } from "@/lib/server/managed-projects";
 import { requirePage } from "@/lib/server/session";
@@ -18,34 +20,51 @@ export default async function ManagedProjectsPage() {
 
   return (
     <>
-      <h1 className="text-headline">Proyectos de clientes</h1>
-      <p className="mt-5 max-w-2xl text-lead text-muted-foreground">
-        Estos son los proyectos que tiene asignados. Su información es privada y no aparece en el sitio público.
-      </p>
-      {projects.length > 0 ? (
-        <ul className="mt-12 max-w-4xl divide-y divide-border border-y border-border">
-          {projects.map((project) => (
-            <li key={project.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
-              <div className="min-w-0">
-                <Link
-                  href={managedPath(project.id)}
-                  className="inline-flex min-h-11 items-center font-medium break-words underline underline-offset-4 hover:text-sun-300"
-                >
-                  {project.name}
-                </Link>
-                <p className="text-sm text-muted-foreground">
-                  {project.organization}. {project.visible ? "Visible para el cliente" : "Oculto"}
-                </p>
-              </div>
-              {canDelete && <DeleteClientProject id={project.id} name={project.name} />}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="mt-12 max-w-2xl">
-          Todavía no tiene proyectos asignados. Un administrador puede asignárselos desde la sección Clientes.
-        </p>
-      )}
+      <PageHeader
+        title="Proyectos de clientes"
+        description="Los proyectos que tiene asignados. Su información es privada y no aparece en el sitio público."
+      />
+      <Panel id="lista" title={projects.length === 1 ? "1 proyecto" : `${projects.length} proyectos`}>
+        {projects.length > 0 ? (
+          <Table caption="Proyectos asignados">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Proyecto</TableHead>
+                <TableHead>Cliente</TableHead>
+                {canDelete && (
+                  <TableHead className="text-right">
+                    <span className="sr-only">Acciones</span>
+                  </TableHead>
+                )}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {projects.map((project) => (
+                <TableRow key={project.id}>
+                  <TableCell className="min-w-56">
+                    <Link
+                      href={managedPath(project.id)}
+                      className="inline-flex min-h-11 items-center font-medium break-words underline-offset-4 hover:text-sun-300 hover:underline"
+                    >
+                      {project.name}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="min-w-40 text-muted-foreground">{project.organization}</TableCell>
+                  {canDelete && (
+                    <TableCell className="text-right">
+                      <DeleteClientProject id={project.id} name={project.name} />
+                    </TableCell>
+                  )}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        ) : (
+          <EmptyState>
+            Todavía no tiene proyectos asignados. Un administrador puede asignárselos desde la sección Clientes.
+          </EmptyState>
+        )}
+      </Panel>
     </>
   );
 }

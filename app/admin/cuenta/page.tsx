@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { PageHeader } from "@/components/admin/page-parts";
 import { AccountSections } from "@/components/admin/account-sections";
 import { listOwnSessions } from "@/lib/server/own-account";
 import { requirePage } from "@/lib/server/session";
@@ -15,7 +16,7 @@ export default async function AccountPage() {
 
   return (
     <>
-      <h1 className="text-headline">Mi cuenta</h1>
+      <PageHeader title="Mi cuenta" description="Su contraseña, sus sesiones abiertas y la verificación en dos pasos." />
       <AccountSections sessions={sessions} twoFactorEnabled />
     </>
   );

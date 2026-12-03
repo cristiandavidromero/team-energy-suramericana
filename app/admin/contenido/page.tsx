@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { PageHeader } from "@/components/admin/page-parts";
 import { CmsNotice } from "@/components/cms/cms-notice";
 import { contentDefinitions } from "@/lib/cms/definitions";
 import { adminPath, contentGroups } from "@/lib/cms/public-paths";
@@ -18,11 +19,10 @@ export default async function ContentPage() {
 
   return (
     <>
-      <h1 className="text-headline">Contenido</h1>
-      <p className="mt-5 max-w-2xl text-lead text-muted-foreground">
-        Textos, datos y secciones del sitio. Todos los cambios se guardan como borrador y se revisan antes de
-        publicarse.
-      </p>
+      <PageHeader
+        title="Contenido"
+        description="Textos, datos y secciones del sitio. Todos los cambios se guardan como borrador y se revisan antes de publicarse."
+      />
       <CmsNotice />
 
       <div className="mt-12 grid max-w-5xl gap-x-12 gap-y-12 md:grid-cols-2">
@@ -31,16 +31,16 @@ export default async function ContentPage() {
             <h2 id={`grupo-${i}`} className="text-title">
               {group.title}
             </h2>
-            <ul className="mt-4 divide-y divide-border border-y border-border">
+            <ul className="mt-4 divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
               {group.types.map((type) => {
                 const count = pending.get(type);
                 return (
-                  <li key={type} className="py-2">
+                  <li key={type}>
                     <Link
                       href={adminPath(type)}
-                      className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 font-medium hover:text-sun-300"
+                      className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 px-5 py-2 font-medium transition-colors hover:bg-white/[0.04] hover:text-sun-300"
                     >
-                      <span className="underline underline-offset-4">{contentDefinitions[type].plural}</span>
+                      <span>{contentDefinitions[type].plural}</span>
                       {count !== undefined && (
                         <span className="text-sm font-normal text-sun-300">{count} por revisar</span>
                       )}

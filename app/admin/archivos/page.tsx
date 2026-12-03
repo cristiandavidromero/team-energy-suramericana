@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { PageHeader } from "@/components/admin/page-parts";
 import { MediaLibrary } from "@/components/cms/media-library";
 import { toLibraryItem } from "@/lib/cms/library-item";
 import { listMedia } from "@/lib/server/media";
@@ -16,11 +17,15 @@ export default async function MediaPage() {
 
   return (
     <>
-      <h1 className="text-headline">Fotos y videos</h1>
-      <p className="mt-5 max-w-2xl text-lead text-muted-foreground">
-        Archivos públicos del sitio. <strong className="text-foreground">No suba documentos de clientes</strong>,
-        facturas ni información privada.
-      </p>
+      <PageHeader
+        title="Fotos y videos"
+        description={
+          <>
+            Archivos públicos del sitio. <strong className="text-foreground">No suba documentos de clientes</strong>,
+            facturas ni información privada.
+          </>
+        }
+      />
       <MediaLibrary items={items} canManage={access.permissions.has("archivos.gestionar")} />
     </>
   );

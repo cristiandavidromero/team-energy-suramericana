@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { SignOutButton } from "@/components/access/sign-out-button";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { Logo } from "@/components/layout/logo";
-import type { Permission } from "@/lib/roles";
+import { adminGroups } from "@/lib/admin-sections";
 import { requirePage } from "@/lib/server/session";
 
 // Estas páginas esperan a comprobar la sesión antes de mostrarse. Es a propósito:
@@ -17,22 +17,6 @@ export const metadata: Metadata = {
   alternates: { canonical: null },
 };
 
-const sections: { label: string; href: string; permission: Permission }[] = [
-  { label: "Inicio", href: "/admin", permission: "panel.entrar" },
-  { label: "Proyectos", href: "/admin/proyectos", permission: "contenido.ver" },
-  { label: "Contenido", href: "/admin/contenido", permission: "contenido.ver" },
-  { label: "Fotos y videos", href: "/admin/archivos", permission: "contenido.ver" },
-  { label: "Proyectos de clientes", href: "/admin/proyectos-clientes", permission: "proyectos_privados.gestionar" },
-  { label: "Soporte", href: "/admin/soporte", permission: "soporte.atender" },
-  { label: "Pagos", href: "/admin/pagos", permission: "pagos.gestionar" },
-  { label: "Referidos", href: "/admin/referidos", permission: "referidos.gestionar" },
-  { label: "Comisiones", href: "/admin/comisiones", permission: "comisiones.gestionar" },
-  { label: "Clientes", href: "/admin/clientes", permission: "clientes.gestionar" },
-  { label: "Condiciones de referidos", href: "/admin/referidos/condiciones", permission: "referidos.condiciones" },
-  { label: "Usuarios", href: "/admin/usuarios", permission: "usuarios.ver" },
-  { label: "Auditoría", href: "/admin/auditoria", permission: "auditoria.ver" },
-  { label: "Mi cuenta", href: "/admin/cuenta", permission: "panel.entrar" },
-];
 
 // El layout no protege las páginas: cada una llama a `requirePage`.
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -59,15 +43,21 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
 async function Sidebar() {
   const access = await requirePage();
-  const items = sections
-    .filter((section) => access.permissions.has(section.permission))
-    .map(({ label, href }) => ({ label, href }));
+  const groups = [
+    { title: "", items: [{ label: "Inicio", href: "/admin" }] },
+    ...adminGroups.map((group) => ({
+      title: group.title,
+      items: group.sections
+        .filter((section) => access.permissions.has(section.permission))
+        .map(({ label, href }) => ({ label, href })),
+    })),
+  ].filter((group) => group.items.length > 0);
   // Una persona del equipo también puede ser cliente.
-  if (access.portal) items.push({ label: "Mi Team Energy", href: "/mi-team-energy" });
+  if (access.portal) groups.at(-1)?.items.push({ label: "Mi Team Energy", href: "/mi-team-energy" });
 
   return (
     <>
-      <AdminNav items={items} />
+      <AdminNav groups={groups} />
       <div className="flex items-center justify-between gap-4 lg:mt-auto lg:flex-col lg:items-start">
         <p className="min-w-0 text-sm">
           <span className="block truncate font-medium">{access.name}</span>

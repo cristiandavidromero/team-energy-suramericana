@@ -21,11 +21,7 @@ type UserControlsProps = {
 /** Cambios sobre otra persona. El servidor vuelve a comprobar cada uno. */
 export function UserControls({ user }: UserControlsProps) {
   return (
-    <details className="mt-5">
-      <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium underline underline-offset-4 hover:text-sun-300">
-        Cambiar el acceso<span className="sr-only"> de {user.name}</span>
-      </summary>
-      <div className="mt-5 flex flex-col gap-8">
+      <div className="flex flex-col gap-8">
         {/* La clave vuelve a cargar las casillas cuando cambian los roles guardados. */}
         <RolesForm key={user.roles.join()} user={user} />
         <div className="flex flex-wrap gap-3">
@@ -56,7 +52,6 @@ export function UserControls({ user }: UserControlsProps) {
           />
         </div>
       </div>
-    </details>
   );
 }
 
