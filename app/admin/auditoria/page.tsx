@@ -94,6 +94,8 @@ const actionLabels: Partial<Record<string, string>> = {
   "sistema.limpieza": "Limpieza diaria de datos vencidos",
   "empresa.renombrada": "Cambió el nombre de una empresa",
   "empresa.eliminada": "Eliminó una empresa",
+  "proyecto_privado.bitacora_agregada": "Agregó un día a la bitácora de obra",
+  "proyecto_privado.bitacora_eliminada": "Quitó un día de la bitácora de obra",
   "proyecto_privado.eliminado": "Eliminó un proyecto de cliente",
   "proyecto_privado.renombrado": "Cambió el nombre de un proyecto de cliente",
   "archivo.eliminado": "Eliminó un archivo de la biblioteca",

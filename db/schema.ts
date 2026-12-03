@@ -8,6 +8,7 @@ import {
   index,
   integer,
   jsonb,
+  numeric,
   pgEnum,
   pgTable,
   primaryKey,
@@ -555,6 +556,40 @@ export const projectFileAccess = pgTable(
       columns: [t.projectId, t.fileId],
       foreignColumns: [projectFile.projectId, projectFile.id],
     }),
+  ],
+);
+
+/**
+ * Bitácora de obra de un proyecto (hoja «Bitácora» de la plantilla de la
+ * empresa): personas, horas y lo instalado cada día. Solo la ve el equipo.
+ */
+export const workLog = pgTable(
+  "work_log",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => clientProject.id, { onDelete: "restrict" }),
+    day: date("day", { mode: "string" }).notNull(),
+    activity: text("activity").notNull(),
+    people: integer("people").notNull(),
+    /** Horas trabajadas por cada persona ese día. */
+    hoursPerPerson: numeric("hours_per_person", { precision: 4, scale: 1, mode: "number" }).notNull(),
+    modules: integer("modules"),
+    /** Potencia instalada ese día, en kWp. */
+    kwp: numeric("kwp", { precision: 10, scale: 3, mode: "number" }),
+    note: text("note").notNull().default(""),
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => authUser.id, { onDelete: "restrict" }),
+    createdAt: moment("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("work_log_project_idx").on(t.projectId, t.day),
+    check("work_log_people", sql`${t.people} between 1 and 500`),
+    check("work_log_hours", sql`${t.hoursPerPerson} > 0 and ${t.hoursPerPerson} <= 24`),
+    check("work_log_modules", sql`${t.modules} is null or ${t.modules} >= 0`),
+    check("work_log_kwp", sql`${t.kwp} is null or ${t.kwp} >= 0`),
   ],
 );
 

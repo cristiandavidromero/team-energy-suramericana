@@ -127,6 +127,20 @@
       "when": 1796309268353,
       "tag": "0017_permisos_fases_cronograma",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796310303189,
+      "tag": "0018_bitacora",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796310305890,
+      "tag": "0019_permisos_bitacora",
+      "breakpoints": true
     }
   ]
 }
