@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
-import { acceptInvitationAction } from "@/app/(acceso)/acceso/actions";
+import { acceptInvitationAction, checkInvitationAction } from "@/app/(acceso)/acceso/actions";
 import { buttonVariants } from "@/components/ui/button";
 import { authPost } from "@/lib/auth-request";
 import { MAX_PASSWORD, MIN_PASSWORD, passwordSchema } from "@/lib/password-policy";
@@ -70,10 +70,33 @@ export function ResetPasswordForm() {
   );
 }
 
-/** Crea la cuenta con el enlace de la invitación. */
+type LinkState = "revisando" | "valida" | "usada" | "no_valida" | { error: string };
+
+/** Crea el usuario con el enlace del correo. El enlace sirve una sola vez. */
 export function AcceptInvitationForm() {
   const token = useLinkToken();
   const [done, setDone] = useState(false);
+  const [link, setLink] = useState<LinkState>("revisando");
+  const [email, setEmail] = useState("");
+
+  // Antes de mostrar el formulario, revisa que el enlace todavía sirva.
+  useEffect(() => {
+    if (!token) return;
+    let active = true;
+    checkInvitationAction(token).then(
+      (result) => {
+        if (!active) return;
+        if (!result.ok) return setLink({ error: result.message });
+        setLink(result.data.status);
+        if (result.data.status === "valida") setEmail(result.data.email);
+      },
+      () => active && setLink({ error: "No hay conexión. Revise su internet y recargue la página." }),
+    );
+    return () => {
+      active = false;
+    };
+  }, [token]);
+
   const { error, pending, submit } = useNewPassword(async (password, form) => {
     const result = await acceptInvitationAction({ token: token ?? "", name: formText(form, "nombre"), password });
     if (!result.ok) return result.message;
@@ -82,19 +105,43 @@ export function AcceptInvitationForm() {
   });
 
   if (done) {
+    return <Done title="Su usuario está listo">Ingrese con su correo y su nueva contraseña.</Done>;
+  }
+  if (token === "") return <MissingLink />;
+  if (link === "usada") {
     return (
-      <Done title="Su cuenta está lista">
-        Ingrese con su correo y su nueva contraseña.
+      <Done title="Este usuario ya fue creado">
+        El enlace ya se usó y no sirve otra vez. Ingrese con su correo y su contraseña. Si la olvidó, use «Olvidé mi
+        contraseña» en el ingreso.
       </Done>
     );
   }
-  if (token === "") return <MissingLink />;
+  if (link === "no_valida") {
+    return (
+      <Done title="El enlace ya no sirve">
+        Venció o se anuló. Pida al administrador de Team Energy que cree su usuario de nuevo.
+      </Done>
+    );
+  }
+  if (typeof link === "object") return <Done title="No pudimos revisar el enlace">{link.error}</Done>;
+  if (link === "revisando" || token === null) {
+    return (
+      <p role="status" className="text-muted-foreground">
+        Revisando el enlace…
+      </p>
+    );
+  }
   return (
     <form onSubmit={submit} className="flex flex-col gap-6">
       <FormError message={error} />
+      {email && (
+        <p className="text-muted-foreground">
+          Usuario: <span className="font-medium break-all text-foreground">{email}</span>
+        </p>
+      )}
       <TextField label="Nombre completo" name="nombre" autoComplete="name" minLength={2} maxLength={80} />
       <NewPasswordFields />
-      <SubmitButton pending={pending || token === null}>Crear mi cuenta</SubmitButton>
+      <SubmitButton pending={pending}>Crear mi usuario</SubmitButton>
     </form>
   );
 }

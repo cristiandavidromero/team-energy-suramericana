@@ -102,10 +102,9 @@ function createAuth() {
         await sendAccountEmail({
           to: user.email,
           subject: "Cambie su contraseña de Team Energy",
-          lines: [
-            "Recibimos una solicitud para cambiar su contraseña. El enlace vence en 1 hora y solo se puede usar una vez.",
-            "Si no la pidió, ignore este mensaje: su contraseña no cambia.",
-          ],
+          title: "Cambiar la contraseña",
+          lines: ["Recibimos una solicitud para cambiar la contraseña de su usuario en Team Energy."],
+          note: "El enlace vence en 1 hora y solo se puede usar una vez. Si no lo pidió, ignore este mensaje: su contraseña no cambia.",
           action: { label: "Cambiar la contraseña", url: accountUrl("/acceso/restablecer", token) },
         });
       },
