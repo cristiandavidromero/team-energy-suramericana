@@ -24,6 +24,7 @@ import { getDb, type Executor } from "./db";
 import { ServiceError } from "./errors";
 import { createInvitation, deliverOrCancel } from "./invitations";
 import { removePrivateFile } from "./private-storage";
+import { eraseIfRoleless } from "./users";
 import { lockUserManagement } from "./user-lock";
 
 // Empresas, sus usuarios y los gestores de cada proyecto. Este permiso no deja
@@ -301,9 +302,6 @@ export async function removeMember(actor: Actor, organizationId: string, userId:
       .from(organizationMember)
       .where(eq(organizationMember.userId, userId))
       .limit(1);
-    if (!other) {
-      await tx.delete(userRole).where(and(eq(userRole.userId, userId), eq(userRole.role, "cliente")));
-    }
     await recordAudit(tx, {
       actorId: actor.userId,
       action: "empresa.usuario_quitado",
@@ -311,6 +309,7 @@ export async function removeMember(actor: Actor, organizationId: string, userId:
       entityId: id,
       details: { usuario: userId },
     });
+    if (!other) await dropClient(tx, actor.userId, userId);
   });
 }
 
@@ -543,6 +542,32 @@ export async function setProjectManager(actor: Actor, projectId: string, userId:
 
 /* ---------- Eliminar ---------- */
 
+/** Borra una empresa sin proyectos. Quien se queda sin empresas deja de ser cliente. */
+async function removeOrganization(tx: Executor, actorId: string, organizationId: string) {
+  const members = await tx
+    .select({ userId: organizationMember.userId })
+    .from(organizationMember)
+    .where(eq(organizationMember.organizationId, organizationId));
+  await tx.execute(sql`select delete_organization(${organizationId})`);
+  for (const { userId } of members) {
+    const [other] = await tx
+      .select({ id: organizationMember.organizationId })
+      .from(organizationMember)
+      .where(eq(organizationMember.userId, userId))
+      .limit(1);
+    if (!other) await dropClient(tx, actorId, userId);
+  }
+}
+
+/**
+ * Sin proyectos, una persona deja de ser cliente. Si no tiene otro rol (del
+ * equipo o de referidos), su cuenta se elimina (pedido del usuario).
+ */
+async function dropClient(tx: Executor, actorId: string, userId: string) {
+  await tx.delete(userRole).where(and(eq(userRole.userId, userId), eq(userRole.role, "cliente")));
+  await eraseIfRoleless(tx, actorId, userId, "se quedó sin proyectos ni roles");
+}
+
 /**
  * Elimina un proyecto con todo lo suyo: etapas, registros, documentos, soporte y
  * generación. No se puede si tiene pagos, que nunca se borran. La auditoría
@@ -587,7 +612,7 @@ export async function deleteClientProject(actor: Actor, projectId: string) {
       .where(eq(clientProject.organizationId, project.organizationId))
       .limit(1);
     if (!rest) {
-      await tx.execute(sql`select delete_organization(${project.organizationId})`);
+      await removeOrganization(tx, actor.userId, project.organizationId);
       await recordAudit(tx, {
         actorId: actor.userId,
         action: "empresa.eliminada",
@@ -614,7 +639,7 @@ export async function deleteOrganization(actor: Actor, organizationId: string) {
       .where(eq(clientProject.organizationId, id))
       .limit(1);
     if (project) throw new ServiceError("conflicto", "Primero elimine los proyectos de esta empresa.");
-    await tx.execute(sql`select delete_organization(${id})`);
+    await removeOrganization(tx, actor.userId, id);
     await recordAudit(tx, {
       actorId: actor.userId,
       action: "empresa.eliminada",

@@ -24,7 +24,6 @@ import {
   userRole,
 } from "@/db/schema";
 import { loadAccess, type Actor } from "@/lib/server/access";
-import { listClientProjects } from "@/lib/server/client-portal";
 import { closeDb, getDb } from "@/lib/server/db";
 import {
   addMember,
@@ -150,7 +149,7 @@ describe("eliminar proyectos de clientes", () => {
 });
 
 describe("eliminar empresas", () => {
-  it("pide eliminar antes sus proyectos; al eliminar el último, la empresa se borra y sus usuarios pierden el acceso", async () => {
+  it("pide eliminar antes sus proyectos; al eliminar el último, la empresa se borra y sus clientes se eliminan", async () => {
     const { id } = await createOrganization(admin, "Empresa para borrar");
     const person = await client();
     await addMember(admin, id, { email: person.email, name: "Cliente" });
@@ -162,9 +161,9 @@ describe("eliminar empresas", () => {
     const db = getDb();
     expect(await db.select().from(organization).where(eq(organization.id, id))).toEqual([]);
     expect(await db.select().from(organizationMember).where(eq(organizationMember.organizationId, id))).toEqual([]);
-    // La cuenta sigue: solo pierde la empresa.
-    expect(await db.select().from(authUser).where(eq(authUser.id, person.id))).toHaveLength(1);
-    expect(await listClientProjects(await signIn(person))).toEqual([]);
+    // Sin proyectos ni otros roles, su cuenta se elimina.
+    const [account] = await db.select().from(authUser).where(eq(authUser.id, person.id));
+    expect(account.deletedAt).not.toBeNull();
   });
 
   it("un gestor no puede", async () => {
@@ -243,5 +242,48 @@ describe("crear usuario con el correo de un cliente", () => {
     // La invitación del cliente sigue vigente.
     const [stillPending] = await getDb().select().from(invitation).where(eq(invitation.email, pendingEmail));
     expect(stillPending).toMatchObject({ revokedAt: null, roles: ["cliente"] });
+  });
+});
+
+describe("cuentas sin roles", () => {
+  it("al quitarle a un cliente su único proyecto, su cuenta se elimina; si tiene otro, solo pierde ese", async () => {
+    const { removeMember } = await import("@/lib/server/organizations");
+    const one = await createOrganization(admin, "Primer proyecto del cliente");
+    const two = await createOrganization(admin, "Segundo proyecto del cliente");
+    const person = await client();
+    await addMember(admin, one.id, { email: person.email, name: "Cliente" });
+    await addMember(admin, two.id, { email: person.email, name: "Cliente" });
+
+    await removeMember(admin, one.id, person.id);
+    const [kept] = await getDb().select().from(authUser).where(eq(authUser.id, person.id));
+    expect(kept.deletedAt).toBeNull();
+
+    await removeMember(admin, two.id, person.id);
+    const [gone] = await getDb().select().from(authUser).where(eq(authUser.id, person.id));
+    expect(gone.deletedAt).not.toBeNull();
+    expect(gone.email).not.toBe(person.email);
+  });
+
+  it("al eliminar el proyecto, sus clientes sin otros roles se eliminan; la cuenta del equipo queda", async () => {
+    const { id: organizationId } = await createOrganization(admin, "Proyecto con clientes para borrar");
+    const { id: projectId } = await createClientProject(admin, organizationId, "Proyecto con clientes");
+    const person = await client();
+    const staff = await signedIn(["editor"]);
+    await addMember(admin, organizationId, { email: person.email, name: "Cliente" });
+    await addMember(admin, organizationId, { email: staff.email, name: "Editor y cliente" });
+    await deleteClientProject(admin, projectId);
+    const rows = await getDb().select().from(authUser).where(eq(authUser.id, person.id));
+    expect(rows[0].deletedAt).not.toBeNull();
+    const [editor] = await getDb().select().from(authUser).where(eq(authUser.id, staff.id));
+    expect(editor.deletedAt).toBeNull();
+    expect(await getDb().select().from(userRole).where(eq(userRole.userId, staff.id))).toEqual([
+      expect.objectContaining({ role: "editor" }),
+    ]);
+  });
+
+  it("no deja quitarle todos los roles a una persona del equipo", async () => {
+    const { setStaffRoles } = await import("@/lib/server/users");
+    const staff = await signedIn(["editor"]);
+    await expect(setStaffRoles(admin, staff.id, [])).rejects.toEqual(code("datos_invalidos"));
   });
 });
