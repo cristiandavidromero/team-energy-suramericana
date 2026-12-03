@@ -37,7 +37,15 @@ export default async function UsersPage() {
         </p>
       )}
 
-      {canManage && !access.confirmed && <ConfirmIdentity minutes={CONFIRMATION_MINUTES} />}
+      {/* Cerrado: solo se pide el código a quien va a hacer un cambio. */}
+      {canManage && !access.confirmed && (
+        <details className="mt-10">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium underline underline-offset-4 hover:text-sun-300">
+            Invitar o cambiar usuarios
+          </summary>
+          <ConfirmIdentity minutes={CONFIRMATION_MINUTES} />
+        </details>
+      )}
 
       {canEdit && (
         <section aria-labelledby="invitar" className="mt-14">
