@@ -94,7 +94,7 @@ async function AllProjects({ access }: { access: Access }) {
       <Panel
         id="nuevo"
         title="Crear proyecto"
-        description="Después se abre la pestaña Acceso del cliente, para dar acceso a las personas del cliente."
+        description="Queda en la lista. Cuando quiera, dé acceso a las personas del cliente con el botón Acceso del cliente."
       >
         <FormBox className="max-w-xl">
           <CreateProject />

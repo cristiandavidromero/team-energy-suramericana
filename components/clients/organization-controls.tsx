@@ -17,32 +17,34 @@ import {
 } from "@/app/admin/client-actions";
 import { FormError, formText, SubmitButton, TextField } from "@/components/access/form-parts";
 import { ConfirmButton } from "@/components/admin/confirm-button";
-import { managedPath } from "@/lib/portal/paths";
 import { runAction } from "@/lib/run-action";
 
 import { RenameForm } from "./name-form";
 
 // Cambios de las empresas. El servidor vuelve a comprobar cada uno.
 
-/** Crea el proyecto y abre su pestaña de acceso, para dar acceso al cliente. */
+/** Crea el proyecto; aparece en la lista. El acceso del cliente se da después, en su pestaña. */
 export function CreateProject() {
-  const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
   const [error, setError] = useState<string>();
+  const [created, setCreated] = useState<string>();
   const [pending, startTransition] = useTransition();
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const name = formText(new FormData(event.currentTarget), "proyecto");
+    const name = formText(new FormData(event.currentTarget), "proyecto").trim();
     setError(undefined);
+    setCreated(undefined);
     startTransition(async () => {
       const result = await runAction(() => createProjectAction(name));
       if (!result.ok) return setError(result.message);
-      router.push(managedPath(result.data.projectId, "acceso"));
+      formRef.current?.reset();
+      setCreated(name);
     });
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-5">
+    <form ref={formRef} onSubmit={submit} className="flex flex-col gap-5">
       <FormError message={error} />
       <TextField
         label="Nombre del proyecto"
@@ -53,6 +55,9 @@ export function CreateProject() {
         maxLength={120}
       />
       <SubmitButton pending={pending}>Crear proyecto</SubmitButton>
+      <p aria-live="polite" className="text-sm">
+        {created && `Se creó el proyecto «${created}». Ya está en la lista.`}
+      </p>
     </form>
   );
 }
