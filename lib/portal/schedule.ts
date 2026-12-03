@@ -3,20 +3,17 @@ import { z } from "zod";
 // Etapas y avance de un proyecto privado. El avance siempre se calcula: nadie
 // escribe el porcentaje total.
 
-/**
- * Etapas iniciales del plan. No tienen peso: la empresa todavía no lo ha
- * definido (D10). Cada proyecto conserva sus propias etapas y pesos.
- */
-export const initialStages = [
-  "Ingeniería de detalle",
-  "Suministro de materiales",
-  "Instalación de módulos",
-  "Instalación eléctrica",
-  "Pruebas y puesta en marcha",
-  "Legalización y cierre documental",
-];
+export const MAX_STAGES = 60;
 
-export const MAX_STAGES = 20;
+/** Quién hace cada actividad, como en la plantilla de cronograma de la empresa. */
+export const responsibles = ["team_energy", "team_energy_cliente", "cliente"] as const;
+export type Responsible = (typeof responsibles)[number];
+
+export const responsibleLabel: Record<Responsible, string> = {
+  team_energy: "Team Energy",
+  team_energy_cliente: "Team Energy y cliente",
+  cliente: "Cliente",
+};
 
 const day = z.union([z.literal(""), z.iso.date("Revise las fechas de las etapas.")]);
 const percent = (label: string) =>
@@ -26,7 +23,9 @@ export const stageSchema = z
   .strictObject({
     /** Vacío en una etapa nueva. */
     id: z.union([z.literal(""), z.uuid()]),
-    name: z.string().trim().min(1, "Escriba el nombre de cada etapa.").max(120, "Use máximo 120 caracteres."),
+    name: z.string().trim().min(1, "Escriba el nombre de cada actividad.").max(120, "Use máximo 120 caracteres."),
+    phase: z.string().trim().max(80, "La fase: use máximo 80 caracteres.").default(""),
+    responsible: z.union([z.literal(""), z.enum(responsibles, "Elija el responsable de la lista.")]).default(""),
     weight: percent("Peso"),
     progress: percent("Avance"),
     plannedStart: day,
@@ -49,11 +48,11 @@ export const stageSchema = z
 
 export const stagesSchema = z
   .array(stageSchema)
-  .max(MAX_STAGES, `Use máximo ${MAX_STAGES} etapas.`)
+  .max(MAX_STAGES, `Use máximo ${MAX_STAGES} actividades.`)
   .refine((stages) => {
     const ids = stages.flatMap(({ id }) => id || []);
     return new Set(ids).size === ids.length;
-  }, "Hay una etapa repetida.");
+  }, "Hay una actividad repetida.");
 
 export type Stage = z.infer<typeof stageSchema>;
 
@@ -73,15 +72,64 @@ export function overallProgress(stages: readonly Weighted[]): number | undefined
   return Math.floor(stages.reduce((sum, { weight, progress }) => sum + weight * progress, 0) / 100);
 }
 
-export type StageStatus = "pendiente" | "en_curso" | "terminada";
+/**
+ * Estado de una actividad, como en la plantilla de la empresa. Se calcula, nadie
+ * lo escribe: «Atrasado» si pasó el fin previsto y no está completa.
+ * `today`: hoy en Colombia (AAAA-MM-DD).
+ */
+export type StageStatus = "sin_empezar" | "en_proceso" | "completado" | "atrasado";
 
-export function stageStatus({ progress, actualStart }: Pick<Stage, "progress" | "actualStart">): StageStatus {
-  if (progress === 100) return "terminada";
-  return actualStart || progress > 0 ? "en_curso" : "pendiente";
+export function stageStatus(
+  { progress, actualStart, plannedEnd }: Pick<Stage, "progress" | "actualStart" | "plannedEnd">,
+  today: string,
+): StageStatus {
+  if (progress === 100) return "completado";
+  if (plannedEnd && plannedEnd < today) return "atrasado";
+  return actualStart || progress > 0 ? "en_proceso" : "sin_empezar";
 }
 
 export const stageStatusLabel: Record<StageStatus, string> = {
-  pendiente: "Pendiente",
-  en_curso: "En curso",
-  terminada: "Terminada",
+  sin_empezar: "Sin empezar",
+  en_proceso: "En proceso",
+  completado: "Completado",
+  atrasado: "Atrasado",
 };
+
+/** Cuántas actividades hay en cada estado. */
+export function statusCounts(stages: readonly Stage[], today: string) {
+  const counts: Record<StageStatus, number> = { sin_empezar: 0, en_proceso: 0, completado: 0, atrasado: 0 };
+  for (const stage of stages) counts[stageStatus(stage, today)] += 1;
+  return counts;
+}
+
+/** Días entre dos fechas, contando las dos (como «Nº días» de la plantilla). */
+export function daysBetween(start: string, end: string) {
+  return Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86_400_000) + 1;
+}
+
+/** Fecha más `days` días (AAAA-MM-DD). */
+export function addDays(date: string, days: number) {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+/**
+ * Peso igual para cada actividad, como cuenta el avance la plantilla de la
+ * empresa. Suma exactamente 100: las primeras reciben el punto que sobra.
+ */
+export function evenWeights(count: number): number[] {
+  if (count === 0) return [];
+  const base = Math.floor(100 / count);
+  const extra = 100 - base * count;
+  return Array.from({ length: count }, (_, index) => base + (index < extra ? 1 : 0));
+}
+
+/** Agrupa las actividades seguidas que tienen la misma fase, en su orden. */
+export function groupByPhase<T extends Pick<Stage, "phase">>(stages: readonly T[]) {
+  const groups: { phase: string; stages: T[] }[] = [];
+  for (const stage of stages) {
+    const last = groups.at(-1);
+    if (last && last.phase === stage.phase) last.stages.push(stage);
+    else groups.push({ phase: stage.phase, stages: [stage] });
+  }
+  return groups;
+}

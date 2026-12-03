@@ -439,6 +439,10 @@ export const projectStage = pgTable(
       .references(() => clientProject.id, { onDelete: "restrict" }),
     position: integer("position").notNull(),
     name: text("name").notNull(),
+    /** Fase del cronograma a la que pertenece la actividad, por ejemplo «Comienzo de obra». */
+    phase: text("phase").notNull().default(""),
+    /** Quién hace la actividad: team_energy, team_energy_cliente o cliente. Vacío si no se indicó. */
+    responsible: text("responsible").notNull().default(""),
     /** Porcentaje del proyecto. Para mostrar el avance, deben sumar 100. */
     weight: integer("weight").notNull().default(0),
     progress: integer("progress").notNull().default(0),

@@ -34,7 +34,7 @@ type ProjectHomeProps = {
 
 /** Pantalla principal del proyecto. Solo muestra datos que el gestor marcó como visibles. */
 export function ProjectHome({ view, hrefFor, headingLevel, support = false, payments = false, generation = false }: ProjectHomeProps) {
-  const { name, info, stages, progress, records } = view;
+  const { name, info, stages, progress, records, today } = view;
   const hasSchedule = stages.length > 0;
 
   const summary = (kind: RecordKind) => {
@@ -49,7 +49,7 @@ export function ProjectHome({ view, hrefFor, headingLevel, support = false, paym
   const schedule = {
     href: hrefFor("cronograma"),
     label: "Cronograma",
-    detail: hasSchedule ? (stages.length === 1 ? "1 etapa" : `${stages.length} etapas`) : "Nada por ahora",
+    detail: hasSchedule ? (stages.length === 1 ? "1 actividad" : `${stages.length} actividades`) : "Nada por ahora",
   };
 
   return (
@@ -60,7 +60,7 @@ export function ProjectHome({ view, hrefFor, headingLevel, support = false, paym
           <section aria-label="Avance y etapas">
             {progress !== undefined && <ProjectProgress progress={progress} />}
             <div className="mt-8">
-              <StageLine stages={stages} />
+              <StageLine stages={stages} today={today} />
             </div>
           </section>
         )}

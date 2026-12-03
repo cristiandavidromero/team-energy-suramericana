@@ -34,7 +34,7 @@ export default async function PortalModulePage({ params }: Props) {
       ) : (
         <>
           <ModuleTitle project={view} title="Cronograma" />
-          <Schedule stages={view.stages} progress={view.progress} />
+          <Schedule stages={view.stages} progress={view.progress} today={view.today} />
         </>
       )}
     </PortalFrame>

@@ -40,9 +40,14 @@ Todo queda en la auditoría.
 Todo lo nuevo empieza **oculto**. El cliente ve algo solo cuando están visibles el proyecto, el registro y, si lo necesita, su archivo.
 
 1. **Datos:** escriba el estado y, si los tiene comprobados, la ubicación, la potencia con su unidad y las características técnicas. Guarde y pulse **Mostrar al cliente**.
-2. **Cronograma:** escriba el peso de cada etapa. **Los pesos deben sumar 100 %** y salir de un acuerdo con la empresa: no los invente. Con el avance de cada etapa, el portal calcula el avance total. Las fechas deben salir de documentos reales.
-   - Una etapa con avance necesita la fecha real de inicio.
-   - Al 100 % necesita la fecha real de fin.
+2. **Cronograma** (basado en la plantilla de la empresa «6. Plantilla_Cronograma_Actividades_Construccion.xlsx»):
+   - Un proyecto nuevo trae las **4 fases y 27 actividades** de la plantilla, con su responsable y el peso repartido por igual, **sin fechas**.
+   - **Usar la plantilla:** escriba el inicio del proyecto y pulse el botón; pone las fechas previstas con los días de la plantilla. Ajuste lo que no aplique (por ejemplo, el banco de baterías) y guarde.
+   - Cada actividad tiene fase, responsable (Team Energy, Team Energy y cliente, o Cliente), inicio previsto, **Nº días** (calcula el fin), avance, peso e inicio y fin reales.
+   - El **estado** se calcula solo: Sin empezar, En proceso, Completado o **Atrasado** (pasó el fin previsto y no está al 100 %).
+   - El avance total es la suma de peso × avance. **Repartir el peso por igual** hace lo mismo que la plantilla; si la empresa prefiere otros pesos, escríbalos (deben sumar 100 %).
+   - Con avance, la actividad necesita la fecha real de inicio; al 100 %, la de fin.
+   - El cliente ve el resumen por estado, el diagrama de barras con la línea de hoy y las actividades por fase.
 3. **Documentos, legalización, certificaciones, equipos, garantías y fotos:** pulse **Agregar**, guarde los datos y, en la siguiente pantalla, suba el archivo.
 4. Muestre el archivo (**Mostrar**) y después el registro (**Mostrar al cliente**).
 5. Revise todo en **Vista previa** antes de avisarle al cliente.
@@ -104,7 +109,7 @@ El cliente ve los últimos 30 días, el mes y el total. Un día sin lectura apar
 
 ## 7. Lo que ve el cliente
 
-- La pantalla principal muestra la placa del proyecto, el avance y las etapas (si el cronograma es visible) y los accesos a cada módulo.
+- La pantalla principal muestra la placa del proyecto, el avance, cada fase con cuántas actividades se completaron y los accesos a cada módulo.
 - En **Mi cuenta** puede cerrar sus otras sesiones, cambiar la contraseña y activar la verificación en dos pasos, que es opcional para los clientes y la recomendamos.
 - Si escribe la dirección de otro proyecto, ve "no encontrada", igual que si no existiera.
 

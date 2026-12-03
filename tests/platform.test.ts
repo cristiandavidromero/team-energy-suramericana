@@ -191,7 +191,7 @@ describe("base de datos", () => {
       organization_member: "can_see_payments",
       project_file: "status,visible_at",
       project_record: "archived_at,data,schema_version,stage_id,updated_at,version,visible_at",
-      project_stage: "actual_end,actual_start,name,planned_end,planned_start,position,progress,weight",
+      project_stage: "actual_end,actual_start,name,phase,planned_end,planned_start,position,progress,responsible,weight",
       referral_application: "reviewed_at,reviewed_by,status",
       referral_commission:
         "amount,approved_at,approved_by,base_amount,paid_by,paid_on,payment_reference,requested_at,requested_by,scheduled_on,status,updated_at,version",
