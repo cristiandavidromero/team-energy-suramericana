@@ -2,12 +2,12 @@ import "server-only";
 
 import { createHash, randomBytes } from "node:crypto";
 
-import { and, desc, eq, gt, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, gt, isNotNull, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { authAccount, authUser, invitation, organizationMember, userRole } from "@/db/schema";
 import { passwordSchema } from "@/lib/password-policy";
-import { staffRoles, type Role } from "@/lib/roles";
+import { isStaffRole, staffRoles, type Role } from "@/lib/roles";
 
 import { authorize, type Actor } from "./access";
 import { accountUrl, sendAccountEmail } from "./account-email";
@@ -84,17 +84,20 @@ export async function createInvitation(tx: Executor, input: NewInvitation, invit
       ...(input.organizationId ? { empresa: input.organizationId } : {}),
     },
   });
-  return { id: created.id, token, email: input.email };
+  return { id: created.id, token, email: input.email, staff: input.roles.some(isStaffRole) };
 }
 
-async function deliverInvitation({ email, token }: { email: string; token: string }) {
+async function deliverInvitation({ email, token, staff }: { email: string; token: string; staff: boolean }) {
   await sendAccountEmail({
     to: email,
     subject: "Se creó su usuario en Team Energy",
     title: "Su usuario está listo",
     lines: [
       `Se creó su usuario en la plataforma de Team Energy con este correo: ${email}.`,
-      "Para empezar, cree su contraseña con el botón. Al ingresar, verá la información y los proyectos que tiene asignados.",
+      // Solo el equipo usa la verificación en dos pasos; clientes y referidores entran con correo y contraseña.
+      staff
+        ? "Para empezar, cree su contraseña con el botón. Después activará la verificación en dos pasos con una aplicación en su celular."
+        : "Para empezar, cree su contraseña con el botón. Después entre con su correo y esa contraseña.",
     ],
     action: { label: "Crear mi contraseña", url: accountUrl("/acceso/invitacion", token) },
     note: `El enlace es personal, vence en ${INVITATION_HOURS} horas y solo se puede usar una vez. No lo comparta.`,
@@ -107,9 +110,35 @@ export async function inviteUser(actor: Actor, input: InviteInput) {
   const created = await getDb().transaction(async (tx) => {
     await lockUserManagement(tx);
     await authorize(tx, actor, "usuarios.gestionar");
+    await rejectClientEmail(tx, data.email);
     return createInvitation(tx, data, actor.userId);
   });
   await deliverOrCancel(created);
+}
+
+/**
+ * Un correo de cliente no se convierte en usuario del equipo desde «Crear usuario»:
+ * los clientes entran solo con correo y contraseña, y su acceso se maneja en
+ * la pestaña «Acceso del cliente» de cada proyecto.
+ */
+async function rejectClientEmail(tx: Executor, email: string) {
+  const [client] = await tx
+    .select({ id: authUser.id })
+    .from(authUser)
+    .innerJoin(userRole, and(eq(userRole.userId, authUser.id), eq(userRole.role, "cliente")))
+    .where(eq(authUser.email, email));
+  const [pendingClient] = await tx
+    .select({ id: invitation.id })
+    .from(invitation)
+    .where(
+      and(eq(invitation.email, email), pending, gt(invitation.expiresAt, sql`now()`), isNotNull(invitation.organizationId)),
+    );
+  if (client || pendingClient) {
+    throw new ServiceError(
+      "conflicto",
+      "Ese correo es de un cliente. Los clientes no se crean aquí: su acceso se da en la pestaña Acceso del cliente de su proyecto.",
+    );
+  }
 }
 
 /** Envía el enlace. Si falla, anula la invitación y lo informa. */

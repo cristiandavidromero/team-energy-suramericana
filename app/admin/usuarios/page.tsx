@@ -235,7 +235,7 @@ export default async function UsersPage() {
         <Panel
           id="crear"
           title="Crear usuario"
-          description="La persona recibe un correo para crear su contraseña y activar la verificación en dos pasos."
+          description="Para personas del equipo. La persona recibe un correo para crear su contraseña y activar la verificación en dos pasos. Los clientes no se crean aquí: se les da acceso en la pestaña Acceso del cliente de su proyecto, y solo usan correo y contraseña."
         >
           <FormBox>
             <InviteForm />
