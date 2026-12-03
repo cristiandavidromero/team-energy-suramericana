@@ -40,7 +40,7 @@ export function VersionedForm<F, D>(props: VersionedFormProps<F, D>) {
 
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved.form);
   const newer = version > saved.version;
-  useUnsavedWarning(dirty);
+  const unsavedDialog = useUnsavedWarning(dirty);
 
   function load() {
     setSaved({ version, form: current });
@@ -72,6 +72,7 @@ export function VersionedForm<F, D>(props: VersionedFormProps<F, D>) {
 
   return (
     <>
+      {unsavedDialog}
       {before?.(!dirty && !pending && version === saved.version, draft)}
       <section aria-labelledby="datos" className="mt-16">
         <h2 id="datos" className="mb-8 text-title">

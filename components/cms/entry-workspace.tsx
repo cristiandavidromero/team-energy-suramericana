@@ -90,7 +90,7 @@ export function EntryWorkspace<D, F>(props: EntryWorkspaceProps<D, F>) {
 
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved.draft);
   const newer = entry.revisionNumber > saved.number;
-  useUnsavedWarning(dirty);
+  const unsavedDialog = useUnsavedWarning(dirty);
 
   function load() {
     const next = loaded();
@@ -124,6 +124,7 @@ export function EntryWorkspace<D, F>(props: EntryWorkspaceProps<D, F>) {
 
   return (
     <div className="mt-8">
+      {unsavedDialog}
       <Publishing
         type={type}
         entry={entry}

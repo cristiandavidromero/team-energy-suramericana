@@ -25,7 +25,7 @@ export function NewDraft<F, D>({ empty, fromForm, create, pathFor, label, childr
   const [created, setCreated] = useState<string>();
   const [error, setError] = useState<SaveError>();
   const dirty = !created && JSON.stringify(draft) !== JSON.stringify(empty);
-  useUnsavedWarning(dirty);
+  const unsavedDialog = useUnsavedWarning(dirty);
 
   async function save() {
     const result = fromForm(draft);
@@ -47,6 +47,7 @@ export function NewDraft<F, D>({ empty, fromForm, create, pathFor, label, childr
 
   return (
     <div className="mt-10">
+      {unsavedDialog}
       {children(draft, setDraft)}
       <SaveBar
         label={label}
