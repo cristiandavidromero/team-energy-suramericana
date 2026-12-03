@@ -71,9 +71,11 @@ export function RenameClientProject({ id, name }: { id: string; name: string }) 
   );
 }
 
-export function DeleteClientProject({ id, name }: { id: string; name: string }) {
+export function DeleteClientProject({ id, name, afterDelete }: { id: string; name: string; afterDelete?: string }) {
+  const router = useRouter();
   return (
     <ConfirmButton
+      onDone={afterDelete ? () => router.push(afterDelete) : undefined}
       label="Eliminar proyecto"
       subject={name}
       warning="Se borra para siempre con sus etapas, documentos, fotos, soporte y generación. El cliente deja de verlo. No se puede si tiene pagos registrados. No se puede deshacer."

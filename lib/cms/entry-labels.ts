@@ -11,3 +11,8 @@ export const draftLabel: Record<EntryState["draft"], string> = {
   borrador: "Borrador sin enviar",
   en_revision: "En revisión",
 };
+
+/** Lo que pasa al eliminar un contenido, según lo que ve el público. */
+export function deleteWarning(visibility: "sin_publicar" | "publicado" | "oculto") {
+  return `${visibility === "publicado" ? "Deja de aparecer en el sitio de inmediato y s" : "S"}e borra para siempre, con todas sus versiones. Sus fotos y videos quedan en la biblioteca. No se puede deshacer.`;
+}

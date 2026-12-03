@@ -300,9 +300,10 @@ describe("permisos y orden", () => {
   it("cada rol solo hace lo que le corresponde", async () => {
     const { id, revisionId, data } = await published();
     const actions: Record<string, [allowed: string[], run: (actor: Actor) => Promise<unknown>]> = {
-      ver: [["editor", "publicador"], (a) => listEntries(a, "proyecto")],
-      abrir: [["editor", "publicador"], (a) => getEntry(a, "proyecto", id)],
-      previsualizar: [["editor", "publicador"], (a) => getRevisionForPreview(a, "proyecto", id, revisionId)],
+      // El administrador ve los contenidos para poder eliminarlos.
+      ver: [["administrador", "editor", "publicador"], (a) => listEntries(a, "proyecto")],
+      abrir: [["administrador", "editor", "publicador"], (a) => getEntry(a, "proyecto", id)],
+      previsualizar: [["administrador", "editor", "publicador"], (a) => getRevisionForPreview(a, "proyecto", id, revisionId)],
       crear: [["editor"], (a) => createEntry(a, "proyecto", project())],
       guardar: [["editor"], (a) => saveDraft(a, "proyecto", id, revisionId, data)],
       enviar: [["editor"], (a) => submitForReview(a, "proyecto", id, revisionId)],
@@ -393,15 +394,11 @@ describe("eliminar contenidos", () => {
   const revisions = async (id: string) =>
     getDb().select().from(contentRevision).where(eq(contentRevision.entryId, id));
 
-  it("no elimina lo que el público está viendo: primero hay que ocultarlo", async () => {
+  it("elimina también lo publicado, con sus versiones y direcciones anteriores", async () => {
     const photo = await asset();
     const { id, revisionId, data } = await published(project({ gallery: [{ assetId: photo, alt: "Foto" }] }));
     // Una dirección anterior, para comprobar que también se borra.
     await update(id, revisionId, { ...data, slug: `${data.slug}-nuevo` });
-    await expect(deleteEntry(publisher, "proyecto", id)).rejects.toEqual(code("conflicto"));
-    expect(await row(id)).toBeDefined();
-
-    await setEntryHidden(publisher, "proyecto", id, true);
     await deleteEntry(publisher, "proyecto", id);
     expect(await row(id)).toBeUndefined();
     expect(await revisions(id)).toEqual([]);
@@ -412,12 +409,13 @@ describe("eliminar contenidos", () => {
       .select()
       .from(auditEvent)
       .where(and(eq(auditEvent.entityId, id), eq(auditEvent.action, "contenido.eliminado")));
-    expect(event).toMatchObject({ actorId: publisher.userId, details: { versiones: 2 } });
+    expect(event).toMatchObject({ actorId: publisher.userId, details: { versiones: 2, estaba: "publicado" } });
   });
 
-  it("elimina un borrador que nunca se publicó", async () => {
+  it("el administrador también puede eliminar, aunque no publique", async () => {
+    const { actor: admin } = await signedIn(["administrador"]);
     const { id } = await createEntry(editor, "proyecto", project());
-    await deleteEntry(publisher, "proyecto", id);
+    await deleteEntry(admin, "proyecto", id);
     expect(await row(id)).toBeUndefined();
   });
 

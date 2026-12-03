@@ -448,7 +448,10 @@ export async function setProjectManager(actor: Actor, projectId: string, userId:
  * conserva que existió.
  */
 export async function deleteClientProject(actor: Actor, projectId: string) {
-  const files = await manage(actor, async (tx) => {
+  // Sin confirmar la identidad otra vez (pedido del usuario): el ingreso al panel ya pidió el código.
+  const files = await getDb().transaction(async (tx) => {
+    await lockUserManagement(tx);
+    await authorize(tx, actor, "clientes.gestionar");
     const [project] = await tx
       .select({ id: clientProject.id, name: clientProject.name, organizationId: clientProject.organizationId })
       .from(clientProject)

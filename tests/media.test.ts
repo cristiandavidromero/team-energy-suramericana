@@ -178,12 +178,12 @@ describe("almacén y permisos", () => {
     }
   });
 
-  it("solo el Editor cambia la biblioteca; el Editor y el Publicador la ven", async () => {
+  it("solo el Editor cambia la biblioteca; el Editor, el Publicador y el Administrador la ven", async () => {
     const { asset } = await uploadImage(editor, await picture().png().toBuffer(), details);
     const photo = await picture().png().toBuffer();
     const actions: Record<string, [string[], (actor: Actor) => Promise<unknown>]> = {
-      ver: [["editor", "publicador"], (a) => listMedia(a)],
-      consultar: [["editor", "publicador"], (a) => getMedia(a, [asset.id])],
+      ver: [["administrador", "editor", "publicador"], (a) => listMedia(a)],
+      consultar: [["administrador", "editor", "publicador"], (a) => getMedia(a, [asset.id])],
       autorizar: [["editor"], (a) => authorizeUpload(a)],
       subirFoto: [["editor"], (a) => uploadImage(a, photo, details)],
       subirVideo: [["editor"], (a) => uploadVideo(a, photo, photo, details)],

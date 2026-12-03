@@ -470,12 +470,12 @@ describe("invitaciones", () => {
 
 describe("permisos", () => {
   it("cada rol tiene solo los permisos acordados", () => {
-    const admin = ["auditoria.ver", "clientes.gestionar", "panel.entrar", "referidos.condiciones", "usuarios.gestionar", "usuarios.ver"];
+    const admin = ["auditoria.ver", "clientes.gestionar", "contenido.eliminar", "contenido.ver", "panel.entrar", "referidos.condiciones", "usuarios.gestionar", "usuarios.ver"];
     const staff = ["panel.entrar"];
     const expected: Record<(typeof roleNames)[number], string[]> = {
       administrador: admin,
       editor: ["archivos.gestionar", "contenido.editar", "contenido.ver", ...staff],
-      publicador: ["contenido.publicar", "contenido.ver", ...staff],
+      publicador: ["contenido.eliminar", "contenido.publicar", "contenido.ver", ...staff],
       gestor_proyectos: [...staff, "proyectos_privados.gestionar"],
       comercial: [...staff, "referidos.gestionar"],
       finanzas: ["comisiones.gestionar", "pagos.gestionar", ...staff],

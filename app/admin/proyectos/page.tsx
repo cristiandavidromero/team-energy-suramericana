@@ -33,7 +33,12 @@ export default async function ProjectsAdminPage() {
 
       <CmsNotice />
 
-      <EntryList type="proyecto" entries={entries} canPublish={canPublish} />
+      <EntryList
+        type="proyecto"
+        entries={entries}
+        canPublish={canPublish}
+        canDelete={access.permissions.has("contenido.eliminar")}
+      />
 
       <Indicators {...report} />
     </>
