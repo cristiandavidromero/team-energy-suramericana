@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { DetailList, PageHeader } from "@/components/admin/page-parts";
 import { BackLink } from "@/components/cms/back-link";
 import { AdjustmentForm, CommissionSteps } from "@/components/referrals/team-controls";
 import { formatMoment } from "@/lib/format-moment";
@@ -39,30 +40,25 @@ export default async function CommissionPage({ params }: PageProps<"/admin/comis
 
   return (
     <>
-      <BackLink href="/admin/comisiones">Volver a comisiones</BackLink>
-      <p className="mt-2 font-medium text-sun-300">Comisión</p>
-      <h1 className="text-headline break-words">{item.lead}</h1>
+      <PageHeader title={item.lead}>
+        <BackLink href="/admin/comisiones">Volver a comisiones</BackLink>
+        <p className="mt-2 font-medium text-sun-300">Comisión</p>
+      </PageHeader>
       {item.termsExample && (
         <p role="note" className="mt-8 max-w-3xl rounded-md bg-sun-500/10 p-5 leading-relaxed">
           Esta comisión usa condiciones ficticias. Sirve solo para probar el programa.
         </p>
       )}
       {/* Anuncia el estado nuevo después de cada paso. */}
-      <dl aria-live="polite" className="mt-8 grid max-w-3xl gap-x-8 gap-y-3 sm:grid-cols-[auto_1fr]">
-        {facts
-          .filter(([, value]) => value)
-          .map(([label, value]) => (
-            <div key={label} className="contents">
-              <dt className="text-muted-foreground">{label}</dt>
-              <dd className="break-words">{value}</dd>
-            </div>
-          ))}
-      </dl>
+      <DetailList
+        live
+        items={facts.flatMap(([label, value]) => (value ? [{ label, value }] : []))}
+      />
       <p className="mt-4 max-w-2xl text-sm text-muted-foreground">
         Comisión = base × porcentaje, redondeada al peso más cercano. Los impuestos y las retenciones los confirma Contabilidad.
       </p>
 
-      <section aria-labelledby="siguiente" className="mt-14">
+      <section aria-labelledby="siguiente" className="mt-12 max-w-3xl rounded-lg border border-border bg-card p-5 sm:p-7">
         <h2 id="siguiente" className="text-title">
           Siguiente paso
         </h2>
@@ -84,7 +80,7 @@ export default async function CommissionPage({ params }: PageProps<"/admin/comis
         )}
       </section>
 
-      <section aria-labelledby="historial" className="mt-14 max-w-3xl">
+      <section aria-labelledby="historial" className="mt-12 max-w-3xl">
         <h2 id="historial" className="text-title">
           Historial
         </h2>

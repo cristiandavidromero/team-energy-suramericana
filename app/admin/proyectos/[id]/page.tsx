@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { PageHeader } from "@/components/admin/page-parts";
 import { BackLink } from "@/components/cms/back-link";
 import { ProjectWorkspace } from "@/components/cms/project-workspace";
 import { toLibraryItem } from "@/lib/cms/library-item";
@@ -26,8 +27,9 @@ export default async function ProjectAdminPage({ params }: PageProps<"/admin/pro
 
   return (
     <>
-      <BackLink href="/admin/proyectos">Volver a los proyectos</BackLink>
-      <h1 className="mt-2 text-headline break-words">{entry.data.name || "Proyecto sin nombre"}</h1>
+      <PageHeader title={entry.data.name || "Proyecto sin nombre"}>
+        <BackLink href="/admin/proyectos">Volver a los proyectos</BackLink>
+      </PageHeader>
       <ProjectWorkspace
         key={entry.id}
         entry={{

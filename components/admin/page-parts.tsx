@@ -120,3 +120,42 @@ export function Figures({ items }: { items: { label: string; value: React.ReactN
     </dl>
   );
 }
+
+/** Ficha de datos: etiqueta a la izquierda y valor a la derecha, en filas. */
+export function DetailList({
+  items,
+  className,
+  live,
+}: {
+  items: { label: string; value: React.ReactNode; mono?: boolean }[];
+  className?: string;
+  /** Anuncia los cambios (por ejemplo, el estado nuevo después de un paso). */
+  live?: boolean;
+}) {
+  return (
+    <dl
+      aria-live={live ? "polite" : undefined}
+      className={cn("mt-8 max-w-3xl divide-y divide-border overflow-hidden rounded-lg border border-border bg-card", className)}
+    >
+      {items.map((item) => (
+        <div key={item.label} className="grid gap-1 px-5 py-3.5 sm:grid-cols-[13rem_1fr] sm:gap-6">
+          <dt className="text-sm text-muted-foreground sm:pt-0.5">{item.label}</dt>
+          <dd className={cn("min-w-0 break-words", item.mono && "font-mono")}>{item.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Pestañas de secciones o filtros, como enlaces. */
+export function Tabs({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <nav aria-label={label} className="mt-8 rounded-lg border border-border bg-card p-1.5">
+      <ul className="flex flex-wrap gap-1">{children}</ul>
+    </nav>
+  );
+}
+
+/** Clase de cada pestaña. La actual lleva `aria-current`. */
+export const tabClass =
+  "inline-flex min-h-10 items-center rounded-md px-3.5 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:bg-white/[0.05] hover:text-foreground aria-[current]:bg-sun-500/12 aria-[current]:font-medium aria-[current]:text-sun-300";

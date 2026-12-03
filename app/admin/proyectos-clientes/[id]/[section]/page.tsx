@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { EmptyState, Status, type Tone } from "@/components/admin/page-parts";
 import { ManagedHeader } from "@/components/clients/managed-nav";
 import { buttonVariants } from "@/components/ui/button";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { RecordKind } from "@/lib/portal/kinds";
 import { kindFromSlug, managedPath } from "@/lib/portal/paths";
 import { recordTypes } from "@/lib/portal/record-types";
@@ -18,10 +20,12 @@ export const instant = false;
 
 type RecordRow = Awaited<ReturnType<typeof listManagedRecords>>["records"][number];
 
-function statusOf(record: RecordRow) {
-  if (record.archived) return "Archivado";
-  if (!record.visible) return "Oculto";
-  return record.waitingForFile ? "El cliente no lo ve: falta mostrar un archivo" : "Marcado como visible";
+function statusOf(record: RecordRow): { tone: Tone; text: string } {
+  if (record.archived) return { tone: "off", text: "Archivado" };
+  if (!record.visible) return { tone: "off", text: "Oculto" };
+  return record.waitingForFile
+    ? { tone: "attention", text: "El cliente no lo ve: falta mostrar un archivo" }
+    : { tone: "ok", text: "Visible para el cliente" };
 }
 
 export default async function RecordsPage({ params }: PageProps<"/admin/proyectos-clientes/[id]/[section]">) {
@@ -36,40 +40,62 @@ export default async function RecordsPage({ params }: PageProps<"/admin/proyecto
   const active = result.records.filter((record) => !record.archived);
   const archived = result.records.filter((record) => record.archived);
 
-  const renderList = (records: RecordRow[]) => (
-    <ul className="max-w-4xl divide-y divide-border border-y border-border">
-      {records.map((record) => (
-        <li key={record.id} className="py-4">
-          <Link
-            href={managedPath(id, section, record.id)}
-            className="inline-flex min-h-11 items-center font-medium break-words underline underline-offset-4 hover:text-sun-300"
-          >
-            {record.title}
-          </Link>
-          <p className="text-sm text-muted-foreground">
-            <span className={record.waitingForFile ? "text-sun-300" : undefined}>{statusOf(record)}</span>.{" "}
-            {record.files === 1 ? "1 versión de archivo" : `${record.files} versiones de archivo`}
-          </p>
-        </li>
-      ))}
-    </ul>
+  const renderList = (records: RecordRow[], caption: string) => (
+    <Table caption={caption}>
+      <TableHeader>
+        <TableRow>
+          <TableHead>{type.name}</TableHead>
+          <TableHead>Estado</TableHead>
+          <TableHead className="text-right">Versiones de archivo</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {records.map((record) => {
+          const status = statusOf(record);
+          return (
+            <TableRow key={record.id}>
+              <TableCell className="min-w-56">
+                <Link
+                  href={managedPath(id, section, record.id)}
+                  className="inline-flex min-h-11 items-center font-medium break-words underline-offset-4 hover:text-sun-300 hover:underline"
+                >
+                  {record.title}
+                </Link>
+              </TableCell>
+              <TableCell>
+                <Status tone={status.tone}>{status.text}</Status>
+              </TableCell>
+              <TableCell className="text-right font-mono">{record.files}</TableCell>
+            </TableRow>
+          );
+        })}
+      </TableBody>
+    </Table>
   );
 
   return (
     <>
-      <ManagedHeader project={{ id, name: result.projectName }} title={type.plural} section={section} />
-      <div className="mt-10">
-        <Link href={managedPath(id, section, "nuevo")} className={buttonVariants()}>
-          Agregar: {type.name.toLowerCase()}
-        </Link>
-      </div>
-      <div className="mt-10">{active.length > 0 ? renderList(active) : <p>Todavía no hay nada aquí.</p>}</div>
+      <ManagedHeader
+        project={{ id, name: result.projectName }}
+        title={type.plural}
+        section={section}
+        action={
+          <Link href={managedPath(id, section, "nuevo")} className={buttonVariants({ size: "lg" })}>
+            Agregar: {type.name.toLowerCase()}
+          </Link>
+        }
+      />
+      {active.length > 0 ? (
+        renderList(active, type.plural)
+      ) : (
+        <EmptyState>Todavía no hay nada aquí. Use «Agregar» para crear el primero.</EmptyState>
+      )}
       {archived.length > 0 && (
         <details className="mt-8">
           <summary className="inline-flex min-h-11 cursor-pointer items-center underline underline-offset-4 hover:text-sun-300">
             Ver los archivados ({archived.length})
           </summary>
-          <div className="mt-3">{renderList(archived)}</div>
+          {renderList(archived, "Archivados")}
         </details>
       )}
     </>

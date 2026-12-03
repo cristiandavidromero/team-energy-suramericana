@@ -3,8 +3,10 @@ import Link from "next/link";
 import type { Route } from "next";
 import { notFound } from "next/navigation";
 
+import { DetailList, PageHeader } from "@/components/admin/page-parts";
 import { BackLink } from "@/components/cms/back-link";
 import { LeadControls } from "@/components/referrals/team-controls";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatMoment } from "@/lib/format-moment";
 import { leadStatusLabel, leadTransitions, modalityLabel } from "@/lib/referrals/rules";
 import { undefinedIfMissing } from "@/lib/server/errors";
@@ -38,8 +40,9 @@ export default async function LeadPage({ params }: PageProps<"/admin/referidos/[
 
   return (
     <>
-      <BackLink href="/admin/referidos">Volver a referidos</BackLink>
-      <h1 className="mt-2 text-headline break-words">{lead.name}</h1>
+      <PageHeader title={lead.name}>
+        <BackLink href="/admin/referidos">Volver a referidos</BackLink>
+      </PageHeader>
       {lead.duplicateOf && (
         <p role="note" className="mt-8 max-w-3xl rounded-md bg-sun-500/10 p-5 leading-relaxed">
           Otro prospecto activo tiene la misma identificación. El referidor solo ve «En revisión». Decida si no se acepta o, si el
@@ -47,14 +50,7 @@ export default async function LeadPage({ params }: PageProps<"/admin/referidos/[
         </p>
       )}
       {/* Anuncia el estado nuevo después de cada paso. */}
-      <dl aria-live="polite" className="mt-8 grid max-w-3xl gap-x-8 gap-y-3 sm:grid-cols-[auto_1fr]">
-        {facts.map(([label, value, mono]) => (
-          <div key={label} className="contents">
-            <dt className="text-muted-foreground">{label}</dt>
-            <dd className={mono ? "font-mono break-words" : "break-words"}>{value || "No lo indicó"}</dd>
-          </div>
-        ))}
-      </dl>
+      <DetailList live items={facts.map(([label, value, mono]) => ({ label, value: value || "No lo indicó", mono }))} />
       {lead.notes && <p className="mt-6 max-w-2xl leading-relaxed whitespace-pre-line">{lead.notes}</p>}
 
       <section aria-labelledby="coincidencias" className="mt-14 max-w-3xl">
@@ -62,24 +58,39 @@ export default async function LeadPage({ params }: PageProps<"/admin/referidos/[
           Posibles duplicados
         </h2>
         {lead.matches.length > 0 ? (
-          <ul className="mt-5 divide-y divide-border border-y border-border">
-            {lead.matches.map((match) => (
-              <li key={match.id} className="py-4">
-                <Link href={`/admin/referidos/${match.id}` as Route} className="font-medium underline underline-offset-4 hover:text-sun-300">
-                  {match.name}
-                </Link>
-                <p className="text-sm text-muted-foreground">
-                  {leadStatusLabel[match.status]}. {match.reasons.join(", ")}. Registrado: {formatMoment(match.createdAt)}
-                </p>
-              </li>
-            ))}
-          </ul>
+          <Table caption="Posibles duplicados">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Prospecto</TableHead>
+                <TableHead>Estado</TableHead>
+                <TableHead>Coincide en</TableHead>
+                <TableHead>Registrado</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {lead.matches.map((match) => (
+                <TableRow key={match.id}>
+                  <TableCell className="min-w-40">
+                    <Link
+                      href={`/admin/referidos/${match.id}` as Route}
+                      className="inline-flex min-h-11 items-center font-medium underline-offset-4 hover:text-sun-300 hover:underline"
+                    >
+                      {match.name}
+                    </Link>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap">{leadStatusLabel[match.status]}</TableCell>
+                  <TableCell>{match.reasons.join(", ")}</TableCell>
+                  <TableCell className="whitespace-nowrap text-muted-foreground">{formatMoment(match.createdAt)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         ) : (
           <p className="mt-4 text-muted-foreground">No hay otros prospectos con la misma identificación, teléfono o correo.</p>
         )}
       </section>
 
-      <section aria-labelledby="cambiar" className="mt-14">
+      <section aria-labelledby="cambiar" className="mt-12 max-w-3xl rounded-lg border border-border bg-card p-5 sm:p-7">
         <h2 id="cambiar" className="text-title">
           Cambiar el estado
         </h2>
