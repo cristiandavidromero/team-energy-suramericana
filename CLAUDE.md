@@ -178,7 +178,7 @@ docs/brief.md
   - Cada servicio de `lib/server/` empieza con `authorize`. Los cambios de usuarios toman antes `lockUserManagement` y la auditoría se guarda en la misma transacción.
   - Una tabla nueva necesita permisos en otra migración y en las pruebas. Nunca cambie una migración ya aplicada.
   - Las rutas nuevas de Better Auth quedan cerradas hasta agregarlas a `allowedAuthRoutes`. Revise el código de Better Auth antes de actualizarlo.
-  - Proyectos de clientes: se crean **visibles** y con la cuenta principal asignada (`PERMANENT_MANAGER_EMAIL`, por defecto teamenergysuramerica@gmail.com), que no se puede quitar. El panel ya no tiene «Ocultar al cliente» para el proyecto; los registros y archivos siguen empezando ocultos.
+  - Proyectos de clientes: se crean solo con el nombre en `/admin/proyectos-clientes` (`createProject`, que crea su «empresa» con el mismo nombre). La pestaña **Acceso del cliente** (`/admin/proyectos-clientes/[id]/acceso`, permiso `clientes.gestionar`) reemplaza a `/admin/clientes`, que ahora redirige. Al eliminar el último proyecto se borra su empresa. Se crean **visibles** y con la cuenta principal asignada (`PERMANENT_MANAGER_EMAIL`, por defecto teamenergysuramerica@gmail.com), que no se puede quitar. El panel ya no tiene «Ocultar al cliente» para el proyecto; los registros y archivos siguen empezando ocultos.
   - El código del segundo factor se pide **solo al iniciar sesión** (pedido del usuario, 2 de diciembre de 2026). Ninguna acción del panel vuelve a pedirlo.
   - Las páginas privadas llevan `export const instant = false` y `requirePage`. El layout no las protege.
   - En la API, `await connection()` va fuera del `try`: si se captura la señal de Next, queda guardado un error como respuesta fija.

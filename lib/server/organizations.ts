@@ -372,31 +372,60 @@ export async function createClientProject(actor: Actor, organizationId: string, 
 }
 
 /**
- * Crea el proyecto de una vez, sin crear antes la empresa: si el cliente no
- * existe, se crea con ese nombre (o con el del proyecto, si no se escribe).
+ * Crea un proyecto solo con su nombre. Su «cliente» (el grupo de personas que lo
+ * ven) se crea con el mismo nombre; si ya existe, se agrega un número.
  */
-export async function createProjectForClient(actor: Actor, input: { project: string; client?: string }) {
-  const value = projectName.parse(input.project);
-  const clientName = input.client?.trim() ? organizationName.parse(input.client) : value;
+export async function createProject(actor: Actor, input: string) {
+  const value = projectName.parse(input);
   return manage(actor, async (tx) => {
-    const existing = (await tx.select({ id: organization.id, name: organization.name }).from(organization)).find(
-      (row) => nameKey(row.name) === nameKey(clientName),
-    );
-    let organizationId = existing?.id;
-    if (!organizationId) {
-      const [created] = await tx.insert(organization).values({ name: clientName }).returning({ id: organization.id });
-      organizationId = created.id;
-      await recordAudit(tx, {
-        actorId: actor.userId,
-        action: "empresa.creada",
-        entityType: "empresa",
-        entityId: created.id,
-        details: { nombre: clientName },
-      });
-    }
-    const project = await insertProject(tx, actor, organizationId, value);
-    return { organizationId, projectId: project.id };
+    const taken = new Set((await tx.select({ name: organization.name }).from(organization)).map((row) => nameKey(row.name)));
+    let clientName = value;
+    for (let n = 2; taken.has(nameKey(clientName)); n += 1) clientName = `${value} (${n})`;
+    const [created] = await tx.insert(organization).values({ name: clientName }).returning({ id: organization.id });
+    await recordAudit(tx, {
+      actorId: actor.userId,
+      action: "empresa.creada",
+      entityType: "empresa",
+      entityId: created.id,
+      details: { nombre: clientName },
+    });
+    const project = await insertProject(tx, actor, created.id, value);
+    return { organizationId: created.id, projectId: project.id };
   });
+}
+
+/** Todos los proyectos de clientes, para quien administra los accesos. */
+export async function listAllClientProjects(actor: Actor) {
+  return getDb().transaction(async (tx) => {
+    await authorize(tx, actor, "clientes.gestionar");
+    const rows = await tx
+      .select({
+        id: clientProject.id,
+        name: clientProject.name,
+        organizationId: organization.id,
+        suspendedAt: organization.suspendedAt,
+        members: sql<number>`(select count(*)::int from ${organizationMember} m where m.organization_id = ${organization}.id)`,
+        assigned: sql<boolean>`exists (select 1 from ${projectAssignment} a where a.project_id = ${clientProject}.id and a.user_id = ${actor.userId})`,
+      })
+      .from(clientProject)
+      .innerJoin(organization, eq(organization.id, clientProject.organizationId))
+      .orderBy(asc(sql`lower(${clientProject.name})`), asc(clientProject.id));
+    return rows.map(({ suspendedAt, ...row }) => ({ ...row, suspended: suspendedAt !== null }));
+  });
+}
+
+/** Quién ve un proyecto: sus usuarios, invitaciones y gestores. */
+export async function getProjectAccess(actor: Actor, projectId: string) {
+  const [project] = await getDb().transaction(async (tx) => {
+    await authorize(tx, actor, "clientes.gestionar");
+    return tx
+      .select({ id: clientProject.id, name: clientProject.name, organizationId: clientProject.organizationId })
+      .from(clientProject)
+      .where(eq(clientProject.id, requireId(projectId)));
+  });
+  if (!project) throw missing();
+  const client = await getOrganization(actor, project.organizationId);
+  return { ...client, project: client.projects.find((item) => item.id === project.id)! };
 }
 
 /** Proyecto nuevo: visible, con la cuenta principal asignada, las etapas iniciales y sin pesos. */
@@ -448,6 +477,19 @@ export async function renameClientProject(actor: Actor, projectId: string, input
       .update(clientProject)
       .set({ name: value, version: sql`${clientProject.version} + 1`, updatedAt: sql`now()` })
       .where(eq(clientProject.id, current.id));
+    // Si el cliente solo tiene este proyecto, su nombre sigue al del proyecto (lo ve en su portal).
+    const [{ total }] = await tx
+      .select({ total: sql<number>`count(*)::int` })
+      .from(clientProject)
+      .where(eq(clientProject.organizationId, current.organizationId));
+    if (total === 1) {
+      const others = await tx
+        .select({ id: organization.id, name: organization.name })
+        .from(organization);
+      if (!others.some((row) => row.id !== current.organizationId && nameKey(row.name) === nameKey(value))) {
+        await tx.update(organization).set({ name: value }).where(eq(organization.id, current.organizationId));
+      }
+    }
     await recordAudit(tx, {
       actorId: actor.userId,
       action: "proyecto_privado.renombrado",
@@ -538,6 +580,22 @@ export async function deleteClientProject(actor: Actor, projectId: string) {
       entityId: project.id,
       details: { nombre: project.name, empresa: project.organizationId, archivos: rows.length },
     });
+    // Sin proyectos, el cliente ya no sirve: se borra con sus invitaciones (las cuentas quedan).
+    const [rest] = await tx
+      .select({ id: clientProject.id })
+      .from(clientProject)
+      .where(eq(clientProject.organizationId, project.organizationId))
+      .limit(1);
+    if (!rest) {
+      await tx.execute(sql`select delete_organization(${project.organizationId})`);
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: "empresa.eliminada",
+        entityType: "empresa",
+        entityId: project.organizationId,
+        details: { motivo: "se eliminó su último proyecto" },
+      });
+    }
     return rows;
   });
   // Después de confirmar: si algo falla aquí, el proyecto ya no existe y el archivo queda sin uso.

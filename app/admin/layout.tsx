@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { SignOutButton } from "@/components/access/sign-out-button";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { Logo } from "@/components/layout/logo";
-import { adminGroups } from "@/lib/admin-sections";
+import { adminGroups, canOpen } from "@/lib/admin-sections";
 import { requirePage } from "@/lib/server/session";
 
 // Estas páginas esperan a comprobar la sesión antes de mostrarse. Es a propósito:
@@ -48,7 +48,7 @@ async function Sidebar() {
     ...adminGroups.map((group) => ({
       title: group.title,
       items: group.sections
-        .filter((section) => access.permissions.has(section.permission))
+        .filter((section) => canOpen(access.permissions, section))
         .map(({ label, href }) => ({ label, href })),
     })),
   ].filter((group) => group.items.length > 0);

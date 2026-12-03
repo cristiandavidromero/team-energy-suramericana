@@ -16,14 +16,14 @@ Una persona del equipo también puede ser cliente. En ese caso, siempre necesita
 
 ## 1. Dar acceso a un cliente (administrador)
 
-1. En **Clientes**, use **Crear proyecto**: escriba el nombre del proyecto y, si quiere, el del cliente. Si el cliente no existe, se crea solo (sin nombre, toma el del proyecto); si ya existe con ese nombre, el proyecto queda junto a los otros. Se abre la ficha del cliente.
+1. En **Proyectos de clientes**, use **Crear proyecto** y escriba solo el nombre. Se abre la pestaña **Acceso del cliente** del proyecto.
 2. El proyecto **ya es visible para el cliente** y la cuenta principal (teamenergysuramerica@gmail.com) queda asignada como gestora; no se puede quitar. El cronograma también se ve siempre; el avance total aparece cuando los pesos de las etapas suman 100 %. Lo que se cargue dentro (documentos, fotos, trámites…) sigue empezando oculto hasta marcarlo como visible.
-3. En el proyecto, pulse **Asignar al proyecto** junto al gestor. Si no aparece nadie, primero dele el rol Gestor de proyectos en **Usuarios**.
-4. En **Dar acceso a una persona**, escriba el nombre y el correo **comprobado con el cliente**. Esa persona verá todos los proyectos visibles de la empresa.
+3. En **Acceso del cliente**, **Dar acceso a una persona**: escriba el nombre y el correo **comprobado con el cliente**.
    - Si ya tiene cuenta, el acceso es inmediato.
-   - Si no, recibe una invitación que vence en 72 horas.
+   - Si no, recibe un correo para crear su contraseña, que vence en 72 horas.
+4. En la misma pestaña, **Gestores**: asigne a más personas del equipo si hace falta. Si no aparece nadie, primero dele el rol Gestor de proyectos en **Usuarios**.
 
-**Cambiar el nombre:** en la ficha de la empresa, **Cambiar nombre** (debajo del título) cambia el de la empresa, y el que está debajo de cada proyecto cambia el del proyecto. No se puede repetir el nombre de otra empresa. Los clientes ven el nombre nuevo de inmediato y el cambio queda en la auditoría. El gestor asignado también puede cambiar el del proyecto en **Datos**.
+**Cambiar el nombre, suspender o eliminar:** al final de **Acceso del cliente**. Al eliminar el proyecto, sus usuarios pierden el acceso (sus cuentas quedan). La sección **Clientes** ya no existe: todo está en **Proyectos de clientes**.
 
 Para quitar el acceso de una persona, use **Quitar**. Para cortar el acceso de toda la empresa, use **Suspender el acceso**. Ninguno de los dos borra información.
 

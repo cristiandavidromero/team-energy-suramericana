@@ -150,7 +150,7 @@ describe("eliminar proyectos de clientes", () => {
 });
 
 describe("eliminar empresas", () => {
-  it("pide eliminar antes sus proyectos; después borra la empresa y quita a sus usuarios", async () => {
+  it("pide eliminar antes sus proyectos; al eliminar el último, la empresa se borra y sus usuarios pierden el acceso", async () => {
     const { id } = await createOrganization(admin, "Empresa para borrar");
     const person = await client();
     await addMember(admin, id, { email: person.email, name: "Cliente" });
@@ -158,7 +158,6 @@ describe("eliminar empresas", () => {
 
     await expect(deleteOrganization(admin, id)).rejects.toEqual(code("conflicto"));
     await deleteClientProject(admin, projectId);
-    await deleteOrganization(admin, id);
 
     const db = getDb();
     expect(await db.select().from(organization).where(eq(organization.id, id))).toEqual([]);
