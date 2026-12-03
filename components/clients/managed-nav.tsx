@@ -10,6 +10,7 @@ import { getCurrentAccess } from "@/lib/server/session";
 const sections = [
   { slug: undefined, label: "Datos" },
   { slug: "cronograma", label: "Cronograma" },
+  { slug: "bitacora", label: "Bitácora" },
   ...recordKinds.map((kind) => ({ slug: kindSlug[kind], label: recordTypes[kind].plural })),
   { slug: "generacion", label: "Generación" },
   { slug: "vista-previa", label: "Vista previa" },

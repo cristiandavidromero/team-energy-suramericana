@@ -48,9 +48,10 @@ Todo lo nuevo empieza **oculto**. El cliente ve algo solo cuando están visibles
    - El avance total es la suma de peso × avance. **Repartir el peso por igual** hace lo mismo que la plantilla; si la empresa prefiere otros pesos, escríbalos (deben sumar 100 %).
    - Con avance, la actividad necesita la fecha real de inicio; al 100 %, la de fin.
    - El cliente ve el resumen por estado, el diagrama de barras con la línea de hoy y las actividades por fase.
-3. **Documentos, legalización, certificaciones, equipos, garantías y fotos:** pulse **Agregar**, guarde los datos y, en la siguiente pantalla, suba el archivo.
-4. Muestre el archivo (**Mostrar**) y después el registro (**Mostrar al cliente**).
-5. Revise todo en **Vista previa** antes de avisarle al cliente.
+3. **Bitácora** (hoja «Bitácora» de la plantilla; solo la ve el equipo): cada día de trabajo con fecha, actividad, número de personas, horas por persona y, si aplica, módulos y potencia instalada (kWp). El panel calcula las horas-hombre, los rendimientos (módulos/HH, kWp/HH, kWp por persona y día) y los totales. Un registro equivocado se quita y se agrega de nuevo.
+4. **Documentos, legalización, certificaciones, equipos, garantías y fotos:** pulse **Agregar**, guarde los datos y, en la siguiente pantalla, suba el archivo.
+5. Muestre el archivo (**Mostrar**) y después el registro (**Mostrar al cliente**).
+6. Revise todo en **Vista previa** antes de avisarle al cliente.
 
 ### Archivos
 

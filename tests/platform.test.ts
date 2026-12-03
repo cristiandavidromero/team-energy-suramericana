@@ -170,6 +170,7 @@ describe("base de datos", () => {
       support_case: "INSERT,SELECT",
       support_event: "INSERT,SELECT",
       user_role: "DELETE,INSERT,SELECT",
+      work_log: "DELETE,INSERT,SELECT",
     });
   });
 

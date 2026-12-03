@@ -33,6 +33,8 @@ import { addPaymentEntry, reversePaymentEntry, setPaymentsVisible } from "@/lib/
 import { setFileVisible } from "@/lib/server/project-files";
 import { createSource, importReadings, setSourceVisible } from "@/lib/server/monitoring";
 import { replyAsStaff, updateCase } from "@/lib/server/support";
+import { addWorkLog, deleteWorkLog } from "@/lib/server/work-log";
+import type { WorkLogInput } from "@/lib/portal/work-log";
 import type { PaymentEntryInput } from "@/lib/portal/payments";
 import type { CaseChange } from "@/lib/portal/support";
 import { requireActor } from "@/lib/server/session";
@@ -173,4 +175,14 @@ export async function archiveRecordAction(projectId: string, recordId: string, a
 
 export async function showFileAction(projectId: string, fileId: string, visible: boolean) {
   return change((actor) => setFileVisible(actor, projectId, fileId, visible));
+}
+
+/* ---------- Bitácora de obra (gestores) ---------- */
+
+export async function addWorkLogAction(projectId: string, input: WorkLogInput) {
+  return change((actor) => addWorkLog(actor, projectId, input));
+}
+
+export async function deleteWorkLogAction(projectId: string, entryId: string) {
+  return change((actor) => deleteWorkLog(actor, projectId, entryId));
 }
