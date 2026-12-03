@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { PageHeader } from "@/components/admin/page-parts";
 import { BackLink } from "@/components/cms/back-link";
 import { CmsNotice } from "@/components/cms/cms-notice";
 import { ContentWorkspace } from "@/components/cms/content-workspace";
@@ -39,10 +40,11 @@ export default async function ContentEntryPage({ params }: PageProps<"/admin/con
 
   return (
     <>
-      <BackLink href={single ? "/admin/contenido" : adminPath(type)}>
-        {single ? "Volver al contenido" : `Volver a ${definition.plural.toLowerCase()}`}
-      </BackLink>
-      <h1 className="mt-2 text-headline break-words">{title}</h1>
+      <PageHeader title={title}>
+        <BackLink href={single ? "/admin/contenido" : adminPath(type)}>
+          {single ? "Volver al contenido" : `Volver a ${definition.plural.toLowerCase()}`}
+        </BackLink>
+      </PageHeader>
       <CmsNotice />
       <ContentWorkspace
         key={entry.id}

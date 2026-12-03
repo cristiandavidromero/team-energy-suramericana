@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { EmptyState } from "@/components/admin/page-parts";
 import { ManagedHeader } from "@/components/clients/managed-nav";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { RecordEditor } from "@/components/clients/record-editor";
 import { formatMoment } from "@/lib/format-moment";
 import { formatBytes } from "@/lib/portal/file-limits";
@@ -52,18 +54,26 @@ export default async function RecordPage({ params }: Props) {
           pantalla. Aquí aparecen las últimas 20.
         </p>
         {deliveries.length > 0 ? (
-          <ol className="mt-6 divide-y divide-border border-y border-border">
-            {deliveries.map((delivery, index) => (
-              <li key={index} className="py-4">
-                <p>
-                  {delivery.userName ?? "Cuenta eliminada"}, versión {delivery.fileNumber}
-                </p>
-                <p className="text-sm text-muted-foreground">{formatMoment(delivery.occurredAt)}</p>
-              </li>
-            ))}
-          </ol>
+          <Table caption="Últimas entregas">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Persona</TableHead>
+                <TableHead className="text-right">Versión</TableHead>
+                <TableHead>Fecha</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {deliveries.map((delivery, index) => (
+                <TableRow key={index}>
+                  <TableCell>{delivery.userName ?? "Cuenta eliminada"}</TableCell>
+                  <TableCell className="text-right font-mono">{delivery.fileNumber}</TableCell>
+                  <TableCell className="whitespace-nowrap text-muted-foreground">{formatMoment(delivery.occurredAt)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         ) : (
-          <p className="mt-6">Todavía nadie ha abierto estos archivos.</p>
+          <EmptyState>Todavía nadie ha abierto estos archivos.</EmptyState>
         )}
       </section>
     </>

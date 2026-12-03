@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { PageHeader } from "@/components/admin/page-parts";
 import { BackLink } from "@/components/cms/back-link";
 import { NewContent } from "@/components/cms/content-workspace";
 import { contentDefinitions, isFieldType } from "@/lib/cms/definitions";
@@ -26,8 +27,9 @@ export default async function NewContentPage({ params }: PageProps<"/admin/conte
 
   return (
     <>
-      <BackLink href={adminPath(type)}>Volver a {definition.plural.toLowerCase()}</BackLink>
-      <h1 className="mt-2 text-headline">Agregar: {definition.name.toLowerCase()}</h1>
+      <PageHeader title={`Agregar: ${definition.name.toLowerCase()}`}>
+        <BackLink href={adminPath(type)}>Volver a {definition.plural.toLowerCase()}</BackLink>
+      </PageHeader>
       <p className="mt-5 max-w-2xl text-lead text-muted-foreground">
         Puede guardarlo incompleto. No aparecerá en el sitio hasta que se revise y se publique.
       </p>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { DetailList, Status } from "@/components/admin/page-parts";
 import { ManagedHeader } from "@/components/clients/managed-nav";
 import { NewSource, ShowSource, TemplateButton, UploadReadings } from "@/components/monitoring/source-controls";
 import { formatMoment } from "@/lib/format-moment";
@@ -32,22 +33,32 @@ export default async function GenerationAdminPage({ params }: PageProps<"/admin/
       </div>
 
       {data.sources.map((source) => (
-        <section key={source.id} aria-labelledby={`fuente-${source.id}`} className="mt-14 max-w-4xl border-t border-border pt-10">
+        <section
+          key={source.id}
+          aria-labelledby={`fuente-${source.id}`}
+          className="mt-12 max-w-4xl rounded-lg border border-border bg-card p-5 sm:p-7"
+        >
           <h2 id={`fuente-${source.id}`} className="text-title break-words">
             {source.name}
           </h2>
-          <dl className="mt-4 grid gap-x-8 gap-y-2 sm:grid-cols-[auto_1fr]" aria-live="polite">
-            <dt className="text-muted-foreground">Equipo</dt>
-            <dd>{source.provider || "No lo indicó"}</dd>
-            <dt className="text-muted-foreground">Lecturas</dt>
-            <dd>
-              {source.readings.count === 0
-                ? "Todavía no hay"
-                : `${source.readings.count} días, del ${formatDay(source.readings.first!)} al ${formatDay(source.readings.last!)}`}
-            </dd>
-            <dt className="text-muted-foreground">El cliente</dt>
-            <dd>{source.visible ? "La ve" : "No la ve"}</dd>
-          </dl>
+          <DetailList
+            live
+            className="mt-5 bg-transparent"
+            items={[
+              { label: "Equipo", value: source.provider || "No lo indicó" },
+              {
+                label: "Lecturas",
+                value:
+                  source.readings.count === 0
+                    ? "Todavía no hay"
+                    : `${source.readings.count} días, del ${formatDay(source.readings.first!)} al ${formatDay(source.readings.last!)}`,
+              },
+              {
+                label: "El cliente",
+                value: source.visible ? <Status tone="ok">La ve</Status> : <Status tone="off">No la ve</Status>,
+              },
+            ]}
+          />
           <div className="mt-6">
             <ShowSource projectId={data.project.id} source={source} />
           </div>
@@ -86,7 +97,7 @@ export default async function GenerationAdminPage({ params }: PageProps<"/admin/
         </section>
       ))}
 
-      <section aria-labelledby="nueva" className="mt-16 border-t border-border pt-10">
+      <section aria-labelledby="nueva" className="mt-12 max-w-4xl rounded-lg border border-border bg-card p-5 sm:p-7">
         <h2 id="nueva" className="text-title">
           Agregar una fuente
         </h2>

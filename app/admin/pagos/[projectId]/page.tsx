@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { FormBox, PageHeader, Panel } from "@/components/admin/page-parts";
 import { BackLink } from "@/components/cms/back-link";
 import { EntryList } from "@/components/payments/entry-list";
 import { NewPaymentEntry, ReverseEntry, ShowPayments } from "@/components/payments/payment-controls";
@@ -31,11 +32,12 @@ export default async function ProjectPaymentsPage({ params }: PageProps<"/admin/
 
   return (
     <>
-      <BackLink href="/admin/pagos">Volver a pagos</BackLink>
-      <p className="mt-2 font-medium break-words text-sun-300">{ledger.organization}</p>
-      <h1 className="text-headline break-words">{ledger.name}</h1>
+      <PageHeader title={ledger.name}>
+        <BackLink href="/admin/pagos">Volver a pagos</BackLink>
+        <p className="mt-2 font-medium break-words text-sun-300">{ledger.organization}</p>
+      </PageHeader>
 
-      <section aria-label="Lo que ve el cliente" className="mt-10 max-w-3xl">
+      <section aria-label="Lo que ve el cliente" className="mt-8 max-w-3xl rounded-lg border border-border bg-card p-5 sm:p-7">
         <p aria-live="polite" className="border-l-2 border-sun-500 pl-4 text-lead">
           {status}
         </p>
@@ -47,31 +49,26 @@ export default async function ProjectPaymentsPage({ params }: PageProps<"/admin/
         </div>
       </section>
 
-      <section aria-labelledby="resumen" className="mt-14">
-        <h2 id="resumen" className="mb-6 text-title">
-          Resumen
-        </h2>
-        <PaymentSummary totals={ledger.totals} />
-      </section>
+      <Panel id="resumen" title="Resumen">
+        <div className="mt-6">
+          <PaymentSummary totals={ledger.totals} />
+        </div>
+      </Panel>
 
-      <section aria-labelledby="movimientos" className="mt-14 max-w-4xl">
-        <h2 id="movimientos" className="mb-6 text-title">
-          Movimientos
-        </h2>
+      <Panel id="movimientos" title="Movimientos">
         <EntryList
           entries={ledger.entries}
           actions={(entry) =>
             !entry.reversesId && !entry.reversed ? <ReverseEntry projectId={ledger.id} entry={entry} /> : null
           }
         />
-      </section>
+      </Panel>
 
-      <section aria-labelledby="nuevo" className="mt-14">
-        <h2 id="nuevo" className="text-title">
-          Registrar un movimiento
-        </h2>
-        <NewPaymentEntry projectId={ledger.id} today={todayInBogota()} />
-      </section>
+      <Panel id="nuevo" title="Registrar un movimiento">
+        <FormBox className="max-w-3xl">
+          <NewPaymentEntry projectId={ledger.id} today={todayInBogota()} />
+        </FormBox>
+      </Panel>
     </>
   );
 }
