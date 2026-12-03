@@ -42,7 +42,7 @@ Todo lo nuevo empieza **oculto**. El cliente ve algo solo cuando están visibles
 1. **Datos:** escriba el estado y, si los tiene comprobados, la ubicación, la potencia con su unidad y las características técnicas. Guarde y pulse **Mostrar al cliente**.
 2. **Cronograma** (basado en la plantilla de la empresa «6. Plantilla_Cronograma_Actividades_Construccion.xlsx»):
    - Un proyecto nuevo trae las **4 fases y 27 actividades** de la plantilla, con su responsable y el peso repartido por igual, **sin fechas**.
-   - **Usar la plantilla:** escriba el inicio del proyecto y pulse el botón; pone las fechas previstas con los días de la plantilla. Ajuste lo que no aplique (por ejemplo, el banco de baterías) y guarde.
+   - Escriba en cada actividad el inicio previsto y el **Nº días** (calcula el fin). Borre lo que no aplique (por ejemplo, el banco de baterías) y guarde.
    - Cada actividad tiene fase, responsable (Team Energy, Team Energy y cliente, o Cliente), inicio previsto, **Nº días** (calcula el fin), avance, peso e inicio y fin reales.
    - El **estado** se calcula solo: Sin empezar, En proceso, Completado o **Atrasado** (pasó el fin previsto y no está al 100 %).
    - El avance total es la suma de peso × avance. **Repartir el peso por igual** hace lo mismo que la plantilla; si la empresa prefiere otros pesos, escríbalos (deben sumar 100 %).

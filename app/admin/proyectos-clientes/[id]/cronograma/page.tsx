@@ -39,7 +39,7 @@ export default async function SchedulePage({ params }: PageProps<"/admin/proyect
           </div>
         </Panel>
       )}
-      <ScheduleEditor key={project.id} project={project} today={today} />
+      <ScheduleEditor key={project.id} project={project} />
     </>
   );
 }
