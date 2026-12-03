@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import pg from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { supportCase } from "@/db/schema";
+import { clientProject, supportCase } from "@/db/schema";
 import { emptyValues } from "@/lib/cms/fields";
 import { formatPesos, parsePesos, paymentTotals } from "@/lib/portal/payments";
 import { projectInfoFields } from "@/lib/portal/record-types";
@@ -88,6 +88,8 @@ async function setup({ visible = true } = {}) {
   counter += 1;
   const { id: organizationId } = await createOrganization(admin.actor, `Empresa de pagos ${counter}`);
   const { id: projectId } = await createClientProject(admin.actor, organizationId, `Proyecto ${counter}`);
+  // Los proyectos nuevos ya son visibles; estas pruebas revisan lo que pasa mientras están ocultos.
+  await getDb().update(clientProject).set({ visibleAt: null }).where(eq(clientProject.id, projectId));
   await setProjectManager(admin.actor, projectId, manager.userId, true);
   const client = await passwordOnly();
   await addMember(admin.actor, organizationId, { email: client.email, name: "Cliente ficticio" });

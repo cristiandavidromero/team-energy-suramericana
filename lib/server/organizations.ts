@@ -40,6 +40,22 @@ const memberSchema = z.object({
   name: z.string().trim().min(2, "Escriba el nombre.").max(80, "Use máximo 80 caracteres."),
 });
 
+/**
+ * Cuenta principal de la empresa: queda asignada a todos los proyectos y no se
+ * puede quitar (pedido del usuario, 2 de diciembre de 2026).
+ */
+export const PERMANENT_MANAGER_EMAIL = (process.env.PERMANENT_MANAGER_EMAIL || "teamenergysuramerica@gmail.com").toLowerCase();
+
+/** Id de la cuenta principal, si existe, está activa y es gestora de proyectos. */
+async function permanentManagerId(tx: Executor) {
+  const [row] = await tx
+    .select({ id: authUser.id })
+    .from(authUser)
+    .innerJoin(userRole, and(eq(userRole.userId, authUser.id), eq(userRole.role, "gestor_proyectos")))
+    .where(and(eq(authUser.email, PERMANENT_MANAGER_EMAIL), isNull(authUser.blockedAt), isNull(authUser.deletedAt)));
+  return row?.id;
+}
+
 const missing = () => new ServiceError("no_encontrado", "La empresa o el proyecto no existe.");
 
 function requireId(value: string) {
@@ -143,6 +159,7 @@ export async function getOrganization(actor: Actor, organizationId: string) {
     return {
       id,
       name: currentName,
+      permanentManagerId: await permanentManagerId(tx),
       suspended: suspendedAt !== null,
       members: members.map(({ blockedAt, ...member }) => ({ ...member, blocked: blockedAt !== null })),
       invitations,
@@ -345,7 +362,7 @@ export async function revokeClientInvitation(actor: Actor, organizationId: strin
 
 /* ---------- Proyectos y gestores ---------- */
 
-/** Crea el proyecto oculto, con las etapas iniciales y sin pesos. */
+/** Crea el proyecto en una empresa (ver insertProject). */
 export async function createClientProject(actor: Actor, organizationId: string, input: string) {
   const value = projectName.parse(input);
   return manage(actor, async (tx) => {
@@ -382,7 +399,7 @@ export async function createProjectForClient(actor: Actor, input: { project: str
   });
 }
 
-/** Proyecto nuevo: oculto, con las etapas iniciales y sin pesos. */
+/** Proyecto nuevo: visible, con la cuenta principal asignada, las etapas iniciales y sin pesos. */
 async function insertProject(tx: Executor, actor: Actor, id: string, value: string) {
   const [created] = await tx
     .insert(clientProject)
@@ -391,8 +408,12 @@ async function insertProject(tx: Executor, actor: Actor, id: string, value: stri
       name: value,
       schemaVersion: PORTAL_SCHEMA_VERSION,
       data: emptyValues(projectInfoFields),
+      // El cliente lo ve desde el principio; cada documento o registro sigue empezando oculto.
+      visibleAt: sql`now()`,
     })
     .returning({ id: clientProject.id });
+  const permanent = await permanentManagerId(tx);
+  if (permanent) await tx.insert(projectAssignment).values({ projectId: created.id, userId: permanent });
   await tx
     .insert(projectStage)
     .values(initialStages.map((stage, position) => ({ projectId: created.id, position, name: stage })));
@@ -441,6 +462,9 @@ export async function setProjectManager(actor: Actor, projectId: string, userId:
     const id = requireId(projectId);
     const [project] = await tx.select({ id: clientProject.id }).from(clientProject).where(eq(clientProject.id, id));
     if (!project) throw missing();
+    if (!assigned && userId === (await permanentManagerId(tx))) {
+      throw new ServiceError("conflicto", "La cuenta principal siempre queda asignada a los proyectos.");
+    }
 
     if (assigned) {
       const [manager] = await tx
