@@ -5,10 +5,8 @@ import { useRouter } from "next/navigation";
 
 import {
   addMemberAction,
-  createClientProjectAction,
-  createProjectForClientAction,
+  createProjectAction,
   deleteClientProjectAction,
-  deleteOrganizationAction,
   removeMemberAction,
   renameClientProjectAction,
   renameOrganizationAction,
@@ -19,14 +17,14 @@ import {
 } from "@/app/admin/client-actions";
 import { FormError, formText, SubmitButton, TextField } from "@/components/access/form-parts";
 import { ConfirmButton } from "@/components/admin/confirm-button";
-import { clientsPath } from "@/lib/portal/paths";
+import { managedPath } from "@/lib/portal/paths";
 import { runAction } from "@/lib/run-action";
 
-import { NameForm, RenameForm } from "./name-form";
+import { RenameForm } from "./name-form";
 
 // Cambios de las empresas. El servidor vuelve a comprobar cada uno.
 
-/** Crea el proyecto y, si hace falta, su cliente. Después abre su ficha. */
+/** Crea el proyecto y abre su pestaña de acceso, para dar acceso al cliente. */
 export function CreateProject() {
   const router = useRouter();
   const [error, setError] = useState<string>();
@@ -34,43 +32,28 @@ export function CreateProject() {
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
+    const name = formText(new FormData(event.currentTarget), "proyecto");
     setError(undefined);
     startTransition(async () => {
-      const result = await runAction(() =>
-        createProjectForClientAction({ project: formText(form, "proyecto"), client: formText(form, "cliente") }),
-      );
+      const result = await runAction(() => createProjectAction(name));
       if (!result.ok) return setError(result.message);
-      router.push(clientsPath(result.data.organizationId));
+      router.push(managedPath(result.data.projectId, "acceso"));
     });
   }
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-5">
       <FormError message={error} />
-      <TextField label="Nombre del proyecto" name="proyecto" autoComplete="off" minLength={2} maxLength={120} />
       <TextField
-        label="Cliente"
-        help="Opcional. Si el cliente ya tiene otro proyecto, escriba el mismo nombre y quedan juntos."
-        name="cliente"
+        label="Nombre del proyecto"
+        help="El cliente lo ve de una vez, y la cuenta principal queda asignada."
+        name="proyecto"
         autoComplete="off"
+        minLength={2}
         maxLength={120}
-        required={false}
       />
       <SubmitButton pending={pending}>Crear proyecto</SubmitButton>
     </form>
-  );
-}
-
-export function CreateClientProject({ organizationId }: { organizationId: string }) {
-  return (
-    <NameForm
-      label="Otro proyecto para este cliente"
-      help="El cliente lo ve de una vez, y la cuenta principal queda asignada."
-      button="Crear proyecto"
-      done="Se creó el proyecto"
-      create={(name) => createClientProjectAction(organizationId, name)}
-    />
   );
 }
 
@@ -103,27 +86,12 @@ export function DeleteClientProject({ id, name, afterDelete }: { id: string; nam
       onDone={afterDelete ? () => router.push(afterDelete) : undefined}
       label="Eliminar proyecto"
       subject={name}
-      warning="Se borra para siempre con sus etapas, documentos, fotos, soporte y generación. El cliente deja de verlo. No se puede si tiene pagos registrados. No se puede deshacer."
+      warning="Se borra para siempre con sus etapas, documentos, fotos, soporte y generación, y se quita el acceso de sus usuarios (sus cuentas quedan). No se puede si tiene pagos registrados. No se puede deshacer."
       action={() => deleteClientProjectAction(id)}
     />
   );
 }
 
-export function DeleteOrganization({ id, name, projects }: { id: string; name: string; projects: number }) {
-  const router = useRouter();
-  if (projects > 0) {
-    return <p className="text-muted-foreground">Para eliminar la empresa, primero elimine sus proyectos.</p>;
-  }
-  return (
-    <ConfirmButton
-      label="Eliminar empresa"
-      subject={name}
-      warning="Se borra la empresa y sus invitaciones. Sus usuarios conservan la cuenta, pero sin esta empresa: puede eliminarlas en Usuarios. No se puede deshacer."
-      action={() => deleteOrganizationAction(id)}
-      onDone={() => router.push(clientsPath())}
-    />
-  );
-}
 
 type OrganizationProps = { organization: { id: string; name: string; suspended: boolean } };
 

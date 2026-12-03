@@ -2,7 +2,11 @@ import type { Permission } from "@/lib/roles";
 
 // Secciones del panel, agrupadas. Las usan el menú lateral y la página de inicio.
 
-export type AdminSection = { label: string; href: string; permission: Permission; description: string };
+/** Con varios permisos, basta con tener uno. */
+export type AdminSection = { label: string; href: string; permission: Permission | Permission[]; description: string };
+
+export const canOpen = (permissions: ReadonlySet<Permission>, section: Pick<AdminSection, "permission">) =>
+  [section.permission].flat().some((permission) => permissions.has(permission));
 
 export const adminGroups: { title: string; sections: AdminSection[] }[] = [
   {
@@ -32,16 +36,10 @@ export const adminGroups: { title: string; sections: AdminSection[] }[] = [
     title: "Clientes",
     sections: [
       {
-        label: "Clientes",
-        href: "/admin/clientes",
-        permission: "clientes.gestionar",
-        description: "Crear proyectos de clientes y dar acceso a su portal.",
-      },
-      {
         label: "Proyectos de clientes",
         href: "/admin/proyectos-clientes",
-        permission: "proyectos_privados.gestionar",
-        description: "Cargar datos, documentos, fotos y avance de sus proyectos.",
+        permission: ["proyectos_privados.gestionar", "clientes.gestionar"],
+        description: "Crear proyectos, cargar su información y dar acceso a las personas del cliente.",
       },
       {
         label: "Soporte",

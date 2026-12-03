@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { PageHeader, Tag } from "@/components/admin/page-parts";
-import { adminGroups } from "@/lib/admin-sections";
+import { adminGroups, canOpen } from "@/lib/admin-sections";
 import { roleInfo } from "@/lib/roles";
 import { requirePage } from "@/lib/server/session";
 
@@ -11,7 +11,7 @@ export const instant = false;
 export default async function AdminPage() {
   const access = await requirePage();
   const groups = adminGroups
-    .map((group) => ({ ...group, sections: group.sections.filter((section) => access.permissions.has(section.permission)) }))
+    .map((group) => ({ ...group, sections: group.sections.filter((section) => canOpen(access.permissions, section)) }))
     .filter((group) => group.sections.length > 0);
 
   return (
