@@ -675,30 +675,35 @@ describe("cronograma y avance", () => {
     ).toBe(true);
   });
 
-  it("empieza con la plantilla de construcción, sin fechas y con el peso igual; el avance sale cuando los pesos suman 100 %", async () => {
+  it("empieza con la plantilla de construcción, sin fechas, y el peso siempre se calcula por fase", async () => {
     const project = await setup();
     const { projectId, client } = project;
     await showProject(project);
+    await setScheduleVisible(manager, projectId, true);
     let current = await getManagedProject(manager, projectId);
     expect(current.stages.map(({ name }) => name)).toEqual(constructionTemplate.map(({ name }) => name));
     expect(current.stages[0]).toMatchObject({ phase: constructionTemplate[0].phase, responsible: "team_energy_cliente" });
     expect(current.stages.every(({ plannedStart, plannedEnd, progress }) => !plannedStart && !plannedEnd && progress === 0)).toBe(true);
-    expect(current.stages.reduce((sum, { weight }) => sum + weight, 0)).toBe(100);
     expect(current.progress).toBe(0);
 
-    // Se puede guardar aunque los pesos no sumen 100 %: el cliente no ve el avance total.
-    const stages = current.stages.slice(0, 2).map((item) => ({ ...item, weight: 40 }));
-    await saveStages(manager, projectId, current.version, stages);
-    await setScheduleVisible(manager, projectId, true);
-    expect((await getClientProject(client.actor, projectId)).progress).toBeUndefined();
-
+    // Una actividad más en la fase 1: la fase conserva su 20 % y lo reparte entre 6.
+    const extra = { ...current.stages[0], id: "", name: "Visita técnica", weight: 99 };
+    await saveStages(manager, projectId, current.version, [extra, ...current.stages]);
     current = await getManagedProject(manager, projectId);
-    const done = [
-      { ...current.stages[0], weight: 50, progress: 100, actualStart: "2026-01-01", actualEnd: "2026-01-20" },
-      { ...current.stages[1], weight: 50 },
+    const phase1 = current.stages.filter(({ phase }) => phase === constructionTemplate[0].phase);
+    expect(phase1).toHaveLength(6);
+    expect(phase1.reduce((sum, { weight }) => sum + weight, 0)).toBe(20);
+    expect(current.stages.reduce((sum, { weight }) => sum + weight, 0)).toBe(100);
+
+    // Con solo dos actividades de la fase 1, cada una pesa 50 %, aunque se envíe otro peso.
+    const two = [
+      { ...current.stages[0], weight: 10, progress: 100, actualStart: "2026-01-01", actualEnd: "2026-01-20" },
+      { ...current.stages[1], weight: 10 },
     ];
-    await saveStages(manager, projectId, current.version, done);
-    expect(await getClientProject(client.actor, projectId)).toMatchObject({ progress: 50, stages: done });
+    await saveStages(manager, projectId, current.version, two);
+    const view = await getClientProject(client.actor, projectId);
+    expect(view.progress).toBe(50);
+    expect(view.stages.map(({ weight }) => weight)).toEqual([50, 50]);
     await setScheduleVisible(manager, projectId, false);
     expect(await getClientProject(client.actor, projectId)).toMatchObject({ stages: [] });
   });

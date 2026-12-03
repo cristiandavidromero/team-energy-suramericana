@@ -24,6 +24,7 @@ import {
   recordTitle,
   sortRecords,
 } from "@/lib/portal/record-types";
+import { withAutoWeights } from "@/lib/portal/construction-template";
 import { overallProgress, stagesSchema, totalWeight, type Stage } from "@/lib/portal/schedule";
 
 import { authorize, type Actor } from "./access";
@@ -295,7 +296,8 @@ export async function setProjectVisible(actor: Actor, projectId: string, visible
 
 /** Guarda todas las etapas. Las que ya no están en la lista se borran. */
 export async function saveStages(actor: Actor, projectId: string, version: number, input: unknown) {
-  const stages = stagesSchema.parse(input);
+  // El peso no lo escribe nadie: cada fase conserva su peso y lo reparte entre sus actividades.
+  const stages = withAutoWeights(stagesSchema.parse(input));
   return changeProject(actor, projectId, async (tx, project) => {
     if (project.version !== version) throw changed();
     // El cronograma siempre es visible: se guarda aunque los pesos no sumen 100 %;

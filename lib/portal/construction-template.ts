@@ -77,3 +77,67 @@ export function stagesFromTemplate(start: string): Stage[] {
     actualEnd: "",
   }));
 }
+
+/** Fases de la plantilla, en orden. */
+export const templatePhases = [...new Set(constructionTemplate.map((activity) => activity.phase))];
+
+/**
+ * Peso de cada fase en la plantilla: la suma del peso igual de sus actividades
+ * (fase 1: 20 %, fase 2: 8 %, fase 3: 48 %, fase 4: 24 %).
+ */
+export const templatePhaseWeight: Record<string, number> = (() => {
+  const weights = evenWeights(constructionTemplate.length);
+  const result: Record<string, number> = {};
+  constructionTemplate.forEach((activity, index) => {
+    result[activity.phase] = (result[activity.phase] ?? 0) + weights[index];
+  });
+  return result;
+})();
+
+/** Reparte `total` en enteros proporcionales a `parts` (método del mayor residuo). */
+function apportion(parts: number[], total: number): number[] {
+  const sum = parts.reduce((a, b) => a + b, 0);
+  if (sum === 0) return parts.map(() => 0);
+  const exact = parts.map((part) => (part / sum) * total);
+  const result = exact.map(Math.floor);
+  let left = total - result.reduce((a, b) => a + b, 0);
+  const order = exact.map((value, index) => ({ index, rest: value - Math.floor(value) })).sort((a, b) => b.rest - a.rest || a.index - b.index);
+  for (const { index } of order) {
+    if (left === 0) break;
+    result[index] += 1;
+    left -= 1;
+  }
+  return result;
+}
+
+/**
+ * Peso automático de cada actividad: cada fase conserva su peso de la plantilla
+ * y lo reparte por igual entre sus actividades. Si una fase no tiene
+ * actividades, su peso se reparte entre las demás para que todo sume 100.
+ * Una fase que no está en la plantilla pesa según cuántas actividades tiene.
+ */
+export function autoWeights(stages: readonly Pick<Stage, "phase">[]): number[] {
+  if (stages.length === 0) return [];
+  const phases = [...new Set(stages.map((stage) => stage.phase))];
+  const average = 100 / constructionTemplate.length;
+  const base = phases.map((phase) => {
+    const count = stages.filter((stage) => stage.phase === phase).length;
+    return templatePhaseWeight[phase] ?? count * average;
+  });
+  const phaseWeights = apportion(base, 100);
+  const weights = new Array<number>(stages.length).fill(0);
+  phases.forEach((phase, phaseIndex) => {
+    const members = stages.flatMap((stage, index) => (stage.phase === phase ? [index] : []));
+    const split = apportion(members.map(() => 1), phaseWeights[phaseIndex]);
+    members.forEach((stageIndex, position) => {
+      weights[stageIndex] = split[position];
+    });
+  });
+  return weights;
+}
+
+/** Las mismas actividades con su peso automático. */
+export const withAutoWeights = <T extends Stage>(stages: readonly T[]): T[] => {
+  const weights = autoWeights(stages);
+  return stages.map((stage, index) => ({ ...stage, weight: weights[index] }));
+};
