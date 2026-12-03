@@ -41,11 +41,12 @@ Todo lo nuevo empieza **oculto**. El cliente ve algo solo cuando están visibles
 
 1. **Datos:** escriba el estado y, si los tiene comprobados, la ubicación, la potencia con su unidad y las características técnicas. Guarde y pulse **Mostrar al cliente**.
 2. **Cronograma** (basado en la plantilla de la empresa «6. Plantilla_Cronograma_Actividades_Construccion.xlsx»):
-   - Un proyecto nuevo trae las **4 fases y 27 actividades** de la plantilla, con su responsable y el peso repartido por igual, **sin fechas**.
+   - Un proyecto nuevo trae las **4 fases y 27 actividades** de la plantilla, con su responsable, **sin fechas**.
+   - **Agregar una actividad:** elija la fase y pulse **Agregar a esta fase**; aparece al final de esa fase.
    - Escriba en cada actividad el inicio previsto y el **Nº días** (calcula el fin). Borre lo que no aplique (por ejemplo, el banco de baterías) y guarde.
-   - Cada actividad tiene fase, responsable (Team Energy, Team Energy y cliente, o Cliente), inicio previsto, **Nº días** (calcula el fin), avance, peso e inicio y fin reales.
+   - Cada actividad tiene fase, responsable (Team Energy, Team Energy y cliente, o Cliente), inicio previsto, **Nº días** (calcula el fin), avance e inicio y fin reales.
    - El **estado** se calcula solo: Sin empezar, En proceso, Completado o **Atrasado** (pasó el fin previsto y no está al 100 %).
-   - El avance total es la suma de peso × avance. **Repartir el peso por igual** hace lo mismo que la plantilla; si la empresa prefiere otros pesos, escríbalos (deben sumar 100 %).
+   - **El peso es automático:** cada fase conserva su peso de la plantilla (fase 1: 20 %, fase 2: 8 %, fase 3: 48 %, fase 4: 24 %) y lo reparte por igual entre sus actividades. Al agregar o quitar una actividad, el peso de su fase se reparte de nuevo. El avance total es la suma de peso × avance.
    - Con avance, la actividad necesita la fecha real de inicio; al 100 %, la de fin.
    - El cliente ve el resumen por estado, el diagrama de barras con la línea de hoy y las actividades por fase.
 3. **Bitácora** (hoja «Bitácora» de la plantilla; solo la ve el equipo): cada día de trabajo con fecha, actividad, número de personas, horas por persona y, si aplica, módulos y potencia instalada (kWp). El panel calcula las horas-hombre, los rendimientos (módulos/HH, kWp/HH, kWp por persona y día) y los totales. Un registro equivocado se quita y se agrega de nuevo.

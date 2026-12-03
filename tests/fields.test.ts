@@ -252,3 +252,15 @@ describe("cronograma: plantilla y estados", () => {
     expect(stageStatus({ ...base, progress: 100 }, "2026-02-01")).toBe("completado");
   });
 });
+
+describe("peso automático por fase", () => {
+  it("cada fase conserva su peso de la plantilla y lo reparte entre sus actividades", async () => {
+    const { autoWeights, templatePhaseWeight, templatePhases } = await import("@/lib/portal/construction-template");
+    expect(templatePhases.map((phase) => templatePhaseWeight[phase])).toEqual([20, 8, 48, 24]);
+    const stages = stagesFromTemplate("2026-01-05");
+    expect(autoWeights(stages)).toEqual(stages.map(({ weight }) => weight));
+    // Sin la fase 2, su 8 % se reparte entre las demás.
+    const without2 = stages.filter(({ phase }) => phase !== templatePhases[1]);
+    expect(autoWeights(without2).reduce((a, b) => a + b, 0)).toBe(100);
+  });
+});

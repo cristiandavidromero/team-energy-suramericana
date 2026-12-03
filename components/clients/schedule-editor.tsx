@@ -1,15 +1,17 @@
 "use client";
 
+import { useId, useState } from "react";
+
 import { saveStagesAction } from "@/app/admin/client-actions";
 import { fieldId, focusLater, RowButtons, TextInput } from "@/components/cms/editor-fields";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { PhaseSummary } from "@/components/portal/phase-summary";
 import { moveItem } from "@/lib/cms/project-form";
+import { templatePhases, withAutoWeights } from "@/lib/portal/construction-template";
 import {
   addDays,
   daysBetween,
-  evenWeights,
   MAX_STAGES,
   responsibleLabel,
   responsibles,
@@ -19,16 +21,20 @@ import {
 
 import { VersionedForm } from "./versioned-form";
 
-/** Mientras se escribe, los números son texto. */
+/** Mientras se escribe, el avance es texto. El peso no se escribe: se calcula por fase. */
 type StageForm = Omit<Stage, "weight" | "progress"> & { weight: string; progress: string };
+
+const selectClass =
+  "h-11 w-full rounded-md border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30";
 
 const toForm = (stages: Stage[]): StageForm[] =>
   stages.map((stage) => ({ ...stage, weight: String(stage.weight), progress: String(stage.progress) }));
 
 const toNumber = (value: string) => (/^\d{1,3}$/.test(value.trim()) ? Number(value) : Number.NaN);
 
+/** Con el peso automático: cada fase conserva su peso y lo reparte entre sus actividades. */
 const toStages = (form: StageForm[]): Stage[] =>
-  form.map((stage) => ({ ...stage, weight: toNumber(stage.weight), progress: toNumber(stage.progress) }));
+  withAutoWeights(form.map((stage) => ({ ...stage, weight: 0, progress: toNumber(stage.progress) })));
 
 const emptyStage = (phase: string): StageForm => ({
   id: "",
@@ -71,23 +77,11 @@ export function ScheduleEditor({ project }: ScheduleEditorProps) {
       }}
     >
       {(form, onChange) => {
-        const phases = [...new Set(form.map((stage) => stage.phase).filter(Boolean))];
+        const computed = toStages(form);
+        const phases = [...new Set([...templatePhases, ...form.map((stage) => stage.phase).filter(Boolean)])];
         return (
           <>
-            <Totals
-              stages={toStages(form)}
-              onEvenWeights={() =>
-                onChange((rows) => {
-                  const weights = evenWeights(rows.length);
-                  return rows.map((row, index) => ({ ...row, weight: String(weights[index]) }));
-                })
-              }
-            />
-            <datalist id={PHASES_ID}>
-              {phases.map((phase) => (
-                <option key={phase} value={phase} />
-              ))}
-            </datalist>
+            <Totals stages={computed} />
             <ol className="mt-10 flex max-w-5xl flex-col gap-4">
               {form.map((stage, index) => (
                 <li key={index}>
@@ -96,6 +90,8 @@ export function ScheduleEditor({ project }: ScheduleEditorProps) {
                   )}
                   <StageFields
                     stage={stage}
+                    weight={computed[index]?.weight ?? 0}
+                    phases={phases}
                     index={index}
                     total={form.length}
                     onChange={(changes) =>
@@ -113,23 +109,24 @@ export function ScheduleEditor({ project }: ScheduleEditorProps) {
                 </li>
               ))}
             </ol>
-            <div className="mt-6">
-              <Button
-                type="button"
-                id={ADD_ID}
-                variant="outline"
-                disabled={form.length >= MAX_STAGES}
-                onClick={() => {
-                  onChange((rows) => [...rows, emptyStage(rows.at(-1)?.phase ?? "")]);
-                  focusLater(rowId(form.length));
-                }}
-              >
-                Agregar una actividad
-              </Button>
-              {form.length >= MAX_STAGES && (
-                <p className="mt-2 text-sm text-muted-foreground">Ya llegó al máximo de {MAX_STAGES}.</p>
-              )}
-            </div>
+            <AddActivity
+              phases={phases}
+              full={form.length >= MAX_STAGES}
+              onAdd={(phase) => {
+                // Va al final de su fase; si la fase no tiene actividades, en el lugar de la fase.
+                const last = form.findLastIndex((row) => row.phase === phase);
+                const order = phases.indexOf(phase);
+                const at =
+                  last >= 0
+                    ? last + 1
+                    : (() => {
+                        const next = form.findIndex((row) => phases.indexOf(row.phase) > order);
+                        return next >= 0 ? next : form.length;
+                      })();
+                onChange((rows) => [...rows.slice(0, at), emptyStage(phase), ...rows.slice(at)]);
+                focusLater(rowId(at));
+              }}
+            />
           </>
         );
       }}
@@ -138,29 +135,60 @@ export function ScheduleEditor({ project }: ScheduleEditorProps) {
 }
 
 const ADD_ID = fieldId("etapa-agregar");
-const PHASES_ID = "fases-del-cronograma";
 const rowId = (index: number) => fieldId(`etapa-${index}`);
 
 /** Avance por fase con lo que está en el formulario, antes de guardar. */
-function Totals({ stages, onEvenWeights }: { stages: Stage[]; onEvenWeights: () => void }) {
+function Totals({ stages }: { stages: Stage[] }) {
   return (
     <section aria-labelledby="avance-por-fase" className="mt-6 max-w-5xl">
       <h3 id="avance-por-fase" className="font-medium">
         Avance por fase
       </h3>
       <p className="mt-1 text-sm text-muted-foreground">
-        Se actualiza mientras edita. El avance total es la suma del peso × el avance de cada actividad.
+        Se actualiza mientras edita. El peso es automático: cada fase conserva su peso de la plantilla y lo reparte por
+        igual entre sus actividades. El avance total es la suma del peso × el avance de cada actividad.
       </p>
       <PhaseSummary stages={stages} className="mt-4" />
-      <Button type="button" variant="ghost" className="mt-3" disabled={stages.length === 0} onClick={onEvenWeights}>
-        Repartir el peso por igual
-      </Button>
     </section>
+  );
+}
+
+/** Agregar una actividad: primero se elige la fase. */
+function AddActivity({ phases, full, onAdd }: { phases: string[]; full: boolean; onAdd: (phase: string) => void }) {
+  const id = useId();
+  const [phase, setPhase] = useState(phases[0] ?? "");
+  return (
+    <div className="mt-8 max-w-5xl rounded-lg border border-border bg-card p-5 sm:p-6">
+      <h3 className="font-medium">Agregar una actividad</h3>
+      <div className="mt-4 flex flex-wrap items-end gap-3">
+        <Field className="w-full sm:w-80">
+          <FieldLabel htmlFor={`${id}-fase`}>Fase</FieldLabel>
+          <select id={`${id}-fase`} value={phase} onChange={(event) => setPhase(event.target.value)} className={selectClass}>
+            {phases.map((value) => (
+              <option key={value} value={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Button type="button" id={ADD_ID} variant="outline" disabled={full || !phase} onClick={() => onAdd(phase)}>
+          Agregar a esta fase
+        </Button>
+      </div>
+      <p className="mt-3 text-sm text-muted-foreground">
+        {full
+          ? `Ya llegó al máximo de ${MAX_STAGES} actividades.`
+          : "Queda al final de esa fase y el peso de la fase se reparte de nuevo entre sus actividades."}
+      </p>
+    </div>
   );
 }
 
 type StageFieldsProps = {
   stage: StageForm;
+  /** Peso automático de la actividad. */
+  weight: number;
+  phases: string[];
   index: number;
   total: number;
   onChange: (changes: Partial<StageForm>) => void;
@@ -173,13 +201,16 @@ const percentError = (value: string) => {
   return number >= 0 && number <= 100 ? undefined : "De 0 a 100.";
 };
 
-function StageFields({ stage, index, total, onChange, onMove, onRemove }: StageFieldsProps) {
+function StageFields({ stage, weight, phases, index, total, onChange, onMove, onRemove }: StageFieldsProps) {
   const id = rowId(index);
   const days = stage.plannedStart && stage.plannedEnd ? String(daysBetween(stage.plannedStart, stage.plannedEnd)) : "";
 
   return (
     <fieldset id={id} tabIndex={-1} className="rounded-lg border border-border bg-card/60 p-4 outline-none focus-visible:border-ring sm:p-5">
-      <legend className="px-2 text-sm font-medium text-muted-foreground">Actividad {index + 1}</legend>
+      <legend className="px-2 text-sm font-medium text-muted-foreground">
+        Actividad {index + 1}
+        <span className="font-normal"> (peso {weight} %)</span>
+      </legend>
       <div className="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1.4fr)_minmax(0,1.2fr)_auto] md:items-end">
         <TextInput
           id={`${id}-name`}
@@ -188,21 +219,29 @@ function StageFields({ stage, index, total, onChange, onMove, onRemove }: StageF
           maxLength={120}
           onChange={(name) => onChange({ name })}
         />
-        <TextInput
-          id={`${id}-phase`}
-          label="Fase"
-          value={stage.phase}
-          maxLength={80}
-          list={PHASES_ID}
-          onChange={(phase) => onChange({ phase })}
-        />
+        <Field>
+          <FieldLabel htmlFor={`${id}-phase`}>Fase</FieldLabel>
+          <select
+            id={`${id}-phase`}
+            value={stage.phase}
+            onChange={(event) => onChange({ phase: event.target.value })}
+            className={selectClass}
+          >
+            {!stage.phase && <option value="">Sin fase</option>}
+            {phases.map((value) => (
+              <option key={value} value={value}>
+                {value}
+              </option>
+            ))}
+          </select>
+        </Field>
         <Field>
           <FieldLabel htmlFor={`${id}-responsible`}>Responsable</FieldLabel>
           <select
             id={`${id}-responsible`}
             value={stage.responsible}
             onChange={(event) => onChange({ responsible: event.target.value as StageForm["responsible"] })}
-            className="h-11 w-full rounded-md border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30"
+            className={selectClass}
           >
             <option value="">Sin indicar</option>
             {responsibles.map((value) => (
@@ -260,15 +299,6 @@ function StageFields({ stage, index, total, onChange, onMove, onRemove }: StageF
           maxLength={3}
           error={percentError(stage.progress)}
           onChange={(progress) => onChange({ progress })}
-        />
-        <TextInput
-          id={`${id}-weight`}
-          label="Peso (%)"
-          value={stage.weight}
-          inputMode="numeric"
-          maxLength={3}
-          error={percentError(stage.weight)}
-          onChange={(weight) => onChange({ weight })}
         />
         <TextInput
           id={`${id}-actualStart`}
