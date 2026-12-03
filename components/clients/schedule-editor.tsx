@@ -6,7 +6,6 @@ import { saveStagesAction } from "@/app/admin/client-actions";
 import { fieldId, focusLater, RowButtons, TextInput } from "@/components/cms/editor-fields";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { PhaseSummary } from "@/components/portal/phase-summary";
 import { moveItem } from "@/lib/cms/project-form";
 import { templatePhases, withAutoWeights } from "@/lib/portal/construction-template";
 import {
@@ -81,8 +80,7 @@ export function ScheduleEditor({ project }: ScheduleEditorProps) {
         const phases = [...new Set([...templatePhases, ...form.map((stage) => stage.phase).filter(Boolean)])];
         return (
           <>
-            <Totals stages={computed} />
-            <ol className="mt-10 flex max-w-5xl flex-col gap-4">
+            <ol className="mt-6 flex max-w-5xl flex-col gap-4">
               {form.map((stage, index) => (
                 <li key={index}>
                   {(index === 0 || form[index - 1].phase !== stage.phase) && stage.phase && (
@@ -136,22 +134,6 @@ export function ScheduleEditor({ project }: ScheduleEditorProps) {
 
 const ADD_ID = fieldId("etapa-agregar");
 const rowId = (index: number) => fieldId(`etapa-${index}`);
-
-/** Avance por fase con lo que está en el formulario, antes de guardar. */
-function Totals({ stages }: { stages: Stage[] }) {
-  return (
-    <section aria-labelledby="avance-por-fase" className="mt-6 max-w-5xl">
-      <h3 id="avance-por-fase" className="font-medium">
-        Avance por fase
-      </h3>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Se actualiza mientras edita. El peso es automático: cada fase conserva su peso de la plantilla y lo reparte por
-        igual entre sus actividades. El avance total es la suma del peso × el avance de cada actividad.
-      </p>
-      <PhaseSummary stages={stages} className="mt-4" />
-    </section>
-  );
-}
 
 /** Agregar una actividad: primero se elige la fase. */
 function AddActivity({ phases, full, onAdd }: { phases: string[]; full: boolean; onAdd: (phase: string) => void }) {
