@@ -16,7 +16,7 @@ Una persona del equipo también puede ser cliente. En ese caso, siempre necesita
 
 ## 1. Dar acceso a un cliente (administrador)
 
-1. En **Proyectos de clientes**, use **Crear proyecto** y escriba solo el nombre. Se abre la pestaña **Acceso del cliente** del proyecto.
+1. En **Proyectos de clientes**, use **Crear proyecto** y escriba solo el nombre. El proyecto queda en la lista; el acceso del cliente se da después, con **Acceso del cliente**.
 2. El proyecto **ya es visible para el cliente** y la cuenta principal (teamenergysuramerica@gmail.com) queda asignada como gestora; no se puede quitar. El cronograma también se ve siempre; el avance total aparece cuando los pesos de las etapas suman 100 %. Lo que se cargue dentro (documentos, fotos, trámites…) sigue empezando oculto hasta marcarlo como visible.
 3. En **Acceso del cliente**, **Dar acceso a una persona**: escriba el nombre y el correo **comprobado con el cliente**.
    - Si ya tiene cuenta, el acceso es inmediato.
