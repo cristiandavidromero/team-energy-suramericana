@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { CreateOrganization } from "@/components/clients/organization-controls";
+import { CreateProject } from "@/components/clients/organization-controls";
 import { clientsPath } from "@/lib/portal/paths";
 import { listOrganizations } from "@/lib/server/organizations";
 import { requirePage } from "@/lib/server/session";
@@ -21,8 +21,8 @@ export default async function ClientsPage() {
     <>
       <h1 className="text-headline">Clientes</h1>
       <p className="mt-5 max-w-2xl text-lead text-muted-foreground">
-        Aquí se crean las empresas, sus usuarios y sus proyectos. La información de cada proyecto solo la ven sus
-        gestores y su cliente.
+        Aquí se crean los proyectos de los clientes y se da acceso a cada cliente. La información de cada proyecto
+        solo la ven sus gestores y su cliente.
       </p>
 
       {organizations.length > 0 ? (
@@ -43,14 +43,14 @@ export default async function ClientsPage() {
           ))}
         </ul>
       ) : (
-        <p className="mt-12">Todavía no hay empresas.</p>
+        <p className="mt-12">Todavía no hay proyectos.</p>
       )}
 
-      <section aria-labelledby="nueva" className="mt-14">
-        <h2 id="nueva" className="text-title">
-          Nueva empresa
+      <section aria-labelledby="nuevo" className="mt-14">
+        <h2 id="nuevo" className="text-title">
+          Crear proyecto
         </h2>
-        <CreateOrganization />
+        <CreateProject />
       </section>
     </>
   );
