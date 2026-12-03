@@ -321,9 +321,10 @@ describe("empresas e invitaciones", () => {
     await setOrganizationSuspended(admin.actor, organizationId, false);
     expect((await getClientProject(client.actor, projectId)).id).toBe(projectId);
 
+    // Sin proyectos ni otros roles, su cuenta se elimina y su sesión termina.
     await removeMember(admin.actor, organizationId, client.id);
-    await expect(getClientProject(client.actor, projectId)).rejects.toEqual(code("sin_permiso"));
-    await expect(openProjectFile(client.actor, id)).rejects.toEqual(code("no_encontrado"));
+    await expect(getClientProject(client.actor, projectId)).rejects.toEqual(code("sin_sesion"));
+    await expect(openProjectFile(client.actor, id)).rejects.toEqual(code("sin_sesion"));
     expect(await getDb().select().from(userRole).where(eq(userRole.userId, client.id))).toEqual([]);
   });
 
@@ -456,7 +457,7 @@ describe("separación entre clientes", () => {
     await expect(openProjectFile(person.actor, id)).rejects.toEqual(code("no_encontrado"));
 
     await setProjectManager(admin.actor, project.projectId, person.id, true);
-    await setStaffRoles(admin.actor, person.id, []);
+    await setStaffRoles(admin.actor, person.id, ["editor"]);
     await expect(getManagedProject(person.actor, project.projectId)).rejects.toEqual(code("sin_permiso"));
     await expect(openProjectFile(person.actor, id)).rejects.toEqual(code("no_encontrado"));
     // Sigue en la lista para poder quitarlo, pero como inactivo.

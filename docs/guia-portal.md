@@ -30,6 +30,7 @@ Para quitar el acceso de una persona, use **Quitar**. Para cortar el acceso de t
 **Eliminar (para siempre, no se puede deshacer):**
 - **Eliminar proyecto** (administrador; en la ficha de la empresa, en la lista de **Proyectos de clientes** y al final de cada proyecto; no pide el código otra vez): borra el proyecto con sus etapas, documentos, fotos, soporte y generación, también los archivos guardados. **No se puede si tiene pagos**, porque los pagos nunca se borran: en ese caso, ocúltelo.
 - **Eliminar empresa** (al final de la ficha): solo cuando ya no tiene proyectos. Borra la empresa y sus invitaciones; sus usuarios conservan la cuenta, sin esa empresa.
+- **Cuentas sin roles:** no se pueden crear ni dejar sin roles. Si a un cliente se le quita su último proyecto (o se elimina el proyecto) y no tiene otro rol, su cuenta se elimina sola.
 - **Eliminar cuenta** (en **Usuarios** → **Cambiar el acceso**): la persona no vuelve a ingresar y se borran su correo, contraseña, roles, empresas y proyectos asignados. Su nombre queda en la auditoría y en lo que hizo. El correo queda libre para invitarla otra vez. Nadie puede eliminar su propia cuenta ni la del último administrador activo.
 
 Todo queda en la auditoría.

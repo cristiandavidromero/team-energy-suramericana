@@ -130,6 +130,12 @@ export async function setStaffRoles(actor: Actor, userId: string, input: StaffRo
   await manageUser(actor, userId, async (tx, target) => {
     const current = (await tx.select().from(userRole).where(eq(userRole.userId, target.id))).map((r) => r.role);
     const before = current.filter(isStaffRole);
+    if (roles.length === 0 && current.every(isStaffRole)) {
+      throw new ServiceError(
+        "datos_invalidos",
+        "Una cuenta debe tener al menos un rol. Si ya no necesita acceso, use Eliminar cuenta.",
+      );
+    }
     const removed = before.filter((role) => !roles.includes(role));
     const added = roles.filter((role) => !before.includes(role));
     if (removed.length === 0 && added.length === 0) return;
@@ -200,42 +206,66 @@ export async function resetSecondFactor(actor: Actor, userId: string) {
  * empresas ni proyectos asignados. El correo queda libre para invitarlo de nuevo.
  */
 export async function deleteUser(actor: Actor, userId: string) {
-  await manageUser(actor, userId, async (tx, target) => {
-    const roles = (await tx.select().from(userRole).where(eq(userRole.userId, target.id))).map((r) => r.role);
-    await tx.delete(authSession).where(eq(authSession.userId, target.id));
-    await tx.delete(authTwoFactor).where(eq(authTwoFactor.userId, target.id));
-    await tx.delete(authAccount).where(eq(authAccount.userId, target.id));
-    await tx.delete(userRole).where(eq(userRole.userId, target.id));
-    await tx.delete(organizationMember).where(eq(organizationMember.userId, target.id));
-    await tx.delete(projectAssignment).where(eq(projectAssignment.userId, target.id));
-    // Sus casos de soporte vuelven a quedar sin asignar.
-    await tx
-      .update(supportCase)
-      .set({ assigneeId: null, version: sql`${supportCase.version} + 1`, updatedAt: sql`now()` })
-      .where(eq(supportCase.assigneeId, target.id));
-    await revokeInvitationsFrom(tx, actor.userId, target.id);
-    await tx
-      .update(invitation)
-      .set({ revokedAt: sql`now()` })
-      .where(and(eq(invitation.email, target.email), isNull(invitation.acceptedAt), isNull(invitation.revokedAt)));
-    await tx
-      .update(authUser)
-      .set({
-        email: `eliminada-${crypto.randomUUID()}@cuenta-eliminada.invalid`,
-        emailVerified: false,
-        image: null,
-        twoFactorEnabled: false,
-        blockedAt: target.blockedAt ?? sql`now()`,
-        deletedAt: sql`now()`,
-        updatedAt: sql`now()`,
-      })
-      .where(eq(authUser.id, target.id));
-    await recordAudit(tx, {
-      actorId: actor.userId,
-      action: "usuario.eliminado",
-      entityType: "usuario",
-      entityId: target.id,
-      details: { nombre: target.name, roles },
-    });
+  await manageUser(actor, userId, (tx, target) => eraseAccount(tx, actor.userId, target));
+}
+
+/**
+ * Quita a una cuenta el correo, la contraseña, las sesiones, los roles, las
+ * empresas y los proyectos asignados. Se llama con el turno de usuarios tomado.
+ */
+export async function eraseAccount(
+  tx: Executor,
+  actorId: string,
+  target: Pick<typeof authUser.$inferSelect, "id" | "name" | "email" | "blockedAt">,
+  reason?: string,
+) {
+  const roles = (await tx.select().from(userRole).where(eq(userRole.userId, target.id))).map((r) => r.role);
+  await tx.delete(authSession).where(eq(authSession.userId, target.id));
+  await tx.delete(authTwoFactor).where(eq(authTwoFactor.userId, target.id));
+  await tx.delete(authAccount).where(eq(authAccount.userId, target.id));
+  await tx.delete(userRole).where(eq(userRole.userId, target.id));
+  await tx.delete(organizationMember).where(eq(organizationMember.userId, target.id));
+  await tx.delete(projectAssignment).where(eq(projectAssignment.userId, target.id));
+  // Sus casos de soporte vuelven a quedar sin asignar.
+  await tx
+    .update(supportCase)
+    .set({ assigneeId: null, version: sql`${supportCase.version} + 1`, updatedAt: sql`now()` })
+    .where(eq(supportCase.assigneeId, target.id));
+  await revokeInvitationsFrom(tx, actorId, target.id);
+  await tx
+    .update(invitation)
+    .set({ revokedAt: sql`now()` })
+    .where(and(eq(invitation.email, target.email), isNull(invitation.acceptedAt), isNull(invitation.revokedAt)));
+  await tx
+    .update(authUser)
+    .set({
+      email: `eliminada-${crypto.randomUUID()}@cuenta-eliminada.invalid`,
+      emailVerified: false,
+      image: null,
+      twoFactorEnabled: false,
+      blockedAt: target.blockedAt ?? sql`now()`,
+      deletedAt: sql`now()`,
+      updatedAt: sql`now()`,
+    })
+    .where(eq(authUser.id, target.id));
+  await recordAudit(tx, {
+    actorId,
+    action: "usuario.eliminado",
+    entityType: "usuario",
+    entityId: target.id,
+    details: { nombre: target.name, roles, ...(reason ? { motivo: reason } : {}) },
   });
+}
+
+/** Una cuenta sin ningún rol no sirve para nada: se elimina. Devuelve si la eliminó. */
+export async function eraseIfRoleless(tx: Executor, actorId: string, userId: string, reason: string) {
+  const [role] = await tx.select({ role: userRole.role }).from(userRole).where(eq(userRole.userId, userId)).limit(1);
+  if (role) return false;
+  const [target] = await tx
+    .select()
+    .from(authUser)
+    .where(and(eq(authUser.id, userId), isNull(authUser.deletedAt)));
+  if (!target) return false;
+  await eraseAccount(tx, actorId, target, reason);
+  return true;
 }
