@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { Panel } from "@/components/admin/page-parts";
 import { ManagedHeader } from "@/components/clients/managed-nav";
 import { ScheduleEditor } from "@/components/clients/schedule-editor";
-import { PhaseSummary } from "@/components/portal/phase-summary";
 import { ScheduleChart, ScheduleSummary } from "@/components/portal/schedule-chart";
 import { todayInBogota } from "@/lib/portal/format-day";
 import { undefinedIfMissing } from "@/lib/server/errors";
@@ -34,7 +33,6 @@ export default async function SchedulePage({ params }: PageProps<"/admin/proyect
         <Panel id="resumen" title="Cómo va" description="Con lo último que se guardó.">
           <div className="mt-6 flex flex-col gap-6">
             <ScheduleSummary stages={project.stages} today={today} />
-            <PhaseSummary stages={project.stages} />
             <ScheduleChart stages={project.stages} today={today} />
           </div>
         </Panel>
