@@ -84,7 +84,7 @@ async function setup(kind: "documento" | "foto" = "documento") {
   const data =
     kind === "foto"
       ? { fecha: "2026-01-10", descripcion: "Foto ficticia" }
-      : { nombre: "Plano ficticio", categoria: "plano", descripcion: "" };
+      : { nombre: "Plano ficticio", descripcion: "" };
   const { id: recordId } = await createRecord(manager, projectId, kind, { data, stageId: "" });
   return { projectId, recordId };
 }
@@ -127,6 +127,9 @@ describe("almacén privado en la nube", () => {
       "image/jpeg",
       "image/png",
       "image/webp",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
     ]);
     store.set(pathname, { bytes: pdf(), uploadedAt: new Date(), access: "private" });
 

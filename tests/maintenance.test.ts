@@ -47,7 +47,7 @@ describe("limpieza diaria", () => {
     const { id: projectId } = await createClientProject(admin, organizationId, "Proyecto de la limpieza");
     await setProjectManager(admin, projectId, manager.userId, true);
     const { id: recordId } = await createRecord(manager, projectId, "documento", {
-      data: { nombre: "Plano", categoria: "plano", descripcion: "" },
+      data: { nombre: "Plano", descripcion: "" },
       stageId: "",
     });
     const stored = await storePrivateFile(new Uint8Array([1, 2, 3]), "application/pdf");

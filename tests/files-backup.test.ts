@@ -104,7 +104,7 @@ beforeAll(async () => {
   );
   await setProjectManager(admin, projectId, manager.userId, true);
   const { id: recordId } = await createRecord(manager, projectId, "documento", {
-    data: { nombre: "Plano ficticio", categoria: "plano", descripcion: "" },
+    data: { nombre: "Plano ficticio", descripcion: "" },
     stageId: "",
   });
   for (const body of ["% plano uno", "% plano dos"]) {

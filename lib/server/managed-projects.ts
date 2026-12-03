@@ -146,7 +146,16 @@ export async function listManagedRecords(actor: Actor, projectId: string, kind: 
       .from(projectRecord)
       .where(and(eq(projectRecord.projectId, project.id), eq(projectRecord.kind, kind)));
     const files = await tx
-      .select({ recordId: projectFile.recordId, status: projectFile.status, visibleAt: projectFile.visibleAt })
+      .select({
+        recordId: projectFile.recordId,
+        number: projectFile.number,
+        name: projectFile.name,
+        contentType: projectFile.contentType,
+        bytes: projectFile.bytes,
+        createdAt: projectFile.createdAt,
+        status: projectFile.status,
+        visibleAt: projectFile.visibleAt,
+      })
       .from(projectFile)
       .where(eq(projectFile.projectId, project.id));
 
@@ -161,6 +170,11 @@ export async function listManagedRecords(actor: Actor, projectId: string, kind: 
         visible: row.visibleAt !== null,
         archived: row.archivedAt !== null,
         files: own.length,
+        /** Última versión revisada, para la lista: tipo, tamaño y fecha. */
+        latest: own
+          .filter((file) => file.status === "disponible")
+          .sort((a, b) => b.number - a.number)
+          .map(({ name, contentType, bytes, createdAt }) => ({ name, contentType, bytes, createdAt }))[0],
         /** Está marcado como visible, pero el cliente no lo ve: le falta un archivo visible. */
         waitingForFile:
           row.visibleAt !== null &&
@@ -398,7 +412,15 @@ export async function createRecord(actor: Actor, projectId: string, kind: Record
     const stageId = await checkStage(tx, project.id, kind, input.stageId);
     const [created] = await tx
       .insert(projectRecord)
-      .values({ projectId: project.id, kind, schemaVersion: PORTAL_SCHEMA_VERSION, data, stageId })
+      .values({
+        projectId: project.id,
+        kind,
+        schemaVersion: PORTAL_SCHEMA_VERSION,
+        data,
+        stageId,
+        // Los documentos los ve el cliente siempre, desde que se crean.
+        visibleAt: getRecordType(kind).alwaysVisible ? sql`now()` : null,
+      })
       .returning({ id: projectRecord.id });
     await audit(tx, actor, project.id, "registro_creado", { registro: created.id, tipo: kind });
     return created;
@@ -441,6 +463,9 @@ export async function setRecordVisible(actor: Actor, projectId: string, recordId
   await changeProject(actor, projectId, async (tx, project) => {
     const row = await findRecord(tx, project.id, recordId);
     if ((row.visibleAt !== null) === visible) return;
+    if (!visible && getRecordType(row.kind).alwaysVisible) {
+      throw new ServiceError("conflicto", "Los documentos siempre se muestran al cliente. Si ya no debe verlo, archívelo.");
+    }
     if (visible) {
       if (row.archivedAt) throw new ServiceError("conflicto", "Está archivado. Primero reactívelo.");
       const data = readRecord(row);

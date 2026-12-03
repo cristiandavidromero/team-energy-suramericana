@@ -117,7 +117,17 @@ export function readInfo(row: Pick<Project, "schemaVersion" | "data">): ProjectI
 }
 
 export function parseRecord(kind: RecordKind, data: unknown): AnyValues {
-  return draftSchema<Fields>(getRecordType(kind).fields).parse(data) as AnyValues;
+  return draftSchema<Fields>(getRecordType(kind).fields).parse(convertOld(kind, data)) as AnyValues;
+}
+
+/** Datos guardados con campos que ya no existen. */
+function convertOld(kind: RecordKind, data: unknown) {
+  if (kind === "documento" && data && typeof data === "object" && "categoria" in data) {
+    const rest: Record<string, unknown> = { ...(data as Record<string, unknown>) };
+    delete rest.categoria;
+    return rest;
+  }
+  return data;
 }
 
 export function readRecord(row: Pick<typeof projectRecord.$inferSelect, "kind" | "schemaVersion" | "data">) {

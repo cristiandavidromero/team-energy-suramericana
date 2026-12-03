@@ -10,10 +10,11 @@ import { detectBillFormat } from "@/lib/bill-files";
 import { cleanFileName, MAX_PRIVATE_BYTES } from "@/lib/portal/file-limits";
 import type { FileStatus } from "@/lib/portal/kinds";
 import { checkPdf } from "@/lib/portal/pdf";
-import { getRecordType } from "@/lib/portal/record-types";
+import { getRecordType, type AcceptedFiles } from "@/lib/portal/record-types";
 
 import type { Actor } from "./access";
 import { recordAudit } from "./audit";
+import { detectOffice, officeTypes } from "./office-files";
 import { getDb, type Executor } from "./db";
 import { ServiceError } from "./errors";
 import { findRecord } from "./managed-projects";
@@ -49,9 +50,10 @@ export async function authorizeProjectUpload(actor: Actor, projectId: string, re
 }
 
 /** Tipos que acepta cada registro, para la subida directa al almacén. */
-const contentTypes = (allowed: { pdf: boolean; image: boolean }) => [
+const contentTypes = (allowed: AcceptedFiles) => [
   ...(allowed.pdf ? ["application/pdf"] : []),
   ...(allowed.image ? ["image/jpeg", "image/png", "image/webp"] : []),
+  ...(allowed.office ? Object.values(officeTypes).map(({ contentType }) => contentType) : []),
 ];
 
 /** Una ruta de la cuarentena de este registro, sin trucos para salir de ella. */
@@ -110,11 +112,17 @@ async function prepareImage(input: Uint8Array): Promise<Prepared> {
 }
 
 /** Decide por el contenido real, no por el nombre ni por lo que diga el navegador. */
-async function prepare(input: Uint8Array, allowed: { pdf: boolean; image: boolean }): Promise<Prepared> {
+async function prepare(input: Uint8Array, allowed: AcceptedFiles): Promise<Prepared> {
   if (input.length === 0 || input.length > MAX_PRIVATE_BYTES) throw invalid("El archivo debe pesar máximo 20 MB.");
   const format = detectBillFormat(input.subarray(0, 16));
   if (format === "pdf" && allowed.pdf) return { bytes: input, contentType: "application/pdf", extension: "pdf" };
   if (format && format !== "pdf" && allowed.image) return prepareImage(input);
+  if (allowed.office) {
+    const office = detectOffice(input);
+    if (office === "macros") throw invalid("Ese archivo tiene macros y no se acepta. Guárdelo sin macros (.docx, .xlsx o .pptx).");
+    if (office) return { bytes: input, ...officeTypes[office] };
+    throw invalid("Use un PDF, un Word, un Excel, un PowerPoint (sin macros) o una foto JPG, PNG o WebP.");
+  }
   throw invalid(
     allowed.pdf && allowed.image
       ? "Use un PDF o una foto JPG, PNG o WebP."
@@ -188,10 +196,12 @@ export async function uploadProjectFile(
   // Las fotos ya se crearon de nuevo, así que solo falta revisar los PDF.
   const problem = file.contentType === "application/pdf" ? checkPdf(file.bytes) : undefined;
   const status: FileStatus = problem ? "rechazado" : "disponible";
+  // Los documentos los ve el cliente siempre: el archivo se muestra en cuanto pasa la revisión.
+  const show = !problem && getRecordType(kind).alwaysVisible === true;
   await getDb().transaction(async (tx) => {
     await tx
       .update(projectFile)
-      .set({ status })
+      .set({ status, ...(show ? { visibleAt: sql`now()` } : {}) })
       .where(
         and(
           eq(projectFile.id, created.id),
@@ -216,10 +226,17 @@ export async function setFileVisible(actor: Actor, projectId: string, fileId: st
   await getDb().transaction(async (tx) => {
     const project = await authorizeManager(tx, actor, projectId, { lock: true });
     const [file] = await tx
-      .select({ id: projectFile.id, status: projectFile.status, visibleAt: projectFile.visibleAt })
+      .select({ id: projectFile.id, status: projectFile.status, visibleAt: projectFile.visibleAt, kind: projectRecord.kind })
       .from(projectFile)
+      .innerJoin(
+        projectRecord,
+        and(eq(projectRecord.projectId, projectFile.projectId), eq(projectRecord.id, projectFile.recordId)),
+      )
       .where(and(eq(projectFile.id, requireId(fileId)), eq(projectFile.projectId, project.id)));
     if (!file) throw notFound();
+    if (!visible && getRecordType(file.kind).alwaysVisible) {
+      throw new ServiceError("conflicto", "Los archivos de los documentos siempre se muestran al cliente.");
+    }
     if (file.status !== "disponible") throw new ServiceError("conflicto", "Este archivo no pasó la revisión.");
     if ((file.visibleAt !== null) === visible) return;
     await tx

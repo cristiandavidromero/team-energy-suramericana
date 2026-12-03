@@ -38,15 +38,10 @@ export const projectInfoFields = defineFields({
 
 export type ProjectInfo = Values<typeof projectInfoFields>;
 
+// El tipo de documento se quitó (3 de diciembre de 2026): el tipo de archivo
+// (PDF, Word…) lo dice el archivo mismo. Los datos viejos se convierten al leerlos.
 const documentFields = defineFields({
   nombre: line("Nombre", 160),
-  categoria: choice("Tipo de documento", {
-    plano: "Plano",
-    memoria: "Memoria de cálculo",
-    dossier: "Dossier",
-    manual: "Manual",
-    otro: "Otro",
-  }),
   descripcion: paragraph("Descripción", 600, { optional: true }),
 });
 
@@ -120,8 +115,13 @@ type RecordType<F extends Fields> = {
   issues?: (data: Values<F>) => FieldIssue[];
   /** El cliente solo ve el registro si tiene un archivo visible. */
   needsFile: (data: Values<F>) => boolean;
-  files: { pdf: boolean; image: boolean };
+  files: AcceptedFiles;
+  /** El cliente lo ve siempre: se muestra solo, con cada archivo que pase la revisión. */
+  alwaysVisible?: boolean;
 };
+
+/** Archivos que acepta cada tipo de registro. `office`: Word, Excel y PowerPoint modernos, sin macros. */
+export type AcceptedFiles = { pdf: boolean; image: boolean; office?: boolean };
 
 const recordType = <F extends Fields>(type: RecordType<F>) => type;
 
@@ -135,7 +135,8 @@ export const recordTypes = {
     fields: documentFields,
     title: (d) => d.nombre,
     needsFile: () => true,
-    files: { pdf: true, image: true },
+    files: { pdf: true, image: true, office: true },
+    alwaysVisible: true,
   }),
   tramite: recordType({
     name: "Avance del trámite",

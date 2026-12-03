@@ -141,6 +141,13 @@
       "when": 1796310305890,
       "tag": "0019_permisos_bitacora",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796316744551,
+      "tag": "0020_documentos_siempre_visibles",
+      "breakpoints": true
     }
   ]
 }

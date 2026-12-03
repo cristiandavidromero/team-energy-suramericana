@@ -3,9 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { EmptyState, Status, type Tone } from "@/components/admin/page-parts";
+import { DocumentList } from "@/components/clients/document-list";
 import { ManagedHeader } from "@/components/clients/managed-nav";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { formatMoment } from "@/lib/format-moment";
+import { fileKind } from "@/lib/portal/file-kinds";
+import { formatBytes } from "@/lib/portal/file-limits";
 import type { RecordKind } from "@/lib/portal/kinds";
 import { kindFromSlug, managedPath } from "@/lib/portal/paths";
 import { recordTypes } from "@/lib/portal/record-types";
@@ -85,7 +89,21 @@ export default async function RecordsPage({ params }: PageProps<"/admin/proyecto
           </Link>
         }
       />
-      {active.length > 0 ? (
+      {kind === "documento" ? (
+        <DocumentList
+          items={active.map((record) => ({
+            id: record.id,
+            name: record.title,
+            href: managedPath(id, section, record.id),
+            description: typeof record.data.descripcion === "string" ? record.data.descripcion : "",
+            kind: record.latest ? fileKind(record.latest.contentType) : undefined,
+            fileName: record.latest?.name,
+            size: record.latest ? formatBytes(record.latest.bytes) : undefined,
+            uploadedAt: record.latest ? formatMoment(record.latest.createdAt) : undefined,
+            versions: record.files,
+          }))}
+        />
+      ) : active.length > 0 ? (
         renderList(active, type.plural)
       ) : (
         <EmptyState>Todavía no hay nada aquí. Use «Agregar» para crear el primero.</EmptyState>

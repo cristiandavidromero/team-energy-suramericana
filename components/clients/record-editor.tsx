@@ -130,34 +130,68 @@ export function RecordEditor({ projectId, record, stages, directUpload }: Record
       save={(current, input) => saveRecordAction(projectId, id, current, input)}
       before={(synced) => (
         <>
-          <VisibilityPanel
-            subject={title}
-            visible={visible}
-            status={status}
-            canShow={!archived}
-            showWarning="El cliente verá estos datos y los archivos que estén marcados como visibles."
-            hideWarning="El cliente dejará de ver estos datos y sus archivos. No se borra nada."
-            issues={[
-              ...recordIssues(kind, data).map(({ path, message }) => ({ message, field: pathId(path) })),
-              ...(missingFile ? [{ message: "Suba un archivo y muéstrelo al cliente.", field: fieldId("archivo") }] : []),
-            ]}
-            dirty={!synced}
-            action={(next) => showRecordAction(projectId, id, next)}
-          >
-            <ConfirmButton
-              key={`archivar-${archived}`}
-              label={archived ? "Reactivar" : "Archivar"}
+          {type.alwaysVisible ? (
+            <section aria-label="Lo que ve el cliente" className="mt-10 max-w-3xl">
+              <p className="border-l-2 border-sun-500 pl-4 text-lead">
+                {archived
+                  ? "Está archivado. El cliente no lo ve."
+                  : "El cliente lo ve siempre, con todas sus versiones."}
+              </p>
+              <div className="mt-6">
+                <ConfirmButton
+                  key={`archivar-${archived}`}
+                  label={archived ? "Reactivar" : "Archivar"}
+                  subject={title}
+                  disabled={!synced}
+                  warning={
+                    archived
+                      ? "Volverá a la lista y el cliente lo verá de nuevo."
+                      : "El cliente dejará de verlo y pasará a los archivados. No se borra nada."
+                  }
+                  action={() => archiveRecordAction(projectId, id, !archived)}
+                />
+              </div>
+            </section>
+          ) : (
+            <VisibilityPanel
               subject={title}
-              disabled={!synced}
-              warning={
-                archived
-                  ? "Volverá a la lista, pero seguirá oculto para el cliente."
-                  : "El cliente dejará de verlo y pasará a los archivados. No se borra nada."
-              }
-              action={() => archiveRecordAction(projectId, id, !archived)}
-            />
-          </VisibilityPanel>
-          <RecordFiles projectId={projectId} recordId={id} accepts={type.files} files={files} locked={archived} direct={directUpload} />
+              visible={visible}
+              status={status}
+              canShow={!archived}
+              showWarning="El cliente verá estos datos y los archivos que estén marcados como visibles."
+              hideWarning="El cliente dejará de ver estos datos y sus archivos. No se borra nada."
+              issues={[
+                ...recordIssues(kind, data).map(({ path, message }) => ({ message, field: pathId(path) })),
+                ...(missingFile
+                  ? [{ message: "Suba un archivo y muéstrelo al cliente.", field: fieldId("archivo") }]
+                  : []),
+              ]}
+              dirty={!synced}
+              action={(next) => showRecordAction(projectId, id, next)}
+            >
+              <ConfirmButton
+                key={`archivar-${archived}`}
+                label={archived ? "Reactivar" : "Archivar"}
+                subject={title}
+                disabled={!synced}
+                warning={
+                  archived
+                    ? "Volverá a la lista, pero seguirá oculto para el cliente."
+                    : "El cliente dejará de verlo y pasará a los archivados. No se borra nada."
+                }
+                action={() => archiveRecordAction(projectId, id, !archived)}
+              />
+            </VisibilityPanel>
+          )}
+          <RecordFiles
+            projectId={projectId}
+            recordId={id}
+            accepts={type.files}
+            files={files}
+            locked={archived}
+            direct={directUpload}
+            alwaysVisible={type.alwaysVisible}
+          />
         </>
       )}
     >

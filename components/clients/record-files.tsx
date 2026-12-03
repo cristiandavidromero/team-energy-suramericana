@@ -12,7 +12,9 @@ import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import type { FileStatus } from "@/lib/portal/kinds";
+import { acceptAttribute, acceptedText } from "@/lib/portal/file-kinds";
 import { filePath } from "@/lib/portal/paths";
+import type { AcceptedFiles } from "@/lib/portal/record-types";
 import { uploadPrivateFile } from "@/lib/portal/upload-private-file";
 
 export type ManagedFile = {
@@ -32,8 +34,10 @@ export type ManagedFile = {
 type RecordFilesProps = {
   projectId: string;
   recordId: string;
-  accepts: { pdf: boolean; image: boolean };
+  accepts: AcceptedFiles;
   files: ManagedFile[];
+  /** El cliente ve siempre los archivos revisados: no hay botones para mostrar u ocultar. */
+  alwaysVisible?: boolean;
   /** Un registro archivado no recibe archivos. */
   locked: boolean;
   /** Subida directa al almacén privado (Vercel Blob). */
@@ -47,15 +51,24 @@ const statusText: Record<FileStatus, string> = {
 };
 
 /** Versiones de un archivo privado. Las anteriores siempre se conservan. */
-export function RecordFiles({ projectId, recordId, accepts, files, locked, direct }: RecordFilesProps) {
+export function RecordFiles({
+  projectId,
+  recordId,
+  accepts,
+  files,
+  locked,
+  direct,
+  alwaysVisible = false,
+}: RecordFilesProps) {
   return (
     <section aria-labelledby="archivos" className="mt-16 max-w-3xl">
       <h2 id="archivos" className="text-title">
         Archivos
       </h2>
       <p className="mt-3 text-muted-foreground">
-        Cada archivo nuevo es otra versión y empieza oculto. Las anteriores se conservan. Para que el cliente vea solo
-        la nueva, muéstrela y oculte la anterior.
+        {alwaysVisible
+          ? "Cada archivo nuevo es otra versión. El cliente ve todas las versiones que pasan la revisión."
+          : "Cada archivo nuevo es otra versión y empieza oculto. Las anteriores se conservan. Para que el cliente vea solo la nueva, muéstrela y oculte la anterior."}
       </p>
       {files.length > 0 && (
         <ol className="mt-6 divide-y divide-border border-y border-border">
@@ -88,17 +101,19 @@ export function RecordFiles({ projectId, recordId, accepts, files, locked, direc
                         {file.image && " en otra pestaña"}
                       </span>
                     </a>
-                    <ConfirmButton
-                      key={String(file.visible)}
-                      label={file.visible ? "Ocultar" : "Mostrar"}
-                      subject={`versión ${file.number}`}
-                      warning={
-                        file.visible
-                          ? "El cliente ya no podrá abrir esta versión. No puede recuperar las copias que ya descargó."
-                          : "El cliente podrá descargar esta versión cuando también estén visibles el registro y el proyecto."
-                      }
-                      action={() => showFileAction(projectId, file.id, !file.visible)}
-                    />
+                    {!alwaysVisible && (
+                      <ConfirmButton
+                        key={String(file.visible)}
+                        label={file.visible ? "Ocultar" : "Mostrar"}
+                        subject={`versión ${file.number}`}
+                        warning={
+                          file.visible
+                            ? "El cliente ya no podrá abrir esta versión. No puede recuperar las copias que ya descargó."
+                            : "El cliente podrá descargar esta versión cuando también estén visibles el registro y el proyecto."
+                        }
+                        action={() => showFileAction(projectId, file.id, !file.visible)}
+                      />
+                    )}
                   </div>
                 )}
               </li>
@@ -106,21 +121,33 @@ export function RecordFiles({ projectId, recordId, accepts, files, locked, direc
           })}
         </ol>
       )}
-      {!locked && <UploadFile projectId={projectId} recordId={recordId} accepts={accepts} direct={direct} />}
+      {!locked && (
+        <UploadFile
+          projectId={projectId}
+          recordId={recordId}
+          accepts={accepts}
+          direct={direct}
+          alwaysVisible={alwaysVisible}
+        />
+      )}
     </section>
   );
 }
 
-const IMAGES = "image/jpeg,image/png,image/webp";
-
-function UploadFile({ projectId, recordId, accepts, direct }: Pick<RecordFilesProps, "projectId" | "recordId" | "accepts" | "direct">) {
+function UploadFile({
+  projectId,
+  recordId,
+  accepts,
+  direct,
+  alwaysVisible,
+}: Pick<RecordFilesProps, "projectId" | "recordId" | "accepts" | "direct" | "alwaysVisible">) {
   const id = fieldId("archivo");
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string>();
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
-  const formats = [accepts.pdf && "PDF", accepts.image && "foto JPG, PNG o WebP"].filter(Boolean).join(" o ");
+  const formats = acceptedText(accepts);
 
   async function upload() {
     const file = inputRef.current?.files?.[0];
@@ -131,7 +158,11 @@ function UploadFile({ projectId, recordId, accepts, direct }: Pick<RecordFilesPr
     const result = await uploadPrivateFile(projectId, recordId, file, direct);
     if (result.ok) {
       if (inputRef.current) inputRef.current.value = "";
-      setMessage(`Se guardó la versión ${result.number}. Todavía está oculta.`);
+      setMessage(
+        alwaysVisible
+          ? `Se guardó la versión ${result.number}. El cliente ya la puede ver.`
+          : `Se guardó la versión ${result.number}. Todavía está oculta.`,
+      );
     } else {
       setError(result.message);
     }
@@ -153,7 +184,7 @@ function UploadFile({ projectId, recordId, accepts, direct }: Pick<RecordFilesPr
           ref={inputRef}
           id={id}
           type="file"
-          accept={[accepts.pdf && "application/pdf", accepts.image && IMAGES].filter(Boolean).join(",")}
+          accept={acceptAttribute(accepts)}
           disabled={pending}
           aria-describedby={`${id}-ayuda`}
         />

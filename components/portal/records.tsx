@@ -37,9 +37,6 @@ function Paragraph({ children }: { children: string }) {
 function DocumentDetails({ data }: { data: RecordData["documento"] }) {
   return (
     <>
-      <p className="mt-1 text-muted-foreground">
-        {optionLabel(recordTypes.documento.fields.categoria, data.categoria)}
-      </p>
       <Paragraph>{data.descripcion}</Paragraph>
     </>
   );
