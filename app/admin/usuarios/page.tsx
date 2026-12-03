@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 
-import { ConfirmIdentity } from "@/components/admin/confirm-identity";
 import { InviteForm } from "@/components/admin/invite-form";
 import { RevokeInvitation, UserControls } from "@/components/admin/user-controls";
 import { formatMoment } from "@/lib/format-moment";
 import { roleInfo, type Role } from "@/lib/roles";
-import { CONFIRMATION_MINUTES } from "@/lib/server/access";
 import { listInvitations } from "@/lib/server/invitations";
 import { requirePage } from "@/lib/server/session";
 import { listUsers } from "@/lib/server/users";
@@ -21,7 +19,8 @@ export default async function UsersPage() {
   const access = await requirePage("usuarios.ver");
   const [users, invitations] = await Promise.all([listUsers(access), listInvitations(access)]);
   const canManage = access.permissions.has("usuarios.gestionar");
-  const canEdit = canManage && access.confirmed;
+  // Sin confirmar la identidad otra vez: el ingreso al panel ya pidió el código.
+  const canEdit = canManage;
   const activeAdmins = users.filter(
     (user) => user.roles.includes("administrador") && !user.blockedAt && user.twoFactorEnabled,
   ).length;
@@ -35,16 +34,6 @@ export default async function UsersPage() {
           Hay menos de dos administradores activos. Invite a otra persona de confianza: si se pierde un
           acceso, la otra podrá recuperarlo.
         </p>
-      )}
-
-      {/* Cerrado: solo se pide el código a quien va a hacer un cambio. */}
-      {canManage && !access.confirmed && (
-        <details className="mt-10">
-          <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium underline underline-offset-4 hover:text-sun-300">
-            Invitar o cambiar usuarios
-          </summary>
-          <ConfirmIdentity minutes={CONFIRMATION_MINUTES} />
-        </details>
       )}
 
       {canEdit && (
