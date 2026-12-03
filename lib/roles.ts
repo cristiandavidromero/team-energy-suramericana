@@ -41,6 +41,8 @@ export const permissions = [
   "contenido.ver",
   "contenido.editar",
   "contenido.publicar",
+  /** Eliminar para siempre contenidos de las colecciones (también los publicados). */
+  "contenido.eliminar",
   "archivos.gestionar",
   /** Empresas, sus usuarios y la asignación de proyectos. No permite ver los datos de los proyectos. */
   "clientes.gestionar",
@@ -74,10 +76,13 @@ const rolePermissions: Record<Role, readonly Permission[]> = {
     "auditoria.ver",
     "clientes.gestionar",
     "referidos.condiciones",
+    // Para ver y eliminar contenidos del sitio (pedido del usuario).
+    "contenido.ver",
+    "contenido.eliminar",
   ],
   editor: [...staffBase, "contenido.ver", "contenido.editar", "archivos.gestionar"],
   // Publica lo que otra persona preparó. Para editar también necesita el rol de Editor.
-  publicador: [...staffBase, "contenido.ver", "contenido.publicar"],
+  publicador: [...staffBase, "contenido.ver", "contenido.publicar", "contenido.eliminar"],
   gestor_proyectos: [...staffBase, "proyectos_privados.gestionar"],
   comercial: [...staffBase, "referidos.gestionar"],
   finanzas: [...staffBase, "pagos.gestionar", "comisiones.gestionar"],

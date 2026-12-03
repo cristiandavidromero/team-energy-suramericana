@@ -15,7 +15,7 @@ import {
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { draftLabel, visibilityLabel } from "@/lib/cms/entry-labels";
+import { deleteWarning, draftLabel, visibilityLabel } from "@/lib/cms/entry-labels";
 import { adminPath, ownPagePrefix, previewPath, publicPath } from "@/lib/cms/public-paths";
 import { isSingleType, type ContentType } from "@/lib/cms/type-names";
 import { runAction } from "@/lib/run-action";
@@ -44,7 +44,7 @@ export type WorkspaceEntry<D> = EntryState & {
   }[];
 };
 
-export type Permissions = { edit: boolean; publish: boolean; upload: boolean };
+export type Permissions = { edit: boolean; publish: boolean; upload: boolean; delete: boolean };
 
 export type DraftIssue = { field: string; message: string };
 
@@ -323,11 +323,11 @@ function Publishing({ type, entry, can, slug, summary, issues, synced, dirty }: 
             action={() => hideEntryAction(type, id, entry.visibility !== "oculto")}
           />
         )}
-        {can.publish && !single && entry.visibility !== "publicado" && (
+        {can.delete && !single && (
           <ConfirmButton
             label="Eliminar"
             subject={title}
-            warning="Se borra para siempre, con todas sus versiones. Sus fotos y videos quedan en la biblioteca. No se puede deshacer."
+            warning={deleteWarning(entry.visibility)}
             action={() => deleteEntryAction(type, id)}
             onDone={() => router.push(adminPath(type))}
           />
@@ -410,3 +410,4 @@ function History({ type, entry, canRestore, locked }: HistoryProps) {
     </section>
   );
 }
+

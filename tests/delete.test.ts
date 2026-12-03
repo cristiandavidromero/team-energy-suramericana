@@ -137,14 +137,15 @@ describe("eliminar proyectos de clientes", () => {
     expect(await getDb().select().from(clientProject).where(eq(clientProject.id, id))).toHaveLength(1);
   });
 
-  it("solo un administrador con la identidad confirmada", async () => {
+  it("solo un administrador, sin pedir otra vez el código", async () => {
     const { id: organizationId } = await createOrganization(admin, "Empresa protegida para borrar");
     const { id } = await createClientProject(admin, organizationId, "Proyecto protegido");
     const unconfirmed = (await signedIn(["administrador"], { confirmed: false })).actor;
     await expect(deleteClientProject(manager, id)).rejects.toEqual(code("sin_permiso"));
-    await expect(deleteClientProject(unconfirmed, id)).rejects.toEqual(code("confirmar_identidad"));
     await expect(deleteClientProject(admin, "no-es-un-id")).rejects.toEqual(code("no_encontrado"));
     expect(await getDb().select().from(clientProject).where(eq(clientProject.id, id))).toHaveLength(1);
+    await deleteClientProject(unconfirmed, id);
+    expect(await getDb().select().from(clientProject).where(eq(clientProject.id, id))).toEqual([]);
   });
 });
 

@@ -54,6 +54,7 @@ export default async function ContentTypePage({ params }: PageProps<"/admin/cont
             type={type}
             entries={entries}
             canPublish={access.permissions.has("contenido.publicar")}
+            canDelete={access.permissions.has("contenido.eliminar")}
             sortable={type !== "noticia"}
           />
         </>

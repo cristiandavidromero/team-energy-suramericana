@@ -43,6 +43,7 @@ export default async function ProjectAdminPage({ params }: PageProps<"/admin/pro
           edit: access.permissions.has("contenido.editar"),
           publish: access.permissions.has("contenido.publicar"),
           upload: access.permissions.has("archivos.gestionar"),
+          delete: access.permissions.has("contenido.eliminar"),
         }}
       />
     </>

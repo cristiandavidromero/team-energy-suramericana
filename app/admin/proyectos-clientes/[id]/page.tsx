@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ManagedHeader } from "@/components/clients/managed-nav";
+import { DeleteClientProject } from "@/components/clients/organization-controls";
 import { ProjectEditor } from "@/components/clients/project-editor";
 import { kindSlug, managedPath } from "@/lib/portal/paths";
 import { recordTypes } from "@/lib/portal/record-types";
@@ -47,6 +48,14 @@ export default async function ManagedProjectPage({ params }: PageProps<"/admin/p
         ))}
       </dl>
       <ProjectEditor key={project.id} project={project} />
+      {access.permissions.has("clientes.gestionar") && (
+        <section aria-labelledby="eliminar" className="mt-16 max-w-3xl">
+          <h2 id="eliminar" className="mb-5 text-title">
+            Eliminar el proyecto
+          </h2>
+          <DeleteClientProject id={project.id} name={project.name} afterDelete={managedPath()} />
+        </section>
+      )}
     </>
   );
 }

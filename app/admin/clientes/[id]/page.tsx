@@ -90,7 +90,7 @@ export default async function ClientPage({ params }: PageProps<"/admin/clientes/
                       .join(", ") || "Sin asignar"}
                   </p>
                 )}
-                {canEdit && (
+                {access.permissions.has("clientes.gestionar") && (
                   <div className="mt-5">
                     <DeleteClientProject id={project.id} name={project.name} />
                   </div>

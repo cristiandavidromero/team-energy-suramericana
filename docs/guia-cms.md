@@ -140,7 +140,7 @@ Si alguien sube por error un archivo privado, **avise de inmediato al equipo té
 - **Flechas de las listas:** cambian el orden en el sitio **de inmediato**, sin revisión. Las flechas dentro de un formulario sí hacen parte del borrador.
 - **Historial:** muestra todas las versiones, quién las guardó y cuándo.
 - **Restaurar:** crea un borrador nuevo con los datos de una versión anterior. Para publicarlo, hay que enviarlo a revisión. No borra las demás versiones.
-- **Eliminar** (Publicador): borra para siempre un proyecto, artículo, curso u otro contenido de una colección, con todas sus versiones. Solo aparece si el público no lo ve: un borrador que nunca se publicó, o uno que antes se ocultó. Sus fotos y videos quedan en la biblioteca, donde se pueden eliminar si nada más los usa. Queda en la auditoría y no se puede deshacer.
+- **Eliminar** (Publicador o Administrador; en la lista y en cada contenido): borra para siempre un proyecto, artículo, curso u otro contenido de una colección, con todas sus versiones. Si estaba publicado, deja de aparecer en el sitio de inmediato. Sus fotos y videos quedan en la biblioteca, donde se pueden eliminar si nada más los usa. Queda en la auditoría y no se puede deshacer.
 
 Las páginas y secciones fijas, como **Inicio** o **Calculadora**, no se pueden ocultar, ordenar ni duplicar.
 

@@ -62,6 +62,7 @@ export default async function ContentEntryPage({ params }: PageProps<"/admin/con
           edit: access.permissions.has("contenido.editar"),
           publish: access.permissions.has("contenido.publicar"),
           upload: access.permissions.has("archivos.gestionar"),
+          delete: access.permissions.has("contenido.eliminar"),
         }}
       />
     </>
