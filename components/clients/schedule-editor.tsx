@@ -1,15 +1,11 @@
 "use client";
 
-import { useId, useState } from "react";
-
 import { saveStagesAction } from "@/app/admin/client-actions";
 import { fieldId, focusLater, RowButtons, TextInput } from "@/components/cms/editor-fields";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { PhaseSummary } from "@/components/portal/phase-summary";
 import { moveItem } from "@/lib/cms/project-form";
-import { stagesFromTemplate } from "@/lib/portal/construction-template";
 import {
   addDays,
   daysBetween,
@@ -49,12 +45,10 @@ const emptyStage = (phase: string): StageForm => ({
 
 type ScheduleEditorProps = {
   project: { id: string; version: number; stages: Stage[] };
-  /** Hoy en Colombia, para proponer la fecha de inicio de la plantilla. */
-  today: string;
 };
 
 /** Fases, actividades, responsables, fechas y avance de un proyecto privado. */
-export function ScheduleEditor({ project, today }: ScheduleEditorProps) {
+export function ScheduleEditor({ project }: ScheduleEditorProps) {
   const { id, version, stages } = project;
 
   return (
@@ -80,10 +74,8 @@ export function ScheduleEditor({ project, today }: ScheduleEditorProps) {
         const phases = [...new Set(form.map((stage) => stage.phase).filter(Boolean))];
         return (
           <>
-            <Tools
-              form={form}
-              today={today}
-              onTemplate={(start) => onChange(() => toForm(stagesFromTemplate(start)))}
+            <Totals
+              stages={toStages(form)}
               onEvenWeights={() =>
                 onChange((rows) => {
                   const weights = evenWeights(rows.length);
@@ -91,7 +83,6 @@ export function ScheduleEditor({ project, today }: ScheduleEditorProps) {
                 })
               }
             />
-            <Totals stages={toStages(form)} />
             <datalist id={PHASES_ID}>
               {phases.map((phase) => (
                 <option key={phase} value={phase} />
@@ -150,73 +141,8 @@ const ADD_ID = fieldId("etapa-agregar");
 const PHASES_ID = "fases-del-cronograma";
 const rowId = (index: number) => fieldId(`etapa-${index}`);
 
-type ToolsProps = {
-  form: StageForm[];
-  today: string;
-  onTemplate: (start: string) => void;
-  onEvenWeights: () => void;
-};
-
-/** Cargar la plantilla de construcción de la empresa y repartir el peso. */
-function Tools({ form, today, onTemplate, onEvenWeights }: ToolsProps) {
-  const id = useId();
-  const [start, setStart] = useState(today);
-  const [asking, setAsking] = useState(false);
-  const started = form.some((stage) => stage.progress !== "0" || stage.actualStart);
-
-  return (
-    <div className="max-w-5xl rounded-lg border border-border bg-card p-5 sm:p-7">
-      <h3 className="font-medium">Plantilla de construcción</h3>
-      <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
-        Carga las 4 fases y las 27 actividades de la plantilla de la empresa, con su responsable, sus días y las fechas
-        previstas desde el inicio que elija. El peso queda igual para todas. Después ajústelas a este proyecto y guarde.
-      </p>
-      <div className="mt-5 flex flex-wrap items-end gap-3">
-        <Field className="w-48">
-          <FieldLabel htmlFor={`${id}-inicio`}>Inicio del proyecto</FieldLabel>
-          <Input id={`${id}-inicio`} type="date" value={start} onChange={(event) => setStart(event.target.value)} />
-        </Field>
-        {asking ? (
-          <div role="group" aria-label="Usar la plantilla" className="flex flex-wrap items-center gap-3">
-            <p className="text-sm">
-              Reemplaza las {form.length} actividades del formulario.
-              {started && " Algunas ya tienen avance: se pierde."} Nada cambia hasta que guarde.
-            </p>
-            <Button
-              type="button"
-              variant="destructive"
-              disabled={!start}
-              onClick={() => {
-                onTemplate(start);
-                setAsking(false);
-              }}
-            >
-              Reemplazar
-            </Button>
-            <Button type="button" variant="ghost" onClick={() => setAsking(false)}>
-              Cancelar
-            </Button>
-          </div>
-        ) : (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={!start}
-            onClick={() => (form.length > 0 ? setAsking(true) : onTemplate(start))}
-          >
-            Usar la plantilla
-          </Button>
-        )}
-        <Button type="button" variant="ghost" disabled={form.length === 0} onClick={onEvenWeights}>
-          Repartir el peso por igual
-        </Button>
-      </div>
-    </div>
-  );
-}
-
 /** Avance por fase con lo que está en el formulario, antes de guardar. */
-function Totals({ stages }: { stages: Stage[] }) {
+function Totals({ stages, onEvenWeights }: { stages: Stage[]; onEvenWeights: () => void }) {
   return (
     <section aria-labelledby="avance-por-fase" className="mt-6 max-w-5xl">
       <h3 id="avance-por-fase" className="font-medium">
@@ -226,6 +152,9 @@ function Totals({ stages }: { stages: Stage[] }) {
         Se actualiza mientras edita. El avance total es la suma del peso × el avance de cada actividad.
       </p>
       <PhaseSummary stages={stages} className="mt-4" />
+      <Button type="button" variant="ghost" className="mt-3" disabled={stages.length === 0} onClick={onEvenWeights}>
+        Repartir el peso por igual
+      </Button>
     </section>
   );
 }
