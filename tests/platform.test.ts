@@ -9,6 +9,7 @@ import { listAudit } from "@/lib/server/audit";
 import { closeDb, getDb } from "@/lib/server/db";
 import {
   acceptInvitation,
+  getInvitationStatus,
   inviteFirstAdmin,
   inviteUser,
   listInvitations,
@@ -399,6 +400,9 @@ describe("invitaciones", () => {
       [1, 2, 3].map(() => acceptInvitation({ token, name: "Nueva persona", password: randomPassword() })),
     );
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    // Al abrir otra vez el enlace, ya no se ofrece crear el usuario.
+    expect(await getInvitationStatus(token)).toEqual({ status: "usada" });
+    expect(await getInvitationStatus("codigo-inventado")).toEqual({ status: "no_valida" });
 
     const users = await listUsers(admin.actor);
     expect(users.filter((u) => u.email === email)).toMatchObject([{ roles: ["editor", "soporte"], twoFactorEnabled: false }]);
@@ -417,6 +421,8 @@ describe("invitaciones", () => {
 
     await inviteUser(admin.actor, { email, name: "Persona", roles: ["editor"] });
     const expired = lastToken();
+    expect(await getInvitationStatus(expired)).toEqual({ status: "valida", email });
+    expect(await getInvitationStatus(replaced)).toEqual({ status: "no_valida" });
     await expect(accept(replaced)).rejects.toEqual(code("no_encontrado"));
     await getDb()
       .update(invitation)

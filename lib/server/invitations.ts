@@ -90,12 +90,14 @@ export async function createInvitation(tx: Executor, input: NewInvitation, invit
 async function deliverInvitation({ email, token }: { email: string; token: string }) {
   await sendAccountEmail({
     to: email,
-    subject: "Invitación a la plataforma de Team Energy",
+    subject: "Se creó su usuario en Team Energy",
+    title: "Su usuario está listo",
     lines: [
-      "Le invitaron a usar la plataforma de Team Energy. Abra el enlace para crear su contraseña.",
-      `El enlace es personal, vence en ${INVITATION_HOURS} horas y solo se puede usar una vez. No lo comparta.`,
+      `Se creó su usuario en la plataforma de Team Energy con este correo: ${email}.`,
+      "Para empezar, cree su contraseña con el botón. Al ingresar, verá la información y los proyectos que tiene asignados.",
     ],
-    action: { label: "Crear mi cuenta", url: accountUrl("/acceso/invitacion", token) },
+    action: { label: "Crear mi contraseña", url: accountUrl("/acceso/invitacion", token) },
+    note: `El enlace es personal, vence en ${INVITATION_HOURS} horas y solo se puede usar una vez. No lo comparta.`,
   });
 }
 
@@ -199,12 +201,35 @@ export async function revokeInvitation(actor: Actor, invitationId: string) {
   });
 }
 
+export type InvitationStatus = { status: "valida"; email: string } | { status: "usada" } | { status: "no_valida" };
+
+/**
+ * Qué mostrar al abrir el enlace: el formulario solo si todavía sirve. Si el
+ * usuario ya se creó con este enlace, se lleva a la persona al ingreso.
+ */
+export async function getInvitationStatus(token: string): Promise<InvitationStatus> {
+  if (!token || token.length > 200) return { status: "no_valida" };
+  const [found] = await getDb()
+    .select({
+      email: invitation.email,
+      acceptedAt: invitation.acceptedAt,
+      revokedAt: invitation.revokedAt,
+      expiresAt: invitation.expiresAt,
+    })
+    .from(invitation)
+    .where(eq(invitation.tokenHash, hashToken(token)));
+  if (!found) return { status: "no_valida" };
+  if (found.acceptedAt) return { status: "usada" };
+  if (found.revokedAt || found.expiresAt.getTime() <= Date.now()) return { status: "no_valida" };
+  return { status: "valida", email: found.email };
+}
+
 /** Crea la cuenta con el enlace de la invitación. Devuelve el correo para ingresar. */
 export async function acceptInvitation(input: z.input<typeof acceptSchema>) {
   const data = acceptSchema.parse(input);
   const usable = and(eq(invitation.tokenHash, hashToken(data.token)), pending, gt(invitation.expiresAt, sql`now()`));
   const invalid = () =>
-    new ServiceError("no_encontrado", "El enlace venció, ya se usó o se anuló. Pida una nueva invitación.");
+    new ServiceError("no_encontrado", "El enlace venció, ya se usó o se anuló. Si ya creó su contraseña, ingrese con ella; si no, pida al administrador que cree el usuario de nuevo.");
 
   // Se revisa antes de calcular el hash, que es lento a propósito.
   const [found] = await getDb().select({ id: invitation.id }).from(invitation).where(usable);

@@ -5,12 +5,18 @@ import path from "node:path";
 
 import { Resend } from "resend";
 
+import { renderEmail, renderEmailText } from "@/lib/email-layout";
+
 type AccountEmail = {
   to: string;
   subject: string;
+  /** Título dentro del correo. Si falta, se usa el asunto. */
+  title?: string;
   /** Párrafos del mensaje, sin HTML. */
   lines: string[];
   action: { label: string; url: string };
+  /** Texto corto bajo el botón. */
+  note?: string;
 };
 
 /** Enlace propio. Sale de la configuración, nunca del encabezado `Host`, que se puede falsificar. */
@@ -28,12 +34,12 @@ export function accountUrl(pathname: string, token: string) {
  * las pruebas se guardan en .local/correos (Git ignora esa carpeta). Nunca se
  * escriben en los registros, porque tienen enlaces de acceso.
  */
-export async function sendAccountEmail({ to, subject, lines, action }: AccountEmail) {
+export async function sendAccountEmail({ to, subject, title = subject, lines, action, note }: AccountEmail) {
   if (process.env.NODE_ENV !== "production") {
     const folder = path.join(/* turbopackIgnore: true */ process.cwd(), ".local", "correos");
     await mkdir(folder, { recursive: true });
     const file = `${new Date().toISOString().replace(/[:.]/g, "-")}-${crypto.randomUUID().slice(0, 8)}.json`;
-    await writeFile(path.join(folder, file), JSON.stringify({ to, subject, lines, action }, null, 2), {
+    await writeFile(path.join(folder, file), JSON.stringify({ to, subject, title, lines, action, note }, null, 2), {
       mode: 0o600,
     });
     return;
@@ -51,17 +57,15 @@ export async function sendAccountEmail({ to, subject, lines, action }: AccountEm
     to,
     ...(replyTo ? { replyTo } : {}),
     subject,
-    text: [...lines, `${action.label}: ${action.url}`].join("\n\n"),
-    html: `${lines.map((line) => `<p style="font-family:Arial,sans-serif">${escapeHtml(line)}</p>`).join("")}
-<p style="font-family:Arial,sans-serif"><a href="${escapeHtml(action.url)}">${escapeHtml(action.label)}</a></p>`,
+    text: renderEmailText({ title, lines, action, note }),
+    html: renderEmail({ title, lines, action, note }, siteBase()),
   });
   if (error) throw new Error(error.message);
 }
 
-function escapeHtml(value: string) {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+/** Dirección del sitio para el logo: la misma de los enlaces. */
+function siteBase() {
+  const base = process.env.BETTER_AUTH_URL;
+  if (!base) throw new Error("Falta BETTER_AUTH_URL");
+  return base;
 }
