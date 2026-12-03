@@ -21,6 +21,8 @@ import {
   addMember,
   createClientProject,
   createOrganization,
+  deleteClientProject,
+  deleteOrganization,
   removeMember,
   renameClientProject,
   renameOrganization,
@@ -52,6 +54,14 @@ async function change<T>(task: (actor: Actor) => Promise<T>) {
 
 export async function createOrganizationAction(name: string) {
   return change((actor) => createOrganization(actor, name));
+}
+
+export async function deleteOrganizationAction(organizationId: string) {
+  return change((actor) => deleteOrganization(actor, organizationId));
+}
+
+export async function deleteClientProjectAction(projectId: string) {
+  return change((actor) => deleteClientProject(actor, projectId));
 }
 
 export async function renameOrganizationAction(organizationId: string, name: string) {

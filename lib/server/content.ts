@@ -484,6 +484,32 @@ export async function setEntryHidden(actor: Actor, type: ContentType, entryId: s
 }
 
 /**
+ * Elimina para siempre un contenido de una colección, con todas sus versiones.
+ * Solo si el público no lo ve: nunca publicado, u ocultado antes. Sus fotos y
+ * videos quedan en la biblioteca, donde se pueden eliminar si nada más los usa.
+ */
+export async function deleteEntry(actor: Actor, type: ContentType, entryId: string) {
+  requireCollection(type);
+  await changeEntry(actor, type, entryId, "contenido.publicar", async (tx, entry) => {
+    if (entryState(entry).visibility === "publicado") {
+      throw new ServiceError("conflicto", "El público lo está viendo. Primero ocúltelo del sitio.");
+    }
+    const [{ revisions }] = await tx
+      .select({ revisions: count() })
+      .from(contentRevision)
+      .where(eq(contentRevision.entryId, entry.id));
+    await tx.execute(sql`select delete_content_entry(${entry.id})`);
+    await recordAudit(tx, {
+      actorId: actor.userId,
+      action: "contenido.eliminado",
+      entityType: type,
+      entityId: entry.id,
+      details: { direccion: entry.slug, versiones: revisions },
+    });
+  });
+}
+
+/**
  * Crea un borrador nuevo con los datos de una revisión anterior. No borra las
  * demás ni cambia el sitio: para publicarlo hay que enviarlo a revisión.
  */

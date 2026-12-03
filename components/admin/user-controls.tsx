@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 
 import {
+  deleteUserAction,
   resetSecondFactorAction,
   revokeInvitationAction,
   setStaffRolesAction,
@@ -47,6 +48,12 @@ export function UserControls({ user }: UserControlsProps) {
               action={() => resetSecondFactorAction(user.id)}
             />
           )}
+          <ConfirmButton
+            label="Eliminar cuenta"
+            subject={user.name}
+            warning={`${user.name} no podrá volver a ingresar. Se borran su correo, su contraseña, sus roles y su acceso a empresas y proyectos. Lo que hizo sigue en la auditoría con su nombre. No se puede deshacer: si la necesita otra vez, invítela de nuevo.`}
+            action={() => deleteUserAction(user.id)}
+          />
         </div>
       </div>
     </details>

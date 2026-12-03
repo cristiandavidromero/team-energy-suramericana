@@ -54,8 +54,13 @@ export const authUser = pgTable(
     createdAt: moment("created_at").notNull().defaultNow(),
     updatedAt: moment("updated_at").notNull().defaultNow(),
     twoFactorEnabled: boolean("two_factor_enabled").notNull().default(false),
-    /** Si tiene fecha, la persona no puede entrar. Las cuentas no se borran. */
+    /** Si tiene fecha, la persona no puede entrar. */
     blockedAt: moment("blocked_at"),
+    /**
+     * Cuenta eliminada: sin acceso, roles, empresas ni correo. La fila queda para
+     * que la auditoría y el historial sigan diciendo quién hizo cada cosa.
+     */
+    deletedAt: moment("deleted_at"),
   },
   (t) => [check("auth_user_email_lower", sql`${t.email} = lower(${t.email})`)],
 );

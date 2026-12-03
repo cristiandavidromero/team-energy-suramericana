@@ -3,7 +3,17 @@ import "server-only";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { authSession, authTwoFactor, authUser, invitation, userRole } from "@/db/schema";
+import {
+  authAccount,
+  authSession,
+  authTwoFactor,
+  authUser,
+  invitation,
+  organizationMember,
+  projectAssignment,
+  supportCase,
+  userRole,
+} from "@/db/schema";
 import { isStaffRole, staffRoles, type Role, type StaffRole } from "@/lib/roles";
 
 import { authorize, type Actor } from "./access";
@@ -26,6 +36,7 @@ export async function listUsers(actor: Actor) {
       })
       .from(authUser)
       .leftJoin(userRole, eq(userRole.userId, authUser.id))
+      .where(isNull(authUser.deletedAt))
       .orderBy(asc(authUser.name), asc(authUser.id), asc(userRole.role));
 
     const users = new Map<string, Omit<(typeof rows)[number], "role"> & { roles: Role[] }>();
@@ -67,7 +78,10 @@ async function manageUser<T>(
     if (userId === actor.userId) {
       throw new ServiceError("sin_permiso", "No puede cambiar su propio acceso. Pídaselo a otro administrador.");
     }
-    const [target] = await tx.select().from(authUser).where(eq(authUser.id, userId));
+    const [target] = await tx
+      .select()
+      .from(authUser)
+      .where(and(eq(authUser.id, userId), isNull(authUser.deletedAt)));
     if (!target) throw new ServiceError("no_encontrado", "La persona no existe.");
 
     const result = await change(tx, target);
@@ -166,6 +180,52 @@ export async function resetSecondFactor(actor: Actor, userId: string) {
       action: "usuario.segundo_factor_restablecido",
       entityType: "usuario",
       entityId: target.id,
+    });
+  });
+}
+
+/**
+ * Elimina una cuenta. La fila queda, porque la auditoría, los pagos y el soporte
+ * dicen quién hizo cada cosa, pero sin correo, contraseña, sesiones, roles,
+ * empresas ni proyectos asignados. El correo queda libre para invitarlo de nuevo.
+ */
+export async function deleteUser(actor: Actor, userId: string) {
+  await manageUser(actor, userId, async (tx, target) => {
+    const roles = (await tx.select().from(userRole).where(eq(userRole.userId, target.id))).map((r) => r.role);
+    await tx.delete(authSession).where(eq(authSession.userId, target.id));
+    await tx.delete(authTwoFactor).where(eq(authTwoFactor.userId, target.id));
+    await tx.delete(authAccount).where(eq(authAccount.userId, target.id));
+    await tx.delete(userRole).where(eq(userRole.userId, target.id));
+    await tx.delete(organizationMember).where(eq(organizationMember.userId, target.id));
+    await tx.delete(projectAssignment).where(eq(projectAssignment.userId, target.id));
+    // Sus casos de soporte vuelven a quedar sin asignar.
+    await tx
+      .update(supportCase)
+      .set({ assigneeId: null, version: sql`${supportCase.version} + 1`, updatedAt: sql`now()` })
+      .where(eq(supportCase.assigneeId, target.id));
+    await revokeInvitationsFrom(tx, actor.userId, target.id);
+    await tx
+      .update(invitation)
+      .set({ revokedAt: sql`now()` })
+      .where(and(eq(invitation.email, target.email), isNull(invitation.acceptedAt), isNull(invitation.revokedAt)));
+    await tx
+      .update(authUser)
+      .set({
+        email: `eliminada-${crypto.randomUUID()}@cuenta-eliminada.invalid`,
+        emailVerified: false,
+        image: null,
+        twoFactorEnabled: false,
+        blockedAt: target.blockedAt ?? sql`now()`,
+        deletedAt: sql`now()`,
+        updatedAt: sql`now()`,
+      })
+      .where(eq(authUser.id, target.id));
+    await recordAudit(tx, {
+      actorId: actor.userId,
+      action: "usuario.eliminado",
+      entityType: "usuario",
+      entityId: target.id,
+      details: { nombre: target.name, roles },
     });
   });
 }
