@@ -223,3 +223,25 @@ describe("eliminar cuentas", () => {
     await expect(deleteUser(admin, person.id)).rejects.toEqual(code("no_encontrado"));
   });
 });
+
+describe("crear usuario con el correo de un cliente", () => {
+  it("no deja convertir a un cliente en usuario del equipo, ni reemplazar su invitación pendiente", async () => {
+    const { inviteUser } = await import("@/lib/server/invitations");
+    const { invitation } = await import("@/db/schema");
+    const { id: organizationId } = await createOrganization(admin, "Empresa del cliente que no es equipo");
+    const person = await client();
+    await addMember(admin, organizationId, { email: person.email, name: "Cliente" });
+    await expect(inviteUser(admin, { email: person.email, name: "Cliente", roles: ["editor"] })).rejects.toEqual(
+      code("conflicto"),
+    );
+
+    const pendingEmail = `pendiente-${crypto.randomUUID().slice(0, 8)}@example.com`;
+    await addMember(admin, organizationId, { email: pendingEmail, name: "Cliente invitado" });
+    await expect(inviteUser(admin, { email: pendingEmail, name: "Cliente invitado", roles: ["editor"] })).rejects.toEqual(
+      code("conflicto"),
+    );
+    // La invitación del cliente sigue vigente.
+    const [stillPending] = await getDb().select().from(invitation).where(eq(invitation.email, pendingEmail));
+    expect(stillPending).toMatchObject({ revokedAt: null, roles: ["cliente"] });
+  });
+});
