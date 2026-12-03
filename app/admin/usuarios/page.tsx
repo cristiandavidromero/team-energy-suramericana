@@ -39,8 +39,11 @@ export default async function UsersPage() {
       {canEdit && (
         <section aria-labelledby="invitar" className="mt-14">
           <h2 id="invitar" className="text-title">
-            Invitar a una persona
+            Crear usuario
           </h2>
+          <p className="mt-3 max-w-2xl text-muted-foreground">
+            La persona recibe un correo para crear su contraseña y activar la verificación en dos pasos.
+          </p>
           <InviteForm />
         </section>
       )}

@@ -36,10 +36,10 @@ export function InviteForm() {
       </div>
       <RoleCheckboxes />
       <div className="max-w-xs">
-        <SubmitButton pending={pending}>Enviar invitación</SubmitButton>
+        <SubmitButton pending={pending}>Crear usuario</SubmitButton>
       </div>
       <p aria-live="polite" className="text-sm">
-        {sentTo && `Invitación enviada a ${sentTo}. Vence en 72 horas.`}
+        {sentTo && `Usuario creado. Enviamos el correo a ${sentTo}; el enlace vence en 72 horas.`}
       </p>
     </form>
   );
