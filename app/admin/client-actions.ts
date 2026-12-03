@@ -12,7 +12,6 @@ import {
   saveProject,
   saveRecord,
   saveStages,
-  setProjectVisible,
   setRecordArchived,
   setRecordVisible,
   setScheduleVisible,
@@ -146,10 +145,6 @@ export async function importReadingsAction(
 
 export async function saveProjectAction(projectId: string, version: number, input: { name: string; info: unknown }) {
   return change((actor) => saveProject(actor, projectId, version, input));
-}
-
-export async function showProjectAction(projectId: string, visible: boolean) {
-  return change((actor) => setProjectVisible(actor, projectId, visible));
 }
 
 export async function saveStagesAction(projectId: string, version: number, stages: unknown) {

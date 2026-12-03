@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { auditEvent, clientProject, organization } from "@/db/schema";
+import { auditEvent, clientProject, organization, projectAssignment } from "@/db/schema";
 import { emptyValues } from "@/lib/cms/fields";
 import { projectInfoFields } from "@/lib/portal/record-types";
 import type { Actor } from "@/lib/server/access";
@@ -101,7 +101,25 @@ describe("crear un proyecto de una vez", () => {
     const second = await createProjectForClient(admin, { project: "Ampliación", client: "finca la esperanza" });
     expect(second.organizationId).toBe(first.organizationId);
     const [project] = await getDb().select().from(clientProject).where(eq(clientProject.id, second.projectId));
-    expect(project).toMatchObject({ name: "Ampliación", visibleAt: null });
+    // El cliente lo ve desde el principio.
+    expect(project.name).toBe("Ampliación");
+    expect(project.visibleAt).not.toBeNull();
+  });
+
+  it("la cuenta principal queda asignada y no se puede quitar", async () => {
+    const main = await signedIn(["gestor_proyectos"]);
+    process.env.PERMANENT_MANAGER_EMAIL = main.email;
+    try {
+      vi.resetModules();
+      const organizations = await import("@/lib/server/organizations");
+      const { projectId } = await organizations.createProjectForClient(admin, { project: "Proyecto con cuenta principal" });
+      const assigned = await getDb().select().from(projectAssignment).where(eq(projectAssignment.projectId, projectId));
+      expect(assigned.map((row) => row.userId)).toEqual([main.id]);
+      await expect(organizations.setProjectManager(admin, projectId, main.id, false)).rejects.toEqual(code("conflicto"));
+    } finally {
+      delete process.env.PERMANENT_MANAGER_EMAIL;
+      vi.resetModules();
+    }
   });
 
   it("sin cliente, lo crea con el nombre del proyecto; un gestor no puede", async () => {

@@ -17,7 +17,7 @@ Una persona del equipo también puede ser cliente. En ese caso, siempre necesita
 ## 1. Dar acceso a un cliente (administrador)
 
 1. En **Clientes**, use **Crear proyecto**: escriba el nombre del proyecto y, si quiere, el del cliente. Si el cliente no existe, se crea solo (sin nombre, toma el del proyecto); si ya existe con ese nombre, el proyecto queda junto a los otros. Se abre la ficha del cliente.
-2. El proyecto **empieza oculto: los usuarios de la empresa no lo ven** hasta que un gestor asignado lo abra en **Proyectos de clientes** y pulse **Mostrar al cliente**. Mientras tanto, la ficha de la empresa lo marca con un aviso.
+2. El proyecto **ya es visible para el cliente** y la cuenta principal (teamenergysuramerica@gmail.com) queda asignada como gestora; no se puede quitar. Lo que se cargue dentro (documentos, fotos, trámites…) sigue empezando oculto hasta marcarlo como visible.
 3. En el proyecto, pulse **Asignar al proyecto** junto al gestor. Si no aparece nadie, primero dele el rol Gestor de proyectos en **Usuarios**.
 4. En **Dar acceso a una persona**, escriba el nombre y el correo **comprobado con el cliente**. Esa persona verá todos los proyectos visibles de la empresa.
    - Si ya tiene cuenta, el acceso es inmediato.

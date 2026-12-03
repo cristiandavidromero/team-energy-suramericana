@@ -55,28 +55,17 @@ export default async function ClientPage({ params }: PageProps<"/admin/clientes/
             {projects.map((project) => (
               <li key={project.id} className="py-6">
                 <p className="font-medium break-words">{project.name}</p>
-                {project.visible ? (
-                  <p className="text-sm text-muted-foreground">Visible para los usuarios de la empresa</p>
-                ) : (
-                  <p role="note" className="mt-2 rounded-md bg-sun-500/10 p-4 text-sm leading-relaxed">
-                    Oculto: los usuarios de la empresa todavía no lo ven, aunque tengan acceso. Un gestor asignado debe
-                    abrirlo en Proyectos de clientes y pulsar «Mostrar al cliente».
-                    {project.managerIds.includes(access.userId) && (
-                      <>
-                        {" "}
-                        <Link
-                          href={managedPath(project.id)}
-                          className="underline underline-offset-4 hover:text-sun-300"
-                        >
-                          Abrir el proyecto
-                        </Link>
-                      </>
-                    )}
-                  </p>
+                {project.managerIds.includes(access.userId) && (
+                  <Link
+                    href={managedPath(project.id)}
+                    className="inline-flex min-h-11 items-center text-sm underline underline-offset-4 hover:text-sun-300"
+                  >
+                    Abrir el proyecto
+                  </Link>
                 )}
                 <RenameClientProject id={project.id} name={project.name} />
                 <h3 className="mt-5 text-sm font-medium">Gestores</h3>
-                <ProjectManagers project={project} managers={managers} />
+                <ProjectManagers project={project} managers={managers} permanentId={item.permanentManagerId} />
                 <div className="mt-5">
                   <DeleteClientProject id={project.id} name={project.name} />
                 </div>

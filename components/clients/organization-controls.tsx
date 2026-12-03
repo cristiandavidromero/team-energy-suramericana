@@ -236,10 +236,12 @@ export function RevokeClientInvitation({ organizationId, invitation }: Invitatio
 type ManagersProps = {
   project: { id: string; name: string; managerIds: string[] };
   managers: { id: string; name: string; active: boolean }[];
+  /** Cuenta principal: siempre asignada, sin botón para quitarla. */
+  permanentId?: string;
 };
 
 /** Gestores de un proyecto. Cada cambio pide confirmación. */
-export function ProjectManagers({ project, managers }: ManagersProps) {
+export function ProjectManagers({ project, managers, permanentId }: ManagersProps) {
   const listed = managers.filter((person) => person.active || project.managerIds.includes(person.id));
   if (listed.length === 0) {
     return (
@@ -252,6 +254,7 @@ export function ProjectManagers({ project, managers }: ManagersProps) {
     <ul className="mt-4 flex flex-col gap-3">
       {listed.map((person) => {
         const assigned = project.managerIds.includes(person.id);
+        const permanent = assigned && person.id === permanentId;
         return (
           <li key={person.id} className="flex flex-wrap items-center justify-between gap-3">
             <p>
@@ -261,6 +264,9 @@ export function ProjectManagers({ project, managers }: ManagersProps) {
                 {!person.active && ", sin acceso: perdió el rol o su cuenta está bloqueada"})
               </span>
             </p>
+            {permanent ? (
+              <span className="text-sm text-muted-foreground">Siempre asignada (cuenta principal)</span>
+            ) : (
             <ConfirmButton
               key={String(assigned)}
               label={assigned ? "Quitar del proyecto" : "Asignar al proyecto"}
@@ -272,6 +278,7 @@ export function ProjectManagers({ project, managers }: ManagersProps) {
               }
               action={() => setProjectManagerAction(project.id, person.id, !assigned)}
             />
+            )}
           </li>
         );
       })}
