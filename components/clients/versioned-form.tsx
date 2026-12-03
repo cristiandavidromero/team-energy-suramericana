@@ -20,7 +20,7 @@ type VersionedFormProps<F, D> = {
   /** `form`: los datos como quedaron guardados, si el servidor los cambió. */
   save: (version: number, data: D) => Promise<ActionResult<{ version: number; form?: F }>>;
   /** Va antes del formulario. `synced`: no hay cambios sin guardar. */
-  before?: (synced: boolean) => React.ReactNode;
+  before?: (synced: boolean, draft: F) => React.ReactNode;
   title: string;
   children: (form: F, onChange: (update: (form: F) => F) => void) => React.ReactNode;
 };
@@ -72,7 +72,7 @@ export function VersionedForm<F, D>(props: VersionedFormProps<F, D>) {
 
   return (
     <>
-      {before?.(!dirty && !pending && version === saved.version)}
+      {before?.(!dirty && !pending && version === saved.version, draft)}
       <section aria-labelledby="datos" className="mt-16">
         <h2 id="datos" className="mb-8 text-title">
           {title}

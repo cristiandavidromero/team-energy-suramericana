@@ -6,6 +6,8 @@ import { saveStagesAction } from "@/app/admin/client-actions";
 import { fieldId, focusLater, RowButtons, TextInput } from "@/components/cms/editor-fields";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
+import { PhaseSummary } from "@/components/portal/phase-summary";
+import { ScheduleChart, ScheduleSummary } from "@/components/portal/schedule-chart";
 import { moveItem } from "@/lib/cms/project-form";
 import { templatePhases, withAutoWeights } from "@/lib/portal/construction-template";
 import {
@@ -50,10 +52,12 @@ const emptyStage = (phase: string): StageForm => ({
 
 type ScheduleEditorProps = {
   project: { id: string; version: number; stages: Stage[] };
+  /** Hoy en Colombia, para saber qué está atrasado. */
+  today: string;
 };
 
 /** Fases, actividades, responsables, fechas y avance de un proyecto privado. */
-export function ScheduleEditor({ project }: ScheduleEditorProps) {
+export function ScheduleEditor({ project, today }: ScheduleEditorProps) {
   const { id, version, stages } = project;
 
   return (
@@ -67,6 +71,7 @@ export function ScheduleEditor({ project }: ScheduleEditorProps) {
           ? { data: result.data }
           : { error: result.error.issues[0]?.message ?? "Revise las actividades." };
       }}
+      before={(synced, form) => <Overview stages={toStages(form)} today={today} synced={synced} />}
       save={async (current, data) => {
         const result = await saveStagesAction(id, current, data);
         // Las actividades nuevas vuelven con su identificador.
@@ -134,6 +139,28 @@ export function ScheduleEditor({ project }: ScheduleEditorProps) {
 
 const ADD_ID = fieldId("etapa-agregar");
 const rowId = (index: number) => fieldId(`etapa-${index}`);
+
+/** «Cómo va»: se calcula con lo que está en pantalla, así que cambia al editar. */
+function Overview({ stages, today, synced }: { stages: Stage[]; today: string; synced: boolean }) {
+  if (stages.length === 0) return null;
+  return (
+    <section aria-labelledby="como-va" className="mt-12">
+      <h2 id="como-va" className="text-title">
+        Cómo va
+      </h2>
+      <p className="mt-2 text-muted-foreground" aria-live="polite">
+        {synced
+          ? "Está guardado: el cliente ve esto mismo."
+          : "Se actualiza mientras edita. Guarde los cambios para que el cliente los vea."}
+      </p>
+      <div className="mt-6 flex flex-col gap-6">
+        <ScheduleSummary stages={stages} today={today} />
+        <PhaseSummary stages={stages} />
+        <ScheduleChart stages={stages} today={today} />
+      </div>
+    </section>
+  );
+}
 
 /** Agregar una actividad: primero se elige la fase. */
 function AddActivity({ phases, full, onAdd }: { phases: string[]; full: boolean; onAdd: (phase: string) => void }) {
