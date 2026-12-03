@@ -16,8 +16,7 @@ Una persona del equipo también puede ser cliente. En ese caso, siempre necesita
 
 ## 1. Dar acceso a un cliente (administrador)
 
-1. En **Clientes**, confirme su identidad con un código de su aplicación.
-2. Cree la empresa con su nombre.
+1. En **Clientes**, cree la empresa con su nombre.
 3. Abra la empresa y cree el proyecto. **Empieza oculto: los usuarios de la empresa no lo ven** hasta que un gestor asignado lo abra en **Proyectos de clientes** y pulse **Mostrar al cliente**. Mientras tanto, la ficha de la empresa lo marca con un aviso.
 4. En el proyecto, pulse **Asignar al proyecto** junto al gestor. Si no aparece nadie, primero dele el rol Gestor de proyectos en **Usuarios**.
 5. En **Dar acceso a una persona**, escriba el nombre y el correo **comprobado con el cliente**. Esa persona verá todos los proyectos visibles de la empresa.
@@ -33,7 +32,7 @@ Para quitar el acceso de una persona, use **Quitar**. Para cortar el acceso de t
 - **Eliminar empresa** (al final de la ficha): solo cuando ya no tiene proyectos. Borra la empresa y sus invitaciones; sus usuarios conservan la cuenta, sin esa empresa.
 - **Eliminar cuenta** (en **Usuarios** → **Cambiar el acceso**): la persona no vuelve a ingresar y se borran su correo, contraseña, roles, empresas y proyectos asignados. Su nombre queda en la auditoría y en lo que hizo. El correo queda libre para invitarla otra vez. Nadie puede eliminar su propia cuenta ni la del último administrador activo.
 
-Todo queda en la auditoría y exige confirmar la identidad.
+Todo queda en la auditoría.
 
 ## 2. Cargar el proyecto (gestor)
 

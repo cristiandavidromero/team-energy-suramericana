@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { ConfirmIdentity } from "@/components/admin/confirm-identity";
 import { CreateOrganization } from "@/components/clients/organization-controls";
 import { clientsPath } from "@/lib/portal/paths";
-import { CONFIRMATION_MINUTES } from "@/lib/server/access";
 import { listOrganizations } from "@/lib/server/organizations";
 import { requirePage } from "@/lib/server/session";
 
@@ -27,8 +25,6 @@ export default async function ClientsPage() {
         gestores y su cliente.
       </p>
 
-      {!access.confirmed && <ConfirmIdentity minutes={CONFIRMATION_MINUTES} />}
-
       {organizations.length > 0 ? (
         <ul className="mt-12 max-w-4xl divide-y divide-border border-y border-border">
           {organizations.map((item) => (
@@ -50,14 +46,12 @@ export default async function ClientsPage() {
         <p className="mt-12">Todavía no hay empresas.</p>
       )}
 
-      {access.confirmed && (
-        <section aria-labelledby="nueva" className="mt-14">
-          <h2 id="nueva" className="text-title">
-            Nueva empresa
-          </h2>
-          <CreateOrganization />
-        </section>
-      )}
+      <section aria-labelledby="nueva" className="mt-14">
+        <h2 id="nueva" className="text-title">
+          Nueva empresa
+        </h2>
+        <CreateOrganization />
+      </section>
     </>
   );
 }

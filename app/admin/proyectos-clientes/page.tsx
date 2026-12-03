@@ -20,16 +20,12 @@ export default async function ManagedProjectsPage() {
     <>
       <h1 className="text-headline">Proyectos de clientes</h1>
       <p className="mt-5 max-w-2xl text-lead text-muted-foreground">
-        Estos son los proyectos que tiene asignados. Su información es privada y
-        no aparece en el sitio público.
+        Estos son los proyectos que tiene asignados. Su información es privada y no aparece en el sitio público.
       </p>
       {projects.length > 0 ? (
         <ul className="mt-12 max-w-4xl divide-y divide-border border-y border-border">
           {projects.map((project) => (
-            <li
-              key={project.id}
-              className="flex flex-wrap items-center justify-between gap-4 py-4"
-            >
+            <li key={project.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
               <div className="min-w-0">
                 <Link
                   href={managedPath(project.id)}
@@ -38,20 +34,16 @@ export default async function ManagedProjectsPage() {
                   {project.name}
                 </Link>
                 <p className="text-sm text-muted-foreground">
-                  {project.organization}.{" "}
-                  {project.visible ? "Visible para el cliente" : "Oculto"}
+                  {project.organization}. {project.visible ? "Visible para el cliente" : "Oculto"}
                 </p>
               </div>
-              {canDelete && (
-                <DeleteClientProject id={project.id} name={project.name} />
-              )}
+              {canDelete && <DeleteClientProject id={project.id} name={project.name} />}
             </li>
           ))}
         </ul>
       ) : (
         <p className="mt-12 max-w-2xl">
-          Todavía no tiene proyectos asignados. Un administrador puede
-          asignárselos desde la sección Clientes.
+          Todavía no tiene proyectos asignados. Un administrador puede asignárselos desde la sección Clientes.
         </p>
       )}
     </>

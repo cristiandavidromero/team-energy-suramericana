@@ -123,7 +123,7 @@ Manual del equipo: `docs/guia-portal.md`.
   - `authorizeClient`: miembro de la empresa, empresa sin suspender y proyecto visible.
 
   Todo servicio del portal empieza con una de ellas y busca los registros y archivos **dentro** del proyecto autorizado. Sin acceso, la respuesta es la misma que si el dato no existiera (`no_encontrado`).
-- **Administración de empresas** (`lib/server/organizations.ts`): permiso `clientes.gestionar`, identidad confirmada y el mismo turno que los cambios de usuarios. **No lee datos de los proyectos.**
+- **Administración de empresas** (`lib/server/organizations.ts`): permiso `clientes.gestionar` y el mismo turno que los cambios de usuarios. **No lee datos de los proyectos.**
 - **Lo que ve el cliente** sale solo de `buildClientView`, que también usa la vista previa del gestor. Filtra el proyecto, los registros (visibles y sin archivar), los archivos (visibles y revisados) y las etapas (solo si el cronograma es visible).
 - **La base también lo exige:** las llaves compuestas (`project_id` + id) impiden mezclar registros, etapas o archivos de dos proyectos. Los permisos de UPDATE son por columna, así que la aplicación no puede cambiar el dueño de nada. `project_file_access` solo admite agregar.
 - **Datos:** usan el motor de campos del CMS (`lib/portal/record-types.ts`) con `PORTAL_SCHEMA_VERSION`. **Si cambia los campos, súbala y convierta los datos guardados** en `checkVersion` (`private-projects.ts`).
@@ -190,7 +190,7 @@ Pasos, variables y vuelta atrás: `docs/salida-produccion.md`.
 - **Acceso:** no hay registro público. `/api/auth` solo permite las rutas de `allowedAuthRoutes` y las solicitudes que vienen de `BETTER_AUTH_URL`.
 - **Segundo factor:** se pide en cada ingreso. Cada sesión guarda si lo usó; sin esa marca no entra al panel. Al activarlo, se cierran las sesiones que solo usaron la contraseña.
 - **Sesiones:** duran máximo 12 horas. Los bloqueos y los cambios de roles tienen efecto inmediato.
-- **Cambios de usuarios:** no piden confirmar la identidad otra vez (el ingreso al panel ya pidió el código); Clientes y Referidos sí la piden (dura 10 minutos). Nadie puede cambiar su propio acceso. Los cambios se hacen de uno en uno para que siempre quede un administrador activo.
+- **Código del segundo factor:** se pide solo al ingresar (pedido del usuario, 2 de diciembre de 2026). Ninguna acción del panel vuelve a pedirlo; `authorize` ya no tiene la opción `confirmed`. `confirmIdentity` (lib/server/own-account.ts) queda sin uso en el panel. Nadie puede cambiar su propio acceso. Los cambios se hacen de uno en uno para que siempre quede un administrador activo.
 - **Invitaciones:** vencen en 72 horas y sirven una sola vez. La base solo guarda el hash del código, que va después de `#` para que no llegue al servidor al abrir la página.
 - **CMS:** el editor no puede publicar y el publicador no puede editar, salvo que una persona tenga los dos roles. El servidor comprueba el permiso en cada cambio.
 - **Borrado:** las tablas que solo agregan registros (versiones del CMS, descargas, soporte, generación) solo dejan borrar a las funciones `delete_client_project`, `delete_organization` y `delete_content_entry` (`drizzle/0015_permisos_borrar.sql`): corren como dueñas y marcan la transacción con `team_energy.borrado`. Un proyecto con pagos no se borra. Las cuentas no se borran: `deleteUser` quita correo, contraseña, sesiones, roles, empresas y asignaciones y marca `deleted_at`, porque la auditoría y el historial las usan. La auditoría nunca se borra.

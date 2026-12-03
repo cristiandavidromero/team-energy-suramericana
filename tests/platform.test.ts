@@ -574,24 +574,16 @@ describe("permisos", () => {
 });
 
 describe("confirmación de identidad", () => {
-  it("las acciones delicadas la exigen y vence a los 10 minutos", async () => {
+  it("ninguna acción vuelve a pedir el código: basta con el que se pidió al ingresar", async () => {
     const admin = await signedIn(["administrador"], { confirmed: false });
     const target = await createUser(["editor"]);
-    // En Usuarios ya no se pide (pedido del usuario); Clientes sí la exige.
     await expect(setUserBlocked(admin.actor, target.id, true)).resolves.toBeUndefined();
-    await setUserBlocked(admin.actor, target.id, false);
-    const block = () => createOrganization(admin.actor, `Empresa ${target.id}`);
-    await expect(block()).rejects.toEqual(code("confirmar_identidad"));
-    await expect(listUsers(admin.actor)).resolves.toBeDefined();
-
-    await confirmIdentity(admin.actor, admin.browser.headers(), await totpCode(admin.totpURI));
-    await expect(block()).resolves.toBeDefined();
-
-    await getDb()
-      .update(authSession)
-      .set({ confirmedAt: new Date(Date.now() - 11 * 60 * 1000) })
-      .where(eq(authSession.id, admin.actor.sessionId));
-    await expect(createOrganization(admin.actor, `Otra ${target.id}`)).rejects.toEqual(code("confirmar_identidad"));
+    await expect(createOrganization(admin.actor, `Empresa ${target.id}`)).resolves.toBeDefined();
+    // Sin el segundo factor del ingreso, sigue sin permiso.
+    const passwordOnly = await createUser(["administrador"]);
+    const browser = new Browser();
+    expect((await browser.send("/sign-in/email", passwordOnly)).status).toBe(200);
+    await expect(createOrganization(await browser.requireActor(), `Otra ${target.id}`)).rejects.toEqual(code("sin_permiso"));
   });
 
   it("rechaza códigos incorrectos, limita los intentos y no acepta cookies de otra persona", async () => {
@@ -659,7 +651,7 @@ describe("cuenta propia, auditoría y límites", () => {
     const before = (await listAudit(admin.actor)).events[0].id;
     await expect(
       getDb().transaction(async (tx) => {
-        await authorize(tx, admin.actor, "usuarios.gestionar", { confirmed: true });
+        await authorize(tx, admin.actor, "usuarios.gestionar");
         await tx.insert(auditEvent).values({ actorId: admin.id, action: "x", entityType: "x", entityId: "x" });
         throw new Error("falla simulada");
       }),

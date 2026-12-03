@@ -57,11 +57,9 @@ describe("cambiar el nombre de una empresa", () => {
     expect(await nameOf(id)).toBe("FINCA NUEVA");
   });
 
-  it("solo un administrador con la identidad confirmada", async () => {
+  it("solo un administrador", async () => {
     const { id } = await createOrganization(admin, "Empresa protegida");
-    const unconfirmed = (await signedIn(["administrador"], { confirmed: false })).actor;
     await expect(renameOrganization(manager, id, "Otro nombre")).rejects.toEqual(code("sin_permiso"));
-    await expect(renameOrganization(unconfirmed, id, "Otro nombre")).rejects.toEqual(code("confirmar_identidad"));
     await expect(renameOrganization(admin, "no-es-un-id", "Otro nombre")).rejects.toEqual(code("no_encontrado"));
     expect(await nameOf(id)).toBe("Empresa protegida");
   });

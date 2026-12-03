@@ -24,7 +24,7 @@ Las personas del equipo no pueden ser referidoras mientras la empresa no lo defi
 ## 2. Solicitudes (Comercial)
 
 1. Una persona llena el formulario de `/referidos`. Comercial recibe un aviso por correo, sin los datos.
-2. Confirme su identidad y pulse **Aprobar e invitar**. La persona recibe una invitación para crear su cuenta; si ya tenía una, recibe el acceso.
+2. Pulse **Aprobar e invitar**. La persona recibe una invitación para crear su cuenta; si ya tenía una, recibe el acceso.
 
 ## 3. Recomendaciones (Comercial)
 
