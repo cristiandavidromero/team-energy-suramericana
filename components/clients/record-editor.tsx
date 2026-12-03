@@ -2,28 +2,27 @@
 
 import {
   archiveRecordAction,
-  createRecordAction,
   saveRecordAction,
   showRecordAction,
 } from "@/app/admin/client-actions";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { ContentFields, pathId } from "@/components/cms/content-fields";
 import { fieldId } from "@/components/cms/editor-fields";
-import { NewDraft } from "@/components/cms/new-draft";
-import { emptyValues, toFormValues, type AnyValues } from "@/lib/cms/fields";
+import { toFormValues, type AnyValues } from "@/lib/cms/fields";
 import type { RecordKind } from "@/lib/portal/kinds";
 import { kindSlug, managedPath } from "@/lib/portal/paths";
 import { getRecordType, recordIssues } from "@/lib/portal/record-types";
 
 import { noLibrary, readFields } from "./field-form";
+import { DeleteRecord } from "./delete-record";
 import { RecordFiles, type ManagedFile } from "./record-files";
 import { VersionedForm } from "./versioned-form";
 import { VisibilityPanel } from "./visibility-panel";
 
-type RecordForm = { values: AnyValues; stageId: string };
-type StageOption = { id: string; name: string };
+export type RecordForm = { values: AnyValues; stageId: string };
+export type StageOption = { id: string; name: string };
 
-function read(kind: RecordKind, form: RecordForm) {
+export function readRecordForm(kind: RecordKind, form: RecordForm) {
   const result = readFields(getRecordType(kind).fields, form.values);
   return "error" in result ? result : { data: { data: result.data, stageId: form.stageId } };
 }
@@ -35,7 +34,7 @@ type RecordInputsProps = {
   onChange: (update: (form: RecordForm) => RecordForm) => void;
 };
 
-function RecordInputs({ kind, stages, form, onChange }: RecordInputsProps) {
+export function RecordInputs({ kind, stages, form, onChange }: RecordInputsProps) {
   const stageField = fieldId("etapa");
   return (
     <>
@@ -70,23 +69,6 @@ function RecordInputs({ kind, stages, form, onChange }: RecordInputsProps) {
         </div>
       )}
     </>
-  );
-}
-
-type NewRecordProps = { projectId: string; kind: RecordKind; stages: StageOption[] };
-
-export function NewRecord({ projectId, kind, stages }: NewRecordProps) {
-  const { fields } = getRecordType(kind);
-  return (
-    <NewDraft
-      label="Guardar y continuar"
-      empty={{ values: toFormValues(fields, emptyValues(fields) as AnyValues), stageId: "" }}
-      fromForm={(form: RecordForm) => read(kind, form)}
-      create={(input) => createRecordAction(projectId, kind, input)}
-      pathFor={(id) => managedPath(projectId, kindSlug[kind], id)}
-    >
-      {(form, onChange) => <RecordInputs kind={kind} stages={stages} form={form} onChange={onChange} />}
-    </NewDraft>
   );
 }
 
@@ -126,7 +108,7 @@ export function RecordEditor({ projectId, record, stages, directUpload }: Record
       title="Datos"
       version={record.version}
       current={{ values: toFormValues(type.fields, data), stageId: record.stageId }}
-      fromForm={(form) => read(kind, form)}
+      fromForm={(form) => readRecordForm(kind, form)}
       save={(current, input) => saveRecordAction(projectId, id, current, input)}
       before={(synced) => (
         <>
@@ -137,7 +119,7 @@ export function RecordEditor({ projectId, record, stages, directUpload }: Record
                   ? "Está archivado. El cliente no lo ve."
                   : "El cliente lo ve siempre, con todas sus versiones."}
               </p>
-              <div className="mt-6">
+              <div className="mt-6 flex flex-wrap items-start gap-3">
                 <ConfirmButton
                   key={`archivar-${archived}`}
                   label={archived ? "Reactivar" : "Archivar"}
@@ -149,6 +131,13 @@ export function RecordEditor({ projectId, record, stages, directUpload }: Record
                       : "El cliente dejará de verlo y pasará a los archivados. No se borra nada."
                   }
                   action={() => archiveRecordAction(projectId, id, !archived)}
+                />
+                <DeleteRecord
+                  projectId={projectId}
+                  recordId={id}
+                  name={title}
+                  files={files.length}
+                  afterDelete={managedPath(projectId, kindSlug[kind])}
                 />
               </div>
             </section>

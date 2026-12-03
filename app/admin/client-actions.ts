@@ -13,6 +13,7 @@ import {
   saveRecord,
   saveStages,
   setRecordArchived,
+  deleteRecord,
   setRecordVisible,
 } from "@/lib/server/managed-projects";
 import {
@@ -167,6 +168,10 @@ export async function saveRecordAction(projectId: string, recordId: string, vers
 
 export async function showRecordAction(projectId: string, recordId: string, visible: boolean) {
   return change((actor) => setRecordVisible(actor, projectId, recordId, visible));
+}
+
+export async function deleteRecordAction(projectId: string, recordId: string) {
+  return change((actor) => deleteRecord(actor, projectId, recordId));
 }
 
 export async function archiveRecordAction(projectId: string, recordId: string, archived: boolean) {

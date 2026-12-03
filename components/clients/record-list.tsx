@@ -8,13 +8,16 @@ import { EmptyState } from "@/components/admin/page-parts";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { DeleteRecord } from "./delete-record";
 import { fileKindLabel, type FileKind } from "@/lib/portal/file-kinds";
 
-export type DocumentItem = {
+export type RecordItem = {
   id: string;
   name: string;
   href: string;
   description: string;
+  /** Fecha del registro (la visita, el trámite, la foto…), ya escrita. */
+  date?: string;
   /** Tipo de la última versión revisada; vacío si todavía no tiene archivo. */
   kind?: FileKind;
   fileName?: string;
@@ -31,8 +34,19 @@ const normalize = (value: string) =>
     .toLowerCase()
     .trim();
 
-/** Documentos de un proyecto con filtros por tipo de archivo y por nombre. */
-export function DocumentList({ items }: { items: DocumentItem[] }) {
+type RecordListProps = {
+  projectId: string;
+  items: RecordItem[];
+  /** Encabezado de la columna del nombre, como «Documento» o «Garantía». */
+  name: string;
+  /** Título de la tabla, como «Documentos». */
+  caption: string;
+  /** Encabezado de la columna de la fecha, si el tipo tiene fecha. */
+  dateLabel?: string;
+};
+
+/** Lo que se cargó en una pestaña del proyecto, con filtros por tipo de archivo y por nombre. */
+export function RecordList({ projectId, items, name, caption, dateLabel }: RecordListProps) {
   const id = useId();
   const [kind, setKind] = useState<FileKind | "todos" | "sin_archivo">("todos");
   const [query, setQuery] = useState("");
@@ -46,7 +60,8 @@ export function DocumentList({ items }: { items: DocumentItem[] }) {
       (!search || normalize(`${item.name} ${item.fileName ?? ""} ${item.description}`).includes(search)),
   );
 
-  if (items.length === 0) return <EmptyState>Todavía no hay documentos. Use «Agregar» para subir el primero.</EmptyState>;
+  if (items.length === 0) return <EmptyState>Todavía no hay nada aquí. Use «Agregar» para crear el primero.</EmptyState>;
+  const columns = dateLabel ? 7 : 6;
 
   return (
     <>
@@ -80,7 +95,7 @@ export function DocumentList({ items }: { items: DocumentItem[] }) {
               type="search"
               value={query}
               autoComplete="off"
-              placeholder="Nombre del documento o del archivo"
+              placeholder="Nombre o nombre del archivo"
               onChange={(event) => setQuery(event.target.value)}
               className="pl-9"
             />
@@ -88,16 +103,20 @@ export function DocumentList({ items }: { items: DocumentItem[] }) {
         </Field>
       </div>
       <p role="status" className="mt-4 text-sm text-muted-foreground">
-        {visible.length === 1 ? "1 documento" : `${visible.length} documentos`}
+        {visible.length === items.length ? `${items.length} en total` : `${visible.length} de ${items.length}`}
       </p>
-      <Table caption="Documentos" className="[&_td]:align-top">
+      <Table caption={caption} className="[&_td]:align-top">
         <TableHeader>
           <TableRow>
-            <TableHead>Documento</TableHead>
+            <TableHead>{name}</TableHead>
+            {dateLabel && <TableHead>{dateLabel}</TableHead>}
             <TableHead>Tipo</TableHead>
             <TableHead className="text-right">Tamaño</TableHead>
             <TableHead>Subido</TableHead>
             <TableHead className="text-right">Versiones</TableHead>
+            <TableHead className="w-28">
+              <span className="sr-only">Acciones</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -112,6 +131,7 @@ export function DocumentList({ items }: { items: DocumentItem[] }) {
                 </Link>
                 {item.description && <p className="line-clamp-2 text-muted-foreground">{item.description}</p>}
               </TableCell>
+              {dateLabel && <TableCell className="whitespace-nowrap">{item.date || "—"}</TableCell>}
               <TableCell>
                 {item.kind ? (
                   <span className="inline-flex rounded-sm border border-white/12 bg-white/[0.04] px-2 py-0.5 text-xs">
@@ -124,12 +144,15 @@ export function DocumentList({ items }: { items: DocumentItem[] }) {
               <TableCell className="text-right font-mono whitespace-nowrap">{item.size ?? "—"}</TableCell>
               <TableCell className="whitespace-nowrap text-muted-foreground">{item.uploadedAt ?? "—"}</TableCell>
               <TableCell className="text-right font-mono">{item.versions}</TableCell>
+              <TableCell className="text-right">
+                <DeleteRecord projectId={projectId} recordId={item.id} name={item.name} files={item.versions} compact />
+              </TableCell>
             </TableRow>
           ))}
           {visible.length === 0 && (
             <tr>
-              <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
-                Ningún documento coincide con estos filtros.
+              <td colSpan={columns} className="px-4 py-8 text-center text-muted-foreground">
+                Nada coincide con estos filtros.
               </td>
             </tr>
           )}

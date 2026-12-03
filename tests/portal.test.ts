@@ -520,7 +520,7 @@ describe("separación entre clientes", () => {
 });
 
 describe("lo que ve el cliente", () => {
-  it("todo lo nuevo empieza oculto y solo aparece lo marcado como visible", async () => {
+  it("todo lo nuevo se ve siempre, y lo que necesita archivo aparece con él", async () => {
     const project = await setup();
     const { client, projectId } = project;
     await expect(getClientProject(client.actor, projectId)).rejects.toEqual(code("no_encontrado"));
@@ -530,27 +530,18 @@ describe("lo que ve el cliente", () => {
 
     const created = new Map<RecordKind, string>();
     for (const kind of recordKinds) created.set(kind, (await add(project, kind)).id);
-    expect(await getClientProject(client.actor, projectId)).toMatchObject({ records: [], stages: [] });
-
-    for (const kind of ["tramite", "certificacion", "equipo", "mantenimiento"] as const) {
-      await setRecordVisible(manager, projectId, created.get(kind)!, true);
-    }
-    for (const kind of ["garantia", "foto"] as const) {
-      await expect(setRecordVisible(manager, projectId, created.get(kind)!, true), kind).rejects.toEqual(
-        code("datos_invalidos"),
-      );
-    }
-    // Los documentos se marcan visibles al crearlos, pero el cliente no ve nada hasta que tengan un archivo revisado.
-    await expect(setRecordVisible(manager, projectId, created.get("documento")!, true)).resolves.toBeUndefined();
+    // Documentos, garantías y fotos esperan su archivo; lo demás se ve desde que se crea.
     const view = await getClientProject(client.actor, projectId);
     expect(view.records.map(({ kind }) => kind)).toEqual(["tramite", "certificacion", "equipo", "mantenimiento"]);
     expect(await getManagerPreview(manager, projectId)).toEqual(view);
 
+    // No se puede ocultar: se archiva, y al reactivarlo se ve otra vez.
+    await expect(setRecordVisible(manager, projectId, created.get("equipo")!, false)).rejects.toEqual(code("conflicto"));
     await setRecordArchived(manager, projectId, created.get("equipo")!, true);
     expect((await getClientProject(client.actor, projectId)).records.map(({ kind }) => kind)).not.toContain("equipo");
     await expect(setRecordVisible(manager, projectId, created.get("equipo")!, true)).rejects.toEqual(code("conflicto"));
     await setRecordArchived(manager, projectId, created.get("equipo")!, false);
-    expect((await getClientProject(client.actor, projectId)).records.map(({ kind }) => kind)).not.toContain("equipo");
+    expect((await getClientProject(client.actor, projectId)).records.map(({ kind }) => kind)).toContain("equipo");
 
     await setProjectVisible(manager, projectId, false);
     await expect(getClientProject(client.actor, projectId)).rejects.toEqual(code("no_encontrado"));
@@ -624,8 +615,6 @@ describe("lo que ve el cliente", () => {
         "proyecto_privado.registro_creado",
         "archivo_privado.subido",
         "archivo_privado.revisado",
-        "archivo_privado.mostrado",
-        "proyecto_privado.registro_mostrado",
       ]),
     );
     expect(JSON.stringify(events)).not.toMatch(/Plano/);
@@ -742,20 +731,22 @@ describe("archivos privados", () => {
     expect(await opens()).toBe(false); // El proyecto sigue oculto.
     await showProject(project);
     expect(await opens()).toBe(true);
-    await setRecordVisible(manager, projectId, recordId, false);
+    // Nada se oculta: se archiva el registro.
+    await expect(setRecordVisible(manager, projectId, recordId, false)).rejects.toEqual(code("conflicto"));
+    await expect(setFileVisible(manager, projectId, id, false)).rejects.toEqual(code("conflicto"));
+    await setRecordArchived(manager, projectId, recordId, true);
     expect(await opens()).toBe(false);
-    await setRecordVisible(manager, projectId, recordId, true);
-    await setFileVisible(manager, projectId, id, false);
-    expect(await opens()).toBe(false);
+    await setRecordArchived(manager, projectId, recordId, false);
+    expect(await opens()).toBe(true);
     await read(manager, id);
 
     const log = await getDb().select().from(projectFileAccess).where(eq(projectFileAccess.fileId, id));
     // Solo las dos entregas reales: los intentos rechazados no cuentan.
-    expect(log.map(({ userId }) => userId)).toEqual([client.id, manager.userId]);
-    expect((await getManagedRecord(manager, projectId, recordId)).deliveries).toHaveLength(2);
+    expect(log.map(({ userId }) => userId)).toEqual([client.id, client.id, manager.userId]);
+    expect((await getManagedRecord(manager, projectId, recordId)).deliveries).toHaveLength(3);
   });
 
-  it("una versión nueva empieza oculta y conserva la anterior", async () => {
+  it("una versión nueva se muestra de una vez y conserva la anterior", async () => {
     const project = await setup();
     await showProject(project);
     const { recordId, fileId: first } = await visibleDocument(project);
@@ -764,10 +755,8 @@ describe("archivos privados", () => {
 
     const numbers = async () =>
       (await getClientProject(project.client.actor, project.projectId)).records[0].files.map(({ number }) => number);
-    expect(await numbers()).toEqual([1]);
-    await expect(openProjectFile(project.client.actor, second.id)).rejects.toEqual(code("no_encontrado"));
-    await setFileVisible(manager, project.projectId, second.id, true);
     expect(await numbers()).toEqual([2, 1]);
+    expect((await read(project.client.actor, second.id)).bytes).toBeGreaterThan(0);
     expect((await read(manager, first)).bytes).toBeGreaterThan(0);
   });
 
@@ -934,18 +923,15 @@ describe("revisión de PDF y nombres", () => {
 });
 
 describe("tipos de registro", () => {
-  it("todos tienen ejemplos completos y sus datos vacíos no se pueden mostrar", async () => {
+  it("todos tienen ejemplos completos y no se crean con datos vacíos, porque se ven siempre", async () => {
     const project = await setup();
     for (const kind of recordKinds) {
-      const { id } = await createRecord(manager, project.projectId, kind, {
-        data: emptyValues(recordTypes[kind].fields),
-        stageId: "",
-      });
-      if (!recordTypes[kind].alwaysVisible) {
-        await expect(setRecordVisible(manager, project.projectId, id, true), kind).rejects.toEqual(
-          code("datos_invalidos"),
-        );
-      }
+      expect(recordTypes[kind].alwaysVisible, kind).toBe(true);
+      await expect(
+        createRecord(manager, project.projectId, kind, { data: emptyValues(recordTypes[kind].fields), stageId: "" }),
+        kind,
+      ).rejects.toEqual(code("datos_invalidos"));
+      await add(project, kind);
       await expect(
         createRecord(manager, project.projectId, kind, { data: { ...samples[kind], extra: 1 }, stageId: "" }),
       ).rejects.toThrow();

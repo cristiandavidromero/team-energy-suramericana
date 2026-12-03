@@ -2,17 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { EmptyState, Status, type Tone } from "@/components/admin/page-parts";
-import { DocumentList } from "@/components/clients/document-list";
+import { Status, type Tone } from "@/components/admin/page-parts";
+import { DeleteRecord } from "@/components/clients/delete-record";
 import { ManagedHeader } from "@/components/clients/managed-nav";
+import { RecordList } from "@/components/clients/record-list";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatMoment } from "@/lib/format-moment";
 import { fileKind } from "@/lib/portal/file-kinds";
+import { formatDay } from "@/lib/portal/format-day";
 import { formatBytes } from "@/lib/portal/file-limits";
 import type { RecordKind } from "@/lib/portal/kinds";
 import { kindFromSlug, managedPath } from "@/lib/portal/paths";
-import { recordTypes } from "@/lib/portal/record-types";
+import { getRecordType, recordTypes } from "@/lib/portal/record-types";
 import { undefinedIfMissing } from "@/lib/server/errors";
 import { listManagedRecords } from "@/lib/server/managed-projects";
 import { requirePage } from "@/lib/server/session";
@@ -41,6 +43,7 @@ export default async function RecordsPage({ params }: PageProps<"/admin/proyecto
   if (!result) notFound();
 
   const type = recordTypes[kind];
+  const { sortDate } = getRecordType(kind);
   const active = result.records.filter((record) => !record.archived);
   const archived = result.records.filter((record) => record.archived);
 
@@ -51,6 +54,9 @@ export default async function RecordsPage({ params }: PageProps<"/admin/proyecto
           <TableHead>{type.name}</TableHead>
           <TableHead>Estado</TableHead>
           <TableHead className="text-right">Versiones de archivo</TableHead>
+          <TableHead className="w-28">
+            <span className="sr-only">Acciones</span>
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -70,6 +76,9 @@ export default async function RecordsPage({ params }: PageProps<"/admin/proyecto
                 <Status tone={status.tone}>{status.text}</Status>
               </TableCell>
               <TableCell className="text-right font-mono">{record.files}</TableCell>
+              <TableCell className="text-right">
+                <DeleteRecord projectId={id} recordId={record.id} name={record.title} files={record.files} compact />
+              </TableCell>
             </TableRow>
           );
         })}
@@ -89,25 +98,27 @@ export default async function RecordsPage({ params }: PageProps<"/admin/proyecto
           </Link>
         }
       />
-      {kind === "documento" ? (
-        <DocumentList
-          items={active.map((record) => ({
+      <RecordList
+        projectId={id}
+        name={type.name}
+        caption={type.plural}
+        dateLabel={sortDate ? "Fecha" : undefined}
+        items={active.map((record) => {
+          const date = sortDate?.(record.data);
+          return {
             id: record.id,
             name: record.title,
             href: managedPath(id, section, record.id),
             description: typeof record.data.descripcion === "string" ? record.data.descripcion : "",
+            date: date ? formatDay(date) : undefined,
             kind: record.latest ? fileKind(record.latest.contentType) : undefined,
             fileName: record.latest?.name,
             size: record.latest ? formatBytes(record.latest.bytes) : undefined,
             uploadedAt: record.latest ? formatMoment(record.latest.createdAt) : undefined,
             versions: record.files,
-          }))}
-        />
-      ) : active.length > 0 ? (
-        renderList(active, type.plural)
-      ) : (
-        <EmptyState>Todavía no hay nada aquí. Use «Agregar» para crear el primero.</EmptyState>
-      )}
+          };
+        })}
+      />
       {archived.length > 0 && (
         <details className="mt-8">
           <summary className="inline-flex min-h-11 cursor-pointer items-center underline underline-offset-4 hover:text-sun-300">

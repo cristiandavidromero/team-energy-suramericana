@@ -235,7 +235,7 @@ export async function setFileVisible(actor: Actor, projectId: string, fileId: st
       .where(and(eq(projectFile.id, requireId(fileId)), eq(projectFile.projectId, project.id)));
     if (!file) throw notFound();
     if (!visible && getRecordType(file.kind).alwaysVisible) {
-      throw new ServiceError("conflicto", "Los archivos de los documentos siempre se muestran al cliente.");
+      throw new ServiceError("conflicto", "Los archivos siempre se muestran al cliente. Si uno ya no sirve, suba otra versión o archive el registro.");
     }
     if (file.status !== "disponible") throw new ServiceError("conflicto", "Este archivo no pasó la revisión.");
     if ((file.visibleAt !== null) === visible) return;

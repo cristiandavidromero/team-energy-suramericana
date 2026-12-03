@@ -14,7 +14,7 @@ import type { Role } from "@/lib/roles";
 import type { Actor } from "@/lib/server/access";
 import { getClientProject } from "@/lib/server/client-portal";
 import { closeDb, getDb } from "@/lib/server/db";
-import { createRecord, getManagedProject, saveProject, setProjectVisible, setRecordVisible } from "@/lib/server/managed-projects";
+import { createRecord, getManagedProject, saveProject, setProjectVisible } from "@/lib/server/managed-projects";
 import { addMember, createClientProject, createOrganization, setMemberPayments, setProjectManager } from "@/lib/server/organizations";
 import {
   addPaymentEntry,
@@ -384,14 +384,12 @@ describe("soporte", () => {
 });
 
 describe("mantenimiento", () => {
-  it("se muestra sin archivo y con las mismas reglas de visibilidad", async () => {
+  it("se muestra sin archivo, desde que se crea", async () => {
     const { projectId, client } = await setup();
     const { id } = await createRecord(manager, projectId, "mantenimiento", {
       data: { fecha: "2026-06-01", estado: "programado", tipo: "preventivo", descripcion: "Visita ficticia", hallazgos: "" },
       stageId: "",
     });
-    expect((await getClientProject(client.actor, projectId)).records).toEqual([]);
-    await setRecordVisible(manager, projectId, id, true);
     const view = await getClientProject(client.actor, projectId);
     expect(view.records).toMatchObject([{ id, kind: "mantenimiento" }]);
     expect(view.today).toMatch(/^\d{4}-\d{2}-\d{2}$/);

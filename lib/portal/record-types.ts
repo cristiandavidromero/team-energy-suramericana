@@ -116,7 +116,10 @@ type RecordType<F extends Fields> = {
   /** El cliente solo ve el registro si tiene un archivo visible. */
   needsFile: (data: Values<F>) => boolean;
   files: AcceptedFiles;
-  /** El cliente lo ve siempre: se muestra solo, con cada archivo que pase la revisión. */
+  /**
+   * El cliente lo ve siempre: se muestra solo, con cada archivo que pase la revisión.
+   * Desde el 3 de diciembre de 2026 (pedido del usuario) lo tienen todos los tipos.
+   */
   alwaysVisible?: boolean;
 };
 
@@ -146,6 +149,7 @@ export const recordTypes = {
     sortDate: (d) => d.fecha,
     needsFile: () => false,
     files: { pdf: true, image: true },
+    alwaysVisible: true,
   }),
   certificacion: recordType({
     name: "Certificación",
@@ -160,6 +164,7 @@ export const recordTypes = {
     ],
     needsFile: (d) => d.estado === "emitida",
     files: { pdf: true, image: true },
+    alwaysVisible: true,
   }),
   equipo: recordType({
     name: "Equipo",
@@ -168,6 +173,7 @@ export const recordTypes = {
     title: (d) => [d.tipo, d.marca, d.modelo].filter(Boolean).join(" "),
     needsFile: () => false,
     files: { pdf: true, image: false },
+    alwaysVisible: true,
   }),
   garantia: recordType({
     name: "Garantía",
@@ -177,6 +183,7 @@ export const recordTypes = {
     issues: (d) => ordered(d.inicio, d.fin, "fin", "Hasta: no puede ser antes de la fecha de inicio"),
     needsFile: () => true,
     files: { pdf: true, image: true },
+    alwaysVisible: true,
   }),
   foto: recordType({
     name: "Foto",
@@ -186,6 +193,7 @@ export const recordTypes = {
     sortDate: (d) => d.fecha,
     needsFile: () => true,
     files: { pdf: false, image: true },
+    alwaysVisible: true,
   }),
   mantenimiento: recordType({
     name: "Visita de mantenimiento",
@@ -195,6 +203,7 @@ export const recordTypes = {
     sortDate: (d) => d.fecha,
     needsFile: () => false,
     files: { pdf: true, image: true },
+    alwaysVisible: true,
   }),
 };
 

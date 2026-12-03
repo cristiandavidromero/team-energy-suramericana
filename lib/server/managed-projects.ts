@@ -31,6 +31,7 @@ import { authorize, type Actor } from "./access";
 import { recordAudit } from "./audit";
 import { getDb, type Executor } from "./db";
 import { ServiceError } from "./errors";
+import { removePrivateFile } from "./private-storage";
 import {
   authorizeManager,
   buildClientView,
@@ -408,6 +409,11 @@ async function checkStage(tx: Executor, projectId: string, kind: RecordKind, sta
 
 export async function createRecord(actor: Actor, projectId: string, kind: RecordKind, input: RecordInput) {
   const data: AnyValues = parseRecord(kind, input.data);
+  // Se muestra desde que se crea: debe estar completo.
+  if (getRecordType(kind).alwaysVisible) {
+    const issues = recordIssues(kind, data);
+    if (issues.length > 0) throw firstIssue(issues, "los datos");
+  }
   return changeProject(actor, projectId, async (tx, project) => {
     const stageId = await checkStage(tx, project.id, kind, input.stageId);
     const [created] = await tx
@@ -418,7 +424,7 @@ export async function createRecord(actor: Actor, projectId: string, kind: Record
         schemaVersion: PORTAL_SCHEMA_VERSION,
         data,
         stageId,
-        // Los documentos los ve el cliente siempre, desde que se crean.
+        // El cliente lo ve siempre, desde que se crea.
         visibleAt: getRecordType(kind).alwaysVisible ? sql`now()` : null,
       })
       .returning({ id: projectRecord.id });
@@ -464,7 +470,7 @@ export async function setRecordVisible(actor: Actor, projectId: string, recordId
     const row = await findRecord(tx, project.id, recordId);
     if ((row.visibleAt !== null) === visible) return;
     if (!visible && getRecordType(row.kind).alwaysVisible) {
-      throw new ServiceError("conflicto", "Los documentos siempre se muestran al cliente. Si ya no debe verlo, archívelo.");
+      throw new ServiceError("conflicto", "Todo lo del proyecto se muestra siempre al cliente. Si ya no debe verlo, archívelo.");
     }
     if (visible) {
       if (row.archivedAt) throw new ServiceError("conflicto", "Está archivado. Primero reactívelo.");
@@ -497,14 +503,37 @@ export async function setRecordVisible(actor: Actor, projectId: string, recordId
   });
 }
 
-/** Archivar también lo oculta. Al reactivarlo, sigue oculto. */
+/**
+ * Elimina un registro con todas las versiones de sus archivos. No se puede
+ * deshacer. La auditoría conserva que existió, sin copiar sus datos.
+ */
+export async function deleteRecord(actor: Actor, projectId: string, recordId: string) {
+  const files = await changeProject(actor, projectId, async (tx, project) => {
+    const row = await findRecord(tx, project.id, recordId);
+    const { rows } = await tx.execute<{ file_storage: "local" | "blob"; file_key: string }>(
+      sql`select file_storage, file_key from delete_project_record(${project.id}, ${row.id})`,
+    );
+    await audit(tx, actor, project.id, "registro_eliminado", { registro: row.id, tipo: row.kind, archivos: rows.length });
+    return rows;
+  });
+  // Después de confirmar: si algo falla aquí, el registro ya no existe y el archivo queda sin uso.
+  const results = await Promise.allSettled(files.map((file) => removePrivateFile(file.file_storage, file.file_key)));
+  const failed = results.filter((result) => result.status === "rejected").length;
+  if (failed > 0) console.error(`No se pudieron borrar ${failed} archivos del registro eliminado.`);
+}
+
+/** Archivar también lo oculta. Al reactivarlo, se muestra otra vez si su tipo se ve siempre. */
 export async function setRecordArchived(actor: Actor, projectId: string, recordId: string, archived: boolean) {
   await changeProject(actor, projectId, async (tx, project) => {
     const row = await findRecord(tx, project.id, recordId);
     if ((row.archivedAt !== null) === archived) return;
     await tx
       .update(projectRecord)
-      .set({ archivedAt: archived ? sql`now()` : null, visibleAt: null, updatedAt: sql`now()` })
+      .set({
+        archivedAt: archived ? sql`now()` : null,
+        visibleAt: !archived && getRecordType(row.kind).alwaysVisible ? sql`now()` : null,
+        updatedAt: sql`now()`,
+      })
       .where(and(eq(projectRecord.id, row.id), eq(projectRecord.projectId, project.id)));
     await audit(tx, actor, project.id, archived ? "registro_archivado" : "registro_reactivado", {
       registro: row.id,
