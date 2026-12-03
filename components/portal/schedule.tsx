@@ -1,5 +1,6 @@
 import type { ClientView } from "@/lib/server/private-projects";
 
+import { PhaseSummary } from "./phase-summary";
 import { ScheduleChart, ScheduleSummary } from "./schedule-chart";
 import { ProjectProgress, StageLine } from "./stage-line";
 
@@ -17,6 +18,7 @@ export function Schedule({ stages, progress, today }: Pick<ClientView, "stages" 
         </div>
       )}
       <ScheduleSummary stages={stages} today={today} />
+      <PhaseSummary stages={stages} />
       <ScheduleChart stages={stages} today={today} />
       <div className="max-w-3xl">
         <StageLine stages={stages} today={today} detailed />

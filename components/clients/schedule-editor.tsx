@@ -7,6 +7,7 @@ import { fieldId, focusLater, RowButtons, TextInput } from "@/components/cms/edi
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { PhaseSummary } from "@/components/portal/phase-summary";
 import { moveItem } from "@/lib/cms/project-form";
 import { stagesFromTemplate } from "@/lib/portal/construction-template";
 import {
@@ -14,11 +15,9 @@ import {
   daysBetween,
   evenWeights,
   MAX_STAGES,
-  overallProgress,
   responsibleLabel,
   responsibles,
   stagesSchema,
-  totalWeight,
   type Stage,
 } from "@/lib/portal/schedule";
 
@@ -216,38 +215,18 @@ function Tools({ form, today, onTemplate, onEvenWeights }: ToolsProps) {
   );
 }
 
+/** Avance por fase con lo que está en el formulario, antes de guardar. */
 function Totals({ stages }: { stages: Stage[] }) {
-  const weight = totalWeight(stages);
-  const progress = overallProgress(stages);
-  const known = !Number.isNaN(weight);
   return (
-    <dl
-      className="mt-6 grid max-w-5xl grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3"
-      aria-live="polite"
-    >
-      <div className="bg-card px-5 py-4">
-        <dt className="text-sm text-muted-foreground">Actividades</dt>
-        <dd className="mt-1 font-mono text-xl">{stages.length}</dd>
-      </div>
-      <div className="bg-card px-5 py-4">
-        <dt className="text-sm text-muted-foreground">Suma de los pesos</dt>
-        <dd className="mt-1 font-mono text-xl">
-          {known ? `${weight} %` : "Revise"}
-          {known && weight < 100 && <span className="block text-sm text-sun-300">Falta {100 - weight} %</span>}
-          {known && weight > 100 && <span className="block text-sm text-sun-300">Sobra {weight - 100} %</span>}
-        </dd>
-      </div>
-      <div className="col-span-2 bg-card px-5 py-4 sm:col-span-1">
-        <dt className="text-sm text-muted-foreground">Avance del proyecto</dt>
-        <dd className="mt-1 font-mono text-xl">
-          {progress === undefined || Number.isNaN(progress) ? (
-            <span className="text-base">Cuando los pesos sumen 100 %</span>
-          ) : (
-            `${progress} %`
-          )}
-        </dd>
-      </div>
-    </dl>
+    <section aria-labelledby="avance-por-fase" className="mt-6 max-w-5xl">
+      <h3 id="avance-por-fase" className="font-medium">
+        Avance por fase
+      </h3>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Se actualiza mientras edita. El avance total es la suma del peso × el avance de cada actividad.
+      </p>
+      <PhaseSummary stages={stages} className="mt-4" />
+    </section>
   );
 }
 
