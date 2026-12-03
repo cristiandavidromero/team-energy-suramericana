@@ -350,27 +350,60 @@ export async function createClientProject(actor: Actor, organizationId: string, 
   const value = projectName.parse(input);
   return manage(actor, async (tx) => {
     const { id } = await findOrganization(tx, organizationId);
-    const [created] = await tx
-      .insert(clientProject)
-      .values({
-        organizationId: id,
-        name: value,
-        schemaVersion: PORTAL_SCHEMA_VERSION,
-        data: emptyValues(projectInfoFields),
-      })
-      .returning({ id: clientProject.id });
-    await tx
-      .insert(projectStage)
-      .values(initialStages.map((stage, position) => ({ projectId: created.id, position, name: stage })));
-    await recordAudit(tx, {
-      actorId: actor.userId,
-      action: "proyecto_privado.creado",
-      entityType: "proyecto_privado",
-      entityId: created.id,
-      details: { nombre: value, empresa: id },
-    });
-    return created;
+    return insertProject(tx, actor, id, value);
   });
+}
+
+/**
+ * Crea el proyecto de una vez, sin crear antes la empresa: si el cliente no
+ * existe, se crea con ese nombre (o con el del proyecto, si no se escribe).
+ */
+export async function createProjectForClient(actor: Actor, input: { project: string; client?: string }) {
+  const value = projectName.parse(input.project);
+  const clientName = input.client?.trim() ? organizationName.parse(input.client) : value;
+  return manage(actor, async (tx) => {
+    const existing = (await tx.select({ id: organization.id, name: organization.name }).from(organization)).find(
+      (row) => nameKey(row.name) === nameKey(clientName),
+    );
+    let organizationId = existing?.id;
+    if (!organizationId) {
+      const [created] = await tx.insert(organization).values({ name: clientName }).returning({ id: organization.id });
+      organizationId = created.id;
+      await recordAudit(tx, {
+        actorId: actor.userId,
+        action: "empresa.creada",
+        entityType: "empresa",
+        entityId: created.id,
+        details: { nombre: clientName },
+      });
+    }
+    const project = await insertProject(tx, actor, organizationId, value);
+    return { organizationId, projectId: project.id };
+  });
+}
+
+/** Proyecto nuevo: oculto, con las etapas iniciales y sin pesos. */
+async function insertProject(tx: Executor, actor: Actor, id: string, value: string) {
+  const [created] = await tx
+    .insert(clientProject)
+    .values({
+      organizationId: id,
+      name: value,
+      schemaVersion: PORTAL_SCHEMA_VERSION,
+      data: emptyValues(projectInfoFields),
+    })
+    .returning({ id: clientProject.id });
+  await tx
+    .insert(projectStage)
+    .values(initialStages.map((stage, position) => ({ projectId: created.id, position, name: stage })));
+  await recordAudit(tx, {
+    actorId: actor.userId,
+    action: "proyecto_privado.creado",
+    entityType: "proyecto_privado",
+    entityId: created.id,
+    details: { nombre: value, empresa: id },
+  });
+  return created;
 }
 
 /**

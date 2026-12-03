@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   addMemberAction,
   createClientProjectAction,
-  createOrganizationAction,
+  createProjectForClientAction,
   deleteClientProjectAction,
   deleteOrganizationAction,
   removeMemberAction,
@@ -26,14 +26,39 @@ import { NameForm, RenameForm } from "./name-form";
 
 // Cambios de las empresas. El servidor vuelve a comprobar cada uno.
 
-export function CreateOrganization() {
+/** Crea el proyecto y, si hace falta, su cliente. Después abre su ficha. */
+export function CreateProject() {
+  const router = useRouter();
+  const [error, setError] = useState<string>();
+  const [pending, startTransition] = useTransition();
+
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setError(undefined);
+    startTransition(async () => {
+      const result = await runAction(() =>
+        createProjectForClientAction({ project: formText(form, "proyecto"), client: formText(form, "cliente") }),
+      );
+      if (!result.ok) return setError(result.message);
+      router.push(clientsPath(result.data.organizationId));
+    });
+  }
+
   return (
-    <NameForm
-      label="Nombre de la empresa o del cliente"
-      button="Crear empresa"
-      done="Se creó la empresa"
-      create={createOrganizationAction}
-    />
+    <form onSubmit={submit} className="mt-6 flex max-w-md flex-col gap-5">
+      <FormError message={error} />
+      <TextField label="Nombre del proyecto" name="proyecto" autoComplete="off" minLength={2} maxLength={120} />
+      <TextField
+        label="Cliente"
+        help="Opcional. Si el cliente ya tiene otro proyecto, escriba el mismo nombre y quedan juntos."
+        name="cliente"
+        autoComplete="off"
+        maxLength={120}
+        required={false}
+      />
+      <SubmitButton pending={pending}>Crear proyecto</SubmitButton>
+    </form>
   );
 }
 

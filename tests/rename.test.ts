@@ -10,6 +10,7 @@ import { saveProject } from "@/lib/server/managed-projects";
 import {
   createClientProject,
   createOrganization,
+  createProjectForClient,
   renameClientProject,
   renameOrganization,
   setProjectManager,
@@ -91,5 +92,21 @@ describe("cambiar el nombre de un proyecto de cliente", () => {
     const { id: organizationId } = await createOrganization(admin, "Empresa del gestor");
     const { id: projectId } = await createClientProject(admin, organizationId, "Proyecto del gestor");
     await expect(renameClientProject(manager, projectId, "Otro")).rejects.toEqual(code("sin_permiso"));
+  });
+});
+
+describe("crear un proyecto de una vez", () => {
+  it("crea el cliente si no existe y reutiliza el que ya existe con el mismo nombre", async () => {
+    const first = await createProjectForClient(admin, { project: "Sistema solar finca", client: "Finca La Esperanza" });
+    const second = await createProjectForClient(admin, { project: "Ampliación", client: "finca la esperanza" });
+    expect(second.organizationId).toBe(first.organizationId);
+    const [project] = await getDb().select().from(clientProject).where(eq(clientProject.id, second.projectId));
+    expect(project).toMatchObject({ name: "Ampliación", visibleAt: null });
+  });
+
+  it("sin cliente, lo crea con el nombre del proyecto; un gestor no puede", async () => {
+    const { organizationId } = await createProjectForClient(admin, { project: "Proyecto sin cliente escrito", client: "" });
+    expect(await nameOf(organizationId)).toBe("Proyecto sin cliente escrito");
+    await expect(createProjectForClient(manager, { project: "Otro" })).rejects.toEqual(code("sin_permiso"));
   });
 });

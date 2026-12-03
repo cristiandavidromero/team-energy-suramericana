@@ -20,7 +20,7 @@ import {
 import {
   addMember,
   createClientProject,
-  createOrganization,
+  createProjectForClient,
   deleteClientProject,
   deleteOrganization,
   removeMember,
@@ -52,8 +52,8 @@ async function change<T>(task: (actor: Actor) => Promise<T>) {
 
 /* ---------- Empresas (administradores) ---------- */
 
-export async function createOrganizationAction(name: string) {
-  return change((actor) => createOrganization(actor, name));
+export async function createProjectForClientAction(input: { project: string; client: string }) {
+  return change((actor) => createProjectForClient(actor, input));
 }
 
 export async function deleteOrganizationAction(organizationId: string) {
