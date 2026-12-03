@@ -9,11 +9,11 @@ import { authPost } from "@/lib/auth-request";
 import { BackupCodes } from "./backup-codes";
 import { FormError, formText, SubmitButton, TextField } from "./form-parts";
 
-type Setup = { totpURI: string; backupCodes: string[] };
+export type Setup = { totpURI: string; backupCodes: string[] };
 
 /** Activa la verificación en dos pasos: contraseña, código QR y códigos de recuperación. */
-export function TwoFactorSetup() {
-  const [setup, setSetup] = useState<Setup>();
+export function TwoFactorSetup({ initial }: { initial?: Setup } = {}) {
+  const [setup, setSetup] = useState<Setup | undefined>(initial);
   const [active, setActive] = useState(false);
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState(false);
@@ -54,7 +54,7 @@ export function TwoFactorSetup() {
         <FormError message={error} />
         <p className="leading-relaxed text-muted-foreground">
           Necesita una aplicación de verificación en su celular, como Google Authenticator o Microsoft
-          Authenticator. Para empezar, confirme su contraseña.
+          Authenticator. Escriba su contraseña y pulse Continuar para ver el código QR.
         </p>
         <TextField label="Contraseña" name="contrasena" type="password" autoComplete="current-password" />
         <SubmitButton pending={pending}>Continuar</SubmitButton>
@@ -65,8 +65,10 @@ export function TwoFactorSetup() {
   return (
     <form key="codigo" onSubmit={submit} className="flex flex-col gap-6">
       <FormError message={error} />
+      <h2 className="text-title">Active la verificación en dos pasos</h2>
       <p className="leading-relaxed text-muted-foreground">
-        En la aplicación, agregue una cuenta, escanee este código y escriba los 6 números que aparecen.
+        Abra Google Authenticator o Microsoft Authenticator en su celular, agregue una cuenta, escanee este código y
+        escriba los 6 números que aparecen.
       </p>
       <QrCode value={setup.totpURI} />
       <details className="text-sm">
