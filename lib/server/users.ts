@@ -74,7 +74,8 @@ async function manageUser<T>(
 ) {
   return getDb().transaction(async (tx) => {
     await lockUserManagement(tx);
-    await authorize(tx, actor, "usuarios.gestionar", { confirmed: true });
+    // Sin pedir el código otra vez: la sesión del panel ya pasó por el segundo factor (pedido del usuario).
+    await authorize(tx, actor, "usuarios.gestionar");
     if (userId === actor.userId) {
       throw new ServiceError("sin_permiso", "No puede cambiar su propio acceso. Pídaselo a otro administrador.");
     }

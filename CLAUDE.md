@@ -178,6 +178,7 @@ docs/brief.md
   - Cada servicio de `lib/server/` empieza con `authorize`. Los cambios de usuarios toman antes `lockUserManagement` y la auditoría se guarda en la misma transacción.
   - Una tabla nueva necesita permisos en otra migración y en las pruebas. Nunca cambie una migración ya aplicada.
   - Las rutas nuevas de Better Auth quedan cerradas hasta agregarlas a `allowedAuthRoutes`. Revise el código de Better Auth antes de actualizarlo.
+  - En **Usuarios** no se pide confirmar la identidad otra vez (pedido del usuario, 2 de diciembre de 2026); Clientes y Referidos sí la piden.
   - Las páginas privadas llevan `export const instant = false` y `requirePage`. El layout no las protege.
   - En la API, `await connection()` va fuera del `try`: si se captura la señal de Next, queda guardado un error como respuesta fija.
   - En las rutas con `[slug]`, la página lee todos los datos antes de esperar la dirección; la ficha no lee datos con caché, excepto `getRedirect` si no encuentra el contenido. No quite el `Suspense` de `NavLinks`. De lo contrario, en la versión compilada se puede ver contenido oculto o fallar todas las fichas con error 500. Las pruebas y el servidor de desarrollo no lo detectan (ver "Caché de las rutas con `[slug]`" en la guía técnica).

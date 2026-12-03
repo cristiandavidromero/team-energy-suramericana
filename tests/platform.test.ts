@@ -16,6 +16,7 @@ import {
 } from "@/lib/server/invitations";
 import { consumeLimit } from "@/lib/server/limits";
 import { closeOtherSessions, confirmIdentity, listOwnSessions } from "@/lib/server/own-account";
+import { createOrganization } from "@/lib/server/organizations";
 import { listUsers, resetSecondFactor, setStaffRoles, setUserBlocked } from "@/lib/server/users";
 
 import {
@@ -576,18 +577,21 @@ describe("confirmación de identidad", () => {
   it("las acciones delicadas la exigen y vence a los 10 minutos", async () => {
     const admin = await signedIn(["administrador"], { confirmed: false });
     const target = await createUser(["editor"]);
-    const block = () => setUserBlocked(admin.actor, target.id, true);
+    // En Usuarios ya no se pide (pedido del usuario); Clientes sí la exige.
+    await expect(setUserBlocked(admin.actor, target.id, true)).resolves.toBeUndefined();
+    await setUserBlocked(admin.actor, target.id, false);
+    const block = () => createOrganization(admin.actor, `Empresa ${target.id}`);
     await expect(block()).rejects.toEqual(code("confirmar_identidad"));
     await expect(listUsers(admin.actor)).resolves.toBeDefined();
 
     await confirmIdentity(admin.actor, admin.browser.headers(), await totpCode(admin.totpURI));
-    await expect(block()).resolves.toBeUndefined();
+    await expect(block()).resolves.toBeDefined();
 
     await getDb()
       .update(authSession)
       .set({ confirmedAt: new Date(Date.now() - 11 * 60 * 1000) })
       .where(eq(authSession.id, admin.actor.sessionId));
-    await expect(setUserBlocked(admin.actor, target.id, false)).rejects.toEqual(code("confirmar_identidad"));
+    await expect(createOrganization(admin.actor, `Otra ${target.id}`)).rejects.toEqual(code("confirmar_identidad"));
   });
 
   it("rechaza códigos incorrectos, limita los intentos y no acepta cookies de otra persona", async () => {

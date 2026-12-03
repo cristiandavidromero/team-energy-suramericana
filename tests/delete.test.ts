@@ -213,13 +213,13 @@ describe("eliminar cuentas", () => {
     expect(await getDb().select().from(projectAssignment).where(eq(projectAssignment.projectId, id))).toEqual([]);
   });
 
-  it("nunca la propia cuenta ni una ya eliminada, y solo un administrador confirmado", async () => {
+  it("nunca la propia cuenta ni una ya eliminada, y solo un administrador", async () => {
     const person = await client();
     const unconfirmed = (await signedIn(["administrador"], { confirmed: false })).actor;
     await expect(deleteUser(admin, admin.userId)).rejects.toEqual(code("sin_permiso"));
     await expect(deleteUser(manager, person.id)).rejects.toEqual(code("sin_permiso"));
-    await expect(deleteUser(unconfirmed, person.id)).rejects.toEqual(code("confirmar_identidad"));
-    await deleteUser(admin, person.id);
+    // En Usuarios no se pide confirmar la identidad otra vez.
+    await deleteUser(unconfirmed, person.id);
     await expect(deleteUser(admin, person.id)).rejects.toEqual(code("no_encontrado"));
   });
 });

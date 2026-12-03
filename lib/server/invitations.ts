@@ -104,7 +104,7 @@ export async function inviteUser(actor: Actor, input: InviteInput) {
   const data = inviteSchema.parse(input);
   const created = await getDb().transaction(async (tx) => {
     await lockUserManagement(tx);
-    await authorize(tx, actor, "usuarios.gestionar", { confirmed: true });
+    await authorize(tx, actor, "usuarios.gestionar");
     return createInvitation(tx, data, actor.userId);
   });
   await deliverOrCancel(created);
@@ -183,7 +183,7 @@ export async function revokeInvitation(actor: Actor, invitationId: string) {
 
   await getDb().transaction(async (tx) => {
     await lockUserManagement(tx);
-    await authorize(tx, actor, "usuarios.gestionar", { confirmed: true });
+    await authorize(tx, actor, "usuarios.gestionar");
     const [revoked] = await tx
       .update(invitation)
       .set({ revokedAt: sql`now()` })
