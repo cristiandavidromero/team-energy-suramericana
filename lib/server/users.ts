@@ -8,6 +8,7 @@ import {
   authSession,
   authTwoFactor,
   authUser,
+  clientProject,
   invitation,
   organizationMember,
   projectAssignment,
@@ -39,12 +40,20 @@ export async function listUsers(actor: Actor) {
       .where(isNull(authUser.deletedAt))
       .orderBy(asc(authUser.name), asc(authUser.id), asc(userRole.role));
 
-    const users = new Map<string, Omit<(typeof rows)[number], "role"> & { roles: Role[] }>();
+    // Proyectos que ve cada cliente, por las empresas a las que pertenece.
+    const memberships = await tx
+      .select({ userId: organizationMember.userId, project: clientProject.name })
+      .from(organizationMember)
+      .innerJoin(clientProject, eq(clientProject.organizationId, organizationMember.organizationId))
+      .orderBy(asc(clientProject.name));
+
+    const users = new Map<string, Omit<(typeof rows)[number], "role"> & { roles: Role[]; projects: string[] }>();
     for (const { role, ...user } of rows) {
-      const entry = users.get(user.id) ?? { ...user, roles: [] };
+      const entry = users.get(user.id) ?? { ...user, roles: [], projects: [] };
       if (role) entry.roles.push(role);
       users.set(user.id, entry);
     }
+    for (const { userId, project } of memberships) users.get(userId)?.projects.push(project);
     return [...users.values()];
   });
 }

@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 
 import { InviteForm } from "@/components/admin/invite-form";
 import { ExpandableRow } from "@/components/admin/expandable-row";
-import { Figures, FormBox, PageHeader, Panel, Status, Tag } from "@/components/admin/page-parts";
+import { EmptyState, Figures, FormBox, PageHeader, Panel, Status, Tag } from "@/components/admin/page-parts";
+import { SearchableTable } from "@/components/admin/searchable-table";
 import { RevokeInvitation, UserControls } from "@/components/admin/user-controls";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatMoment } from "@/lib/format-moment";
-import { roleInfo } from "@/lib/roles";
+import { isStaffRole, roleInfo, type Role } from "@/lib/roles";
 import { listInvitations } from "@/lib/server/invitations";
 import { requirePage } from "@/lib/server/session";
 import { listUsers } from "@/lib/server/users";
@@ -28,13 +29,16 @@ export default async function UsersPage() {
     (user) => user.roles.includes("administrador") && !user.blockedAt && user.twoFactorEnabled,
   ).length;
 
-  const pendingTwoFactor = users.filter((user) => !user.twoFactorEnabled && !user.blockedAt).length;
+  // Equipo: quien tiene algún rol del equipo. Clientes: los demás con el rol Cliente.
+  const isClient = (user: (typeof users)[number]) => !user.roles.some(isStaffRole) && user.roles.includes("cliente");
+  const team = users.filter((user) => !isClient(user));
+  const clients = users.filter(isClient);
 
   return (
     <>
       <PageHeader
         title="Usuarios"
-        description="Personas del equipo, clientes y referidores que tienen cuenta."
+        description="Personas del equipo y de los clientes que tienen cuenta."
         action={
           canEdit && (
             <a href="#crear" className={buttonVariants({ size: "lg" })}>
@@ -46,9 +50,9 @@ export default async function UsersPage() {
 
       <Figures
         items={[
-          { label: "Personas", value: users.length },
+          { label: "Equipo", value: team.length },
+          { label: "Clientes", value: clients.length },
           { label: "Administradores activos", value: activeAdmins },
-          { label: "Sin verificación", value: pendingTwoFactor },
           { label: "Invitaciones pendientes", value: invitations.filter((item) => !item.expired).length },
         ]}
       />
@@ -60,72 +64,125 @@ export default async function UsersPage() {
         </p>
       )}
 
-      <Panel id="personas" title="Personas con cuenta">
-        <Table caption="Personas con cuenta">
-          <TableHeader>
-            <TableRow>
-              <TableHead>Persona</TableHead>
-              <TableHead>Roles</TableHead>
-              <TableHead>Verificación</TableHead>
-              <TableHead>Estado</TableHead>
-              <TableHead className="text-right">
-                <span className="sr-only">Acciones</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {users.map((user) => {
-              const cells = (
-                <>
+      <Panel id="personas" title="Equipo" description="Personas de Team Energy con acceso al panel.">
+        <SearchableTable
+          caption="Equipo"
+          searchLabel="Buscar por nombre o correo"
+          columns={5}
+          head={
+            <TableHeader>
+              <TableRow>
+                <TableHead>Persona</TableHead>
+                <TableHead>Roles</TableHead>
+                <TableHead>Verificación</TableHead>
+                <TableHead>Estado</TableHead>
+                <TableHead className="text-right">
+                  <span className="sr-only">Acciones</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+          }
+          rows={team.map((user) => {
+            const cells = (
+              <>
+                <TableCell className="min-w-56">
+                  <p className="font-medium">
+                    {user.name}
+                    {user.id === access.userId && <span className="font-normal text-muted-foreground"> (usted)</span>}
+                  </p>
+                  <p className="text-muted-foreground break-all">{user.email}</p>
+                </TableCell>
+                <TableCell className="min-w-48">
+                  <RoleTags roles={user.roles} />
+                </TableCell>
+                <TableCell>
+                  {user.twoFactorEnabled ? <Status tone="ok">Activa</Status> : <Status tone="attention">Pendiente</Status>}
+                </TableCell>
+                <TableCell>
+                  <AccountStatus blocked={user.blockedAt !== null} />
+                </TableCell>
+              </>
+            );
+            return {
+              id: user.id,
+              text: `${user.name} ${user.email}`,
+              row:
+                canEdit && user.id !== access.userId ? (
+                  <ExpandableRow key={user.id} cells={cells} columns={5} label="Cambiar el acceso" subject={user.name}>
+                    <UserControls
+                      user={{
+                        id: user.id,
+                        name: user.name,
+                        roles: user.roles,
+                        blocked: user.blockedAt !== null,
+                        twoFactorEnabled: user.twoFactorEnabled,
+                      }}
+                    />
+                  </ExpandableRow>
+                ) : (
+                  <TableRow key={user.id}>
+                    {cells}
+                    <TableCell />
+                  </TableRow>
+                ),
+            };
+          })}
+        />
+      </Panel>
+
+      <Panel
+        id="clientes"
+        title="Clientes"
+        description="Personas de los clientes con acceso al portal. Su acceso se da o se quita en la pestaña Acceso del cliente de cada proyecto."
+      >
+        {clients.length > 0 ? (
+          <SearchableTable
+            caption="Clientes"
+            searchLabel="Buscar por nombre o correo"
+            columns={4}
+            head={
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Persona</TableHead>
+                  <TableHead>Roles</TableHead>
+                  <TableHead>Estado</TableHead>
+                  <TableHead>Proyecto</TableHead>
+                </TableRow>
+              </TableHeader>
+            }
+            rows={clients.map((user) => ({
+              id: user.id,
+              text: `${user.name} ${user.email}`,
+              row: (
+                <TableRow key={user.id}>
                   <TableCell className="min-w-56">
-                    <p className="font-medium">
-                      {user.name}
-                      {user.id === access.userId && <span className="font-normal text-muted-foreground"> (usted)</span>}
-                    </p>
+                    <p className="font-medium">{user.name}</p>
                     <p className="text-muted-foreground break-all">{user.email}</p>
                   </TableCell>
-                  <TableCell className="min-w-48">
-                    <div className="flex flex-wrap gap-1.5">
-                      {user.roles.length > 0 ? (
-                        user.roles.map((role) => <Tag key={role}>{roleInfo[role].label}</Tag>)
-                      ) : (
-                        <span className="text-muted-foreground">Sin roles</span>
-                      )}
-                    </div>
+                  <TableCell>
+                    <RoleTags roles={user.roles} />
                   </TableCell>
                   <TableCell>
-                    {user.twoFactorEnabled ? (
-                      <Status tone="ok">Activa</Status>
+                    <AccountStatus blocked={user.blockedAt !== null} />
+                  </TableCell>
+                  <TableCell className="min-w-48">
+                    {user.projects.length > 0 ? (
+                      <ul className="flex flex-col gap-0.5">
+                        {user.projects.map((project) => (
+                          <li key={project}>{project}</li>
+                        ))}
+                      </ul>
                     ) : (
-                      <Status tone="attention">Pendiente</Status>
+                      <span className="text-muted-foreground">Sin proyecto</span>
                     )}
                   </TableCell>
-                  <TableCell>
-                    {user.blockedAt ? <Status tone="danger">Bloqueada</Status> : <Status tone="ok">Activa</Status>}
-                  </TableCell>
-                </>
-              );
-              return canEdit && user.id !== access.userId ? (
-                <ExpandableRow key={user.id} cells={cells} columns={5} label="Cambiar el acceso" subject={user.name}>
-                  <UserControls
-                    user={{
-                      id: user.id,
-                      name: user.name,
-                      roles: user.roles,
-                      blocked: user.blockedAt !== null,
-                      twoFactorEnabled: user.twoFactorEnabled,
-                    }}
-                  />
-                </ExpandableRow>
-              ) : (
-                <TableRow key={user.id}>
-                  {cells}
-                  <TableCell />
                 </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
+              ),
+            }))}
+          />
+        ) : (
+          <EmptyState>Todavía no hay clientes con cuenta.</EmptyState>
+        )}
       </Panel>
 
       {invitations.length > 0 && (
@@ -187,4 +244,19 @@ export default async function UsersPage() {
       )}
     </>
   );
+}
+
+function RoleTags({ roles }: { roles: Role[] }) {
+  if (roles.length === 0) return <span className="text-muted-foreground">Sin roles</span>;
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {roles.map((role) => (
+        <Tag key={role}>{roleInfo[role].label}</Tag>
+      ))}
+    </div>
+  );
+}
+
+function AccountStatus({ blocked }: { blocked: boolean }) {
+  return blocked ? <Status tone="danger">Bloqueada</Status> : <Status tone="ok">Activa</Status>;
 }
