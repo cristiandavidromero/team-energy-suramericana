@@ -180,10 +180,6 @@ describe("pagos", () => {
         await expect(attempt()).rejects.toEqual(code("sin_permiso"));
       }
     }
-    const unconfirmed = await signedIn(["administrador"], { confirmed: false });
-    await expect(setMemberPayments(unconfirmed.actor, crypto.randomUUID(), client.id, true)).rejects.toEqual(
-      code("confirmar_identidad"),
-    );
   });
 
   it("valida los valores", async () => {

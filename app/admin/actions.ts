@@ -7,7 +7,7 @@ import type { StaffRole } from "@/lib/roles";
 import type { Actor } from "@/lib/server/access";
 import { toActionResult, type ActionResult } from "@/lib/server/action";
 import { inviteUser, revokeInvitation, type InviteInput } from "@/lib/server/invitations";
-import { closeOtherSessions, confirmIdentity } from "@/lib/server/own-account";
+import { closeOtherSessions } from "@/lib/server/own-account";
 import { requireActor } from "@/lib/server/session";
 import { deleteUser, resetSecondFactor, setStaffRoles, setUserBlocked } from "@/lib/server/users";
 
@@ -21,12 +21,6 @@ async function run(path: "/admin/usuarios" | "/admin", task: (actor: Actor, requ
     // "/admin" incluye todas las páginas del panel.
     revalidatePath(path, path === "/admin" ? "layout" : undefined);
   });
-}
-
-export async function confirmIdentityAction(code: string): Promise<ActionResult> {
-  return run("/admin", (actor, requestHeaders) =>
-    confirmIdentity(actor, requestHeaders, String(code).replace(/\s/g, "")),
-  );
 }
 
 export async function inviteUserAction(input: InviteInput): Promise<ActionResult> {

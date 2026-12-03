@@ -143,7 +143,7 @@ export async function reviewApplication(actor: Actor, applicationId: string, app
   const id = requireId(applicationId);
   const invitation = await getDb().transaction(async (tx) => {
     await lockUserManagement(tx);
-    await authorize(tx, actor, "referidos.gestionar", { confirmed: true });
+    await authorize(tx, actor, "referidos.gestionar");
     const [application] = await tx
       .select()
       .from(referralApplication)
@@ -520,7 +520,7 @@ export async function listTerms(actor: Actor) {
 export async function createTerms(actor: Actor, input: TermsInput) {
   const data = termsSchema.parse(input);
   return getDb().transaction(async (tx) => {
-    await authorize(tx, actor, "referidos.condiciones", { confirmed: true });
+    await authorize(tx, actor, "referidos.condiciones");
     const [created] = await tx
       .insert(referralTerms)
       .values({ ...data, createdBy: actor.userId })
@@ -533,7 +533,7 @@ export async function createTerms(actor: Actor, input: TermsInput) {
 /** Publica una versión. La anterior queda retirada; los prospectos aceptados conservan la suya. */
 export async function publishTerms(actor: Actor, termsId: string) {
   await getDb().transaction(async (tx) => {
-    await authorize(tx, actor, "referidos.condiciones", { confirmed: true });
+    await authorize(tx, actor, "referidos.condiciones");
     await tx.execute(sql`select pg_advisory_xact_lock(730005)`);
     const [terms] = await tx.select().from(referralTerms).where(eq(referralTerms.id, requireId(termsId)));
     if (!terms) throw notFound();
@@ -550,7 +550,7 @@ export async function publishTerms(actor: Actor, termsId: string) {
 /** Retira la versión vigente: el programa se cierra hasta publicar otra. */
 export async function retireTerms(actor: Actor, termsId: string) {
   await getDb().transaction(async (tx) => {
-    await authorize(tx, actor, "referidos.condiciones", { confirmed: true });
+    await authorize(tx, actor, "referidos.condiciones");
     const [retired] = await tx
       .update(referralTerms)
       .set({ status: "retirada", retiredAt: sql`now()` })

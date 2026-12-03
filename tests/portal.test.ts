@@ -225,7 +225,7 @@ describe("acceso al portal", () => {
 });
 
 describe("empresas e invitaciones", () => {
-  it("solo un administrador con la identidad confirmada hace cambios", async () => {
+  it("solo un administrador hace cambios, sin pedir otra vez el código", async () => {
     const { organizationId, projectId, client } = await setup();
     const unconfirmed = await signedIn(["administrador"], { confirmed: false });
     const attempts = (actor: Actor) => [
@@ -237,9 +237,7 @@ describe("empresas e invitaciones", () => {
       () => setProjectManager(actor, projectId, actor.userId, true),
       () => revokeClientInvitation(actor, organizationId, crypto.randomUUID()),
     ];
-    for (const attempt of attempts(unconfirmed.actor)) {
-      await expect(attempt()).rejects.toEqual(code("confirmar_identidad"));
-    }
+    await expect(attempts(unconfirmed.actor)[0]()).resolves.toBeDefined();
     for (const actor of [manager, client.actor]) {
       for (const attempt of [
         ...attempts(actor),

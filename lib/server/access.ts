@@ -89,16 +89,14 @@ export async function authorize(
   executor: Executor,
   actor: Actor,
   permission: Permission,
-  options: { confirmed?: boolean } = {},
 ): Promise<Access> {
   const access = await loadAccess(executor, actor);
   if (!access) throw new ServiceError("sin_sesion", "Su sesión terminó. Ingrese de nuevo.");
   if (!access.strong || !access.permissions.has(permission)) {
     throw new ServiceError("sin_permiso", "No tiene permiso para hacer esto.", { deniedUserId: actor.userId });
   }
-  if (options.confirmed && !access.confirmed) {
-    throw new ServiceError("confirmar_identidad", "Confirme su identidad para continuar.");
-  }
+  // El código del segundo factor se pide solo al ingresar (pedido del usuario,
+  // 2 de diciembre de 2026): ninguna acción vuelve a pedirlo.
   return access;
 }
 

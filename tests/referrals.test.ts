@@ -165,8 +165,6 @@ describe("solicitudes", () => {
     const pending = (await listApplications(commercial)).filter((item) => item.email === email);
     expect(pending).toHaveLength(1);
 
-    const unconfirmed = await signedIn(["comercial"], { confirmed: false });
-    await expect(reviewApplication(unconfirmed.actor, pending[0].id, true)).rejects.toEqual(code("confirmar_identidad"));
     for (const actor of [finance[0], admin.actor]) {
       await expect(listApplications(actor)).rejects.toEqual(code("sin_permiso"));
     }

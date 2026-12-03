@@ -55,7 +55,7 @@ function requireId(value: string) {
 async function manage<T>(actor: Actor, change: (tx: Executor) => Promise<T>) {
   return getDb().transaction(async (tx) => {
     await lockUserManagement(tx);
-    await authorize(tx, actor, "clientes.gestionar", { confirmed: true });
+    await authorize(tx, actor, "clientes.gestionar");
     return change(tx);
   });
 }
