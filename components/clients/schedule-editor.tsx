@@ -1,13 +1,12 @@
 "use client";
 
-import { saveStagesAction, showScheduleAction } from "@/app/admin/client-actions";
+import { saveStagesAction } from "@/app/admin/client-actions";
 import { fieldId, focusLater, RowButtons, TextInput } from "@/components/cms/editor-fields";
 import { Button } from "@/components/ui/button";
 import { moveItem } from "@/lib/cms/project-form";
 import { MAX_STAGES, overallProgress, stagesSchema, totalWeight, type Stage } from "@/lib/portal/schedule";
 
 import { VersionedForm } from "./versioned-form";
-import { VisibilityPanel } from "./visibility-panel";
 
 /** Mientras se escribe, los números son texto. */
 type StageForm = Omit<Stage, "weight" | "progress"> & { weight: string; progress: string };
@@ -44,7 +43,7 @@ type ScheduleEditorProps = {
 
 /** Etapas, pesos, fechas y avance de un proyecto privado. */
 export function ScheduleEditor({ project }: ScheduleEditorProps) {
-  const { id, name, version, visible, scheduleVisible, stages } = project;
+  const { id, version, stages } = project;
   const complete = totalWeight(stages) === 100;
 
   return (
@@ -65,23 +64,12 @@ export function ScheduleEditor({ project }: ScheduleEditorProps) {
           ? { ok: true, data: { version: result.data.version, form: toForm(result.data.stages) } }
           : result;
       }}
-      before={(synced) => (
-        <VisibilityPanel
-          subject={`cronograma de ${name}`}
-          visible={scheduleVisible}
-          status={
-            !scheduleVisible
-              ? "El cronograma y el avance están ocultos para el cliente."
-              : visible
-                ? "El cliente ve el cronograma y el avance."
-                : "El cronograma está listo, pero el proyecto sigue oculto."
-          }
-          showWarning="El cliente verá las etapas, sus fechas y el avance calculado. Las fechas deben salir de documentos reales."
-          hideWarning="El cliente dejará de ver las etapas, sus fechas y el avance."
-          issues={complete ? [] : [{ message: "Los pesos de las etapas deben sumar exactamente 100 %." }]}
-          dirty={!synced}
-          action={(next) => showScheduleAction(id, next)}
-        />
+      before={() => (
+        <p className="mt-10 max-w-3xl border-l-2 border-sun-500 pl-4 text-lead">
+          {complete
+            ? "El cliente ve las etapas, sus fechas y el avance."
+            : "El cliente ve las etapas y sus fechas. El avance total aparece cuando los pesos sumen 100 %."}
+        </p>
       )}
     >
       {(form, onChange) => (

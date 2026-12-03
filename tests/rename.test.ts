@@ -104,6 +104,7 @@ describe("crear un proyecto de una vez", () => {
     // El cliente lo ve desde el principio.
     expect(project.name).toBe("Ampliación");
     expect(project.visibleAt).not.toBeNull();
+    expect(project.scheduleVisibleAt).not.toBeNull();
   });
 
   it("la cuenta principal queda asignada y no se puede quitar", async () => {

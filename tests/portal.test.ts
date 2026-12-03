@@ -111,7 +111,10 @@ async function setup(assigned: Actor = manager) {
   const { id: organizationId } = await createOrganization(admin.actor, `Empresa ficticia ${counter}`);
   const { id: projectId } = await createClientProject(admin.actor, organizationId, `Proyecto ficticio ${counter}`);
   // Los proyectos nuevos ya son visibles; estas pruebas revisan lo que pasa mientras están ocultos.
-  await getDb().update(clientProject).set({ visibleAt: null }).where(eq(clientProject.id, projectId));
+  await getDb()
+    .update(clientProject)
+    .set({ visibleAt: null, scheduleVisibleAt: null })
+    .where(eq(clientProject.id, projectId));
   await setProjectManager(admin.actor, projectId, assigned.userId, true);
   const client = await passwordOnly([]);
   await addMember(admin.actor, organizationId, { email: client.email, name: "Cliente ficticio" });

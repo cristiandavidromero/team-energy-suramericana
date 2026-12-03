@@ -14,7 +14,6 @@ import {
   saveStages,
   setRecordArchived,
   setRecordVisible,
-  setScheduleVisible,
 } from "@/lib/server/managed-projects";
 import {
   addMember,
@@ -149,10 +148,6 @@ export async function saveProjectAction(projectId: string, version: number, inpu
 
 export async function saveStagesAction(projectId: string, version: number, stages: unknown) {
   return change((actor) => saveStages(actor, projectId, version, stages));
-}
-
-export async function showScheduleAction(projectId: string, visible: boolean) {
-  return change((actor) => setScheduleVisible(actor, projectId, visible));
 }
 
 type RecordInput = { data: unknown; stageId: string };

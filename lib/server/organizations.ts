@@ -410,6 +410,8 @@ async function insertProject(tx: Executor, actor: Actor, id: string, value: stri
       data: emptyValues(projectInfoFields),
       // El cliente lo ve desde el principio; cada documento o registro sigue empezando oculto.
       visibleAt: sql`now()`,
+      // El cronograma también se ve siempre (pedido del usuario).
+      scheduleVisibleAt: sql`now()`,
     })
     .returning({ id: clientProject.id });
   const permanent = await permanentManagerId(tx);
