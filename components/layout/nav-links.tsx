@@ -15,9 +15,9 @@ function isActive(pathname: string, href: string) {
 
 const linkStyles = {
   desktop: [
-    "relative inline-flex h-10 items-center rounded-sm px-3.5 text-[0.9375rem] font-medium text-white/70 transition-colors hover:text-white",
+    "relative inline-flex h-10 items-center rounded-sm px-3 text-[0.9375rem] whitespace-nowrap 2xl:px-3.5 font-medium text-white/70 transition-colors hover:text-white",
     // indicador ámbar inferior
-    "after:absolute after:inset-x-3.5 after:bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:bg-sun-500 after:transition-transform after:duration-300 after:ease-out-quart hover:after:scale-x-100",
+    "after:absolute after:inset-x-3 after:bottom-1 2xl:after:inset-x-3.5 after:h-0.5 after:origin-left after:scale-x-0 after:bg-sun-500 after:transition-transform after:duration-300 after:ease-out-quart hover:after:scale-x-100",
     "aria-[current]:text-white aria-[current]:after:scale-x-100",
   ],
   mobile: [

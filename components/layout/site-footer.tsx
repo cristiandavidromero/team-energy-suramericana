@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
-import { ClockIcon, MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
+import { CircleUserRoundIcon, ClockIcon, MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
 
 import { SocialIcon, WhatsAppIcon } from "@/components/icons/brand-icons";
 import { Container } from "@/components/primitives/container";
@@ -83,6 +83,16 @@ export function SiteFooter({ company, services, hasNews }: SiteFooterProps) {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  href={site.portal.href}
+                  prefetch={false}
+                  className="inline-flex items-center gap-2 text-[0.9375rem] text-white/80 transition-colors hover:text-sun-300"
+                >
+                  <CircleUserRoundIcon aria-hidden className="size-4 text-sun-500" />
+                  {site.portal.label}
+                </Link>
+              </li>
             </ul>
           </nav>
 

@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useState } from "react";
 import Link from "next/link";
-import { MenuIcon, PhoneIcon } from "lucide-react";
+import { CircleUserRoundIcon, MenuIcon, PhoneIcon } from "lucide-react";
 
 import { WhatsAppIcon } from "@/components/icons/brand-icons";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -51,6 +51,19 @@ export function MobileNav({ company }: { company: Company }) {
           <nav aria-label="Principal" className="mt-4">
             <NavLinks items={site.nav} variant="mobile" onNavigate={close} />
           </nav>
+
+          <Link
+            href={site.portal.href}
+            prefetch={false}
+            onNavigate={close}
+            className="mt-8 flex items-center gap-4 rounded-lg border border-white/12 bg-white/[0.04] p-4 transition-colors hover:border-sun-500/50 hover:bg-white/[0.07]"
+          >
+            <CircleUserRoundIcon aria-hidden className="size-6 shrink-0 text-sun-500" />
+            <span>
+              <span className="block font-medium">{site.portal.label}</span>
+              <span className="mt-0.5 block text-sm text-white/60">{site.portal.description}</span>
+            </span>
+          </Link>
 
           <div className="mt-auto flex flex-col gap-3 pt-10">
             <Link

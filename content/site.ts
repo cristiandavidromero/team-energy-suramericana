@@ -37,6 +37,17 @@ export const site = {
     href: "/contacto",
   },
   /**
+   * Ingreso al portal de clientes y al panel del equipo. «/acceso/entrar» lleva
+   * a quien ya inició sesión directo a su portal o al panel, y a los demás, al
+   * formulario de ingreso.
+   */
+  portal: {
+    label: "Portal de clientes",
+    shortLabel: "Portal clientes",
+    description: "Siga su proyecto: avance, documentos y soporte.",
+    href: "/acceso/entrar",
+  },
+  /**
    * Correo que recibe los formularios si falta CONTACT_TO_EMAIL. Es fijo a
    * propósito: cambiar el correo público en el CMS no desvía las solicitudes
    * ni las facturas de los clientes.
