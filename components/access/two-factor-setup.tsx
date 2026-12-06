@@ -104,7 +104,7 @@ function QrCode({ value }: { value: string }) {
       role="img"
       aria-label="Código QR para la aplicación de verificación"
       shapeRendering="crispEdges"
-      className="mx-auto w-full max-w-60 rounded-md bg-white"
+      className="mx-auto w-full max-w-60 rounded-md bg-[#ffffff]"
     >
       <path d={path} className="fill-black" />
     </svg>

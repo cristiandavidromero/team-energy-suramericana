@@ -92,6 +92,63 @@
   --ring: #f5a623;
 }
 
+/* ---------- Modo claro del panel (/admin) ----------
+   El contenido del panel puede verse claro: fondo blanco y texto casi negro.
+   Lo elige cada persona con el selector de la barra lateral y queda guardado en
+   el navegador (components/admin/panel-theme.tsx). La barra lateral sigue navy.
+   Los componentes del panel usan blanco con transparencia para el texto, los
+   bordes y los fondos suaves (text-white/70, bg-white/[0.04]…): aquí «blanco»
+   pasa a ser la tinta oscura, y todo se invierte sin tocar cada componente. */
+[data-panel-theme="light"] {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #0b1220;
+  --card: #f7f8fa;
+  --card-foreground: #0b1220;
+  --popover: #ffffff;
+  --popover-foreground: #0b1220;
+  --secondary: #0b1f4a;
+  --secondary-foreground: #ffffff;
+  --muted: #f1f3f6;
+  --muted-foreground: #4a5466; /* 7,4:1 sobre blanco */
+  --accent: #eaeef4;
+  --accent-foreground: #0b1220;
+  --destructive: #b42318; /* 6,1:1 sobre blanco */
+  --border: rgb(11 18 32 / 0.13);
+  --input: rgb(11 18 32 / 0.22);
+  --ring: #d98a0b;
+  --color-white: #0b1220;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+/* El ámbar claro no se lee sobre blanco: el texto ámbar usa el tono oscuro. */
+[data-panel-theme="light"]
+  :is(
+    .text-sun-300,
+    .text-sun-500,
+    .hover\:text-sun-300:hover,
+    .group:hover .group-hover\:text-sun-300,
+    .aria-\[current\]\:text-sun-300[aria-current],
+    .aria-\[current\]\:text-sun-500[aria-current]
+  ) {
+  color: var(--color-sun-700);
+}
+/* Lo que es oscuro a propósito (la placa del proyecto) sigue oscuro. */
+[data-panel-theme="light"] .panel-dark {
+  color-scheme: dark;
+  --foreground: #eef2f8;
+  --muted-foreground: #9ba7bf;
+  --border: rgb(255 255 255 / 0.1);
+  --color-white: #ffffff;
+  color: var(--foreground);
+}
+[data-panel-theme="light"] .panel-dark .text-sun-500 {
+  color: var(--color-sun-500);
+}
+[data-panel-theme="light"] .panel-dark .text-sun-300 {
+  color: var(--color-sun-300);
+}
+
 /* ---------- Utilidades de marca ---------- */
 
 /* Retícula de celdas solares (eco del círculo del logo) */

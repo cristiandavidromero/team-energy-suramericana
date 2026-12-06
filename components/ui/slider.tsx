@@ -48,7 +48,7 @@ function Slider({
             key={index}
             aria-label={thumbLabel}
             getAriaValueText={getAriaValueText}
-            className="relative block size-5 shrink-0 rounded-full border-2 border-sun-500 bg-white shadow-[0_0_0_6px_rgb(245_166_35/0.15)] ring-ring/50 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden active:ring-3 disabled:pointer-events-none disabled:opacity-50"
+            className="relative block size-5 shrink-0 rounded-full border-2 border-sun-500 bg-[#ffffff] shadow-[0_0_0_6px_rgb(245_166_35/0.15)] ring-ring/50 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:ring-3 focus-visible:outline-hidden active:ring-3 disabled:pointer-events-none disabled:opacity-50"
           />
         ))}
       </SliderPrimitive.Control>

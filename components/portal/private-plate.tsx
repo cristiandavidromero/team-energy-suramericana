@@ -20,7 +20,7 @@ export function PrivatePlate({ name, info, headingLevel: Heading = "h1" }: Priva
   const row = "grid grid-cols-[6.5rem_1fr] items-baseline gap-3 border-t border-white/10 pt-4";
 
   return (
-    <div className="relative flex flex-col rounded-md border border-white/15 bg-navy-950 p-6 text-white before:pointer-events-none before:absolute before:inset-1.5 before:rounded-[3px] before:border before:border-white/[0.06] sm:p-9">
+    <div className="panel-dark relative flex flex-col rounded-md border border-white/15 bg-navy-950 p-6 text-white before:pointer-events-none before:absolute before:inset-1.5 before:rounded-[3px] before:border before:border-white/[0.06] sm:p-9">
       <Rivets />
       <Heading className="text-headline break-words">{name}</Heading>
       {power && (

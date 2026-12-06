@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { SignOutButton } from "@/components/access/sign-out-button";
 import { AdminNav } from "@/components/admin/admin-nav";
+import { PanelThemeSwitch, panelThemeScript } from "@/components/admin/panel-theme";
 import { Logo } from "@/components/layout/logo";
 import { adminGroups, canOpen } from "@/lib/admin-sections";
 import { requirePage } from "@/lib/server/session";
@@ -34,7 +35,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Sidebar />
         </Suspense>
       </div>
-      <main id="contenido" tabIndex={-1} className="min-w-0 px-5 py-10 outline-none sm:px-8 lg:px-12 lg:py-14">
+      {/* `data-panel-theme` lo pone el script antes de mostrar el contenido (modo claro u oscuro). */}
+      <main
+        id="contenido"
+        tabIndex={-1}
+        suppressHydrationWarning
+        className="min-w-0 px-5 py-10 outline-none sm:px-8 lg:px-12 lg:py-14"
+      >
+        <script dangerouslySetInnerHTML={{ __html: panelThemeScript }} />
         <Suspense fallback={<p role="status">Cargando…</p>}>{children}</Suspense>
       </main>
     </div>
@@ -58,7 +66,8 @@ async function Sidebar() {
   return (
     <>
       <AdminNav groups={groups} />
-      <div className="flex items-center justify-between gap-4 lg:mt-auto lg:flex-col lg:items-start">
+      <PanelThemeSwitch className="lg:mt-auto" />
+      <div className="flex items-center justify-between gap-4 lg:flex-col lg:items-start">
         <p className="min-w-0 text-sm">
           <span className="block truncate font-medium">{access.name}</span>
           <span className="block truncate text-white/60">{access.email}</span>
